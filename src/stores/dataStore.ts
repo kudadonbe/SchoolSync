@@ -1,10 +1,6 @@
 // src/stores/dataStore.ts
 import { defineStore } from 'pinia'
-import {
-  fetchAttendanceForUser,
-  fetchUsers,
-  fetchAttendanceCorrectionsForUser,
-} from '@/services/firebaseServices'
+import { fetchUsers, fetchAttendanceCorrectionsForUser } from '@/services/firebaseServices'
 import { convertToDisplayRecords } from '@/utils/attendanceHelpers'
 
 import type {
@@ -23,6 +19,7 @@ import dutyRoster from '@/data/dutyRoster.json'
 import attendancePolicies from '@/data/attendancePolicies.json'
 
 import { getStaffList, getStaffById } from '@/services/dataProviders/staffListProvider'
+import { getAttendanceLogs } from '@/services/dataProviders/attendanceLogsProvider.ts'
 
 export const useDataStore = defineStore('data', {
   state: () => ({
@@ -32,7 +29,7 @@ export const useDataStore = defineStore('data', {
     attendancePolicies: attendancePolicies as AttendancePolicyGrouped,
 
     // Dynamic attendance caches
-    attendanceCache: {} as Record<string, DisplayAttendanceRecord[]>,
+    attendanceLogs: [] as DisplayAttendanceRecord[],
     attendanceCorrectionCache: {} as Record<string, AttendanceCorrectionLog[]>,
 
     // Cache sync tracking
@@ -46,30 +43,14 @@ export const useDataStore = defineStore('data', {
   }),
 
   actions: {
-    async loadAttendance(userId: string, start: string, end: string) {
-      const key = `${userId}_${start}_${end}`
-      const cached = this.attendanceCache[key]
-      const hasEndDate = cached?.some((r) => r.date === end)
-      const lastDate = this.lastFetchedEndDate[userId]
-
-      if (hasEndDate && lastDate && lastDate >= end) {
-        return // Already fetched
-      }
-
-      const logs: StaffAttendanceLog[] = await fetchAttendanceForUser(
+    async loadAttendance(userId: string, start: string, end: string, force = false) {
+      const logs: StaffAttendanceLog[] = await getAttendanceLogs(
         userId,
         new Date(start),
         new Date(end),
+        force,
       )
-      const attendanceRecords: DisplayAttendanceRecord[] = convertToDisplayRecords(logs)
-
-      this.attendanceCache[key] = attendanceRecords
-      this.lastFetchedEndDate[userId] = end
-    },
-
-    getAttendance(userId: string, start: string, end: string): DisplayAttendanceRecord[] {
-      const key = `${userId}_${start}_${end}`
-      return this.attendanceCache[key] ?? []
+      this.attendanceLogs = convertToDisplayRecords(logs)
     },
 
     async loadAttendanceCorrections(userId: string, start: string, end: string, force = false) {

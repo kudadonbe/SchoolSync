@@ -12,7 +12,7 @@ const props = defineProps<{
   correction?: AttendanceCorrectionLog
 }>()
 
-const { show, staffId, startDate, endDate, date, correction } = toRefs(props)
+const { show, staffId, date, correction } = toRefs(props)
 
 const editableDate = ref(false)
 const selectedDate = ref(date.value)

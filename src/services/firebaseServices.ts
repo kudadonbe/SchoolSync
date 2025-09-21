@@ -9,6 +9,7 @@ import {
   doc,
   addDoc,
   deleteDoc,
+  setDoc,
 } from 'firebase/firestore'
 import { db } from '@/firebase' // Adjust the path if needed
 
@@ -168,6 +169,77 @@ export const fetchStaff = async (staffId: string): Promise<Staff | null> => {
     throw error
   }
 }
+
+export const createStaffInFirestore = async (staff: Staff): Promise<Staff> => {
+  try {
+    if (!staff.user_id) {
+      throw new Error('Staff user_id is required to create a record in Firestore')
+    }
+
+    const staffDocRef  = doc(db, 'staffList', staff.user_id)
+    await setDoc(staffDocRef, staff)
+    console.log(`Created staff member in Firestore: ${staff.user_id}`)
+    return staff
+  } catch (error) {
+    console.error('Error creating staff member in Firestore:', error)
+    throw error
+  }
+}
+
+
+export const saveStaffInFirestore = async (staff: Staff): Promise<Staff> => {
+
+
+  try {
+    if (!staff.user_id) {
+      throw new Error('Staff user_id is required to save a record in Firestore')
+    }
+    const staffRef = collection(db, 'staffList')
+    const staffQuery = query(staffRef, where('user_id', '==', staff.user_id))
+    const querySnapshot = await getDocs(staffQuery)
+
+    if (!querySnapshot.empty) {
+      const existingDocRef = querySnapshot.docs[0].ref
+      await updateDoc(existingDocRef, { ...staff })
+      return staff
+    }
+    const newDocRef = doc(db, 'staffList', staff.user_id)
+    await setDoc(newDocRef, staff)
+    return staff
+  } catch (error) {
+    console.error('Error saving staff member in Firestore:', error)
+    throw error
+  }
+
+}
+
+export const removeStaffFromFirestore  = async (staff: Staff): Promise<Staff> => {
+  try {
+    if (!staff.user_id) {
+      throw new Error('Staff user_id is required to remove the record')
+    }
+
+    const staffRef = collection(db, 'staffList')
+    const staffQuery = query(staffRef, where('user_id', '==', staff.user_id))
+    const querySnapshot = await getDocs(staffQuery)
+
+    if (!querySnapshot.empty) {
+      const existingDocRef = querySnapshot.docs[0].ref
+      await deleteDoc(existingDocRef)
+      return staff
+    }
+
+    const fallbackDocRef = doc(db, 'staffList', staff.user_id)
+    await deleteDoc(fallbackDocRef)
+    return staff
+
+  } catch (error) {
+    console.error('Error removing staff member from Firestore:', error)
+    throw error
+  }
+}
+
+
 
 export async function submitAttendanceCorrection(data: {
   staffId: string

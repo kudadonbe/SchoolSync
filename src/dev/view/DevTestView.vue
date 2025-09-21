@@ -17,7 +17,7 @@
       <div>
         <!-- Attendance Correction Data testing area -->
         <div class="border rounded-md p-4">
-          <AttendanceCorrectionDataTest />
+          <StaffEditView />
         </div>
       </div>
     </div>
@@ -27,6 +27,7 @@
 <script setup lang="ts">
 // file: src/views/dev/DevTestView.vue
 // import UploadCollections from '@/dev/test/UploadCollections.vue'
-import AttendanceDataTest from '@/dev/test/AttendanceDataTest.vue'
-import AttendanceCorrectionDataTest from '../test/AttendanceCorrectionDataTest.vue';
+// import AttendanceCorrectionDataTest from '../test/AttendanceCorrectionDataTest.vue';
+// import StaffEditForm from '../test/StaffEditForm.vue';
+import StaffEditView from '@/views/admin/StaffEditView.vue';
 </script>

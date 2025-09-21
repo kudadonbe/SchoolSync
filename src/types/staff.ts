@@ -1,6 +1,7 @@
 export type StaffType = 'Admin' | 'Academic' | 'Labor' | 'Unknown'
 
 export interface Staff {
+  docId?: string,
   user_id: string
   name: string
   department: string

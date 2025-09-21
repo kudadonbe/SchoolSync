@@ -136,10 +136,15 @@ export const fetchStaffList = async (): Promise<Staff[]> => {
     const staffList: Staff[] = []
 
     querySnapshot.forEach((doc) => {
-      const data = doc.data()
-      if (!data.user_id) data.user_id = doc.id // Ensure user_id is set
-      // console.log(`Fetched staff member: ${doc.id}`, data)
-      staffList.push(data as Staff)
+
+      const data = doc.data() as Omit<Staff, 'docId'>
+      const staff: Staff = {
+        ...data,
+        docId: doc.id,       // Firestore doc id
+        user_id: data.user_id, // keep your manual iClock id
+      }
+
+      staffList.push(staff)
     })
 
     console.log(`Fetched ${staffList.length} staff members from Firestore`)
@@ -156,14 +161,24 @@ export const fetchStaff = async (staffId: string): Promise<Staff | null> => {
     const q = query(staffRef, where('user_id', '==', staffId))
 
     const querySnapshot = await getDocs(q)
-    if (!querySnapshot.empty) {
-      const docSnap = querySnapshot.docs[0]
-      console.log(`Fetched staff member by user_id: ${docSnap.data().name}`)
-      return docSnap.data() as Staff
-    } else {
+    if (querySnapshot.empty) {
       console.warn('No staff found with user_id:', staffId)
       return null
     }
+    if (querySnapshot.size > 1) {
+      console.error(`Duplicate user_id "${staffId}" found. Please resolve.`)
+      // choose: either throw, or return the first — throwing is safer:
+      throw new Error(`Duplicate user_id "${staffId}" found`)
+    }
+    const docSnap = querySnapshot.docs[0]
+    const data = docSnap.data() as Omit<Staff, 'docId'>
+    const staff: Staff = { ...data, docId: docSnap.id }
+    staff.docId = docSnap.id
+    console.log(`Fetched staff member: ${docSnap.data().name}`)
+    return staff
+
+
+
   } catch (error) {
     console.error('Error fetching staff by user_id:', error)
     throw error
@@ -213,24 +228,18 @@ export const saveStaffInFirestore = async (staff: Staff): Promise<Staff> => {
 
 }
 
-export const removeStaffFromFirestore  = async (staff: Staff): Promise<Staff> => {
+export const removeStaffFromFirestore  = async (userId: string): Promise<Staff | null> => {
   try {
-    if (!staff.user_id) {
-      throw new Error('Staff user_id is required to remove the record')
+    if (!userId) {
+      throw new Error('Staff ID is required to remove the record')
     }
-
-    const staffRef = collection(db, 'staffList')
-    const staffQuery = query(staffRef, where('user_id', '==', staff.user_id))
-    const querySnapshot = await getDocs(staffQuery)
-
-    if (!querySnapshot.empty) {
-      const existingDocRef = querySnapshot.docs[0].ref
-      await deleteDoc(existingDocRef)
-      return staff
+    const staff = await fetchStaff(userId)
+    if (!staff || !staff.docId) {
+      throw new Error(`No staff found with user_id "${userId}"`)
     }
+    await deleteDoc(doc(db, 'staffList', staff.docId))
+    console.log(`Removed: ${userId} - ${staff.name}`)
 
-    const fallbackDocRef = doc(db, 'staffList', staff.user_id)
-    await deleteDoc(fallbackDocRef)
     return staff
 
   } catch (error) {

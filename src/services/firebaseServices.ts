@@ -135,10 +135,15 @@ export const fetchStaffList = async (): Promise<Staff[]> => {
     const staffList: Staff[] = []
 
     querySnapshot.forEach((doc) => {
-      const data = doc.data()
-      if (!data.user_id) data.user_id = doc.id // Ensure user_id is set
-      // console.log(`Fetched staff member: ${doc.id}`, data)
-      staffList.push(data as Staff)
+
+      const data = doc.data() as Omit<Staff, 'docId'>
+      const staff: Staff = {
+        ...data,
+        docId: doc.id,       // Firestore doc id
+        user_id: data.user_id, // keep your manual iClock id
+      }
+
+      staffList.push(staff)
     })
 
     console.log(`Fetched ${staffList.length} staff members from Firestore`)
@@ -155,19 +160,131 @@ export const fetchStaff = async (staffId: string): Promise<Staff | null> => {
     const q = query(staffRef, where('user_id', '==', staffId))
 
     const querySnapshot = await getDocs(q)
-    if (!querySnapshot.empty) {
-      const docSnap = querySnapshot.docs[0]
-      console.log(`Fetched staff member by user_id: ${docSnap.data().name}`)
-      return docSnap.data() as Staff
-    } else {
+    if (querySnapshot.empty) {
       console.warn('No staff found with user_id:', staffId)
       return null
     }
+    if (querySnapshot.size > 1) {
+      console.error(`Duplicate user_id "${staffId}" found. Please resolve.`)
+      // choose: either throw, or return the first — throwing is safer:
+      throw new Error(`Duplicate user_id "${staffId}" found`)
+    }
+    const docSnap = querySnapshot.docs[0]
+    const data = docSnap.data() as Omit<Staff, 'docId'>
+    const staff: Staff = { ...data, docId: docSnap.id }
+    staff.docId = docSnap.id
+    console.log(`Fetched staff member: ${docSnap.data().name}`)
+    return staff
+
+
+
   } catch (error) {
     console.error('Error fetching staff by user_id:', error)
     throw error
   }
 }
+
+export const createStaffInFirestore = async (staff: Staff): Promise<Staff> => {
+  try {
+    if (!staff.user_id) {
+      throw new Error('Staff user_id is required to create a record in Firestore')
+    }
+
+    // Before creating, check if a document with the same user_id already exists.
+    const staffCollectionRef = collection(db, 'staffList')
+    const staffQuery = query(staffCollectionRef, where('user_id', '==', staff.user_id))
+    const querySnapshot = await getDocs(staffQuery)
+
+    if (!querySnapshot.empty) {
+      // A staff with this user_id already exists. Creating a new staff with the same
+      // user_id would cause ambiguity. Reject the creation and let the caller handle it.
+      throw new Error(`A staff member with user_id "${staff.user_id}" already exists.`)
+    }
+
+    // No existing document found — create with an auto-generated id
+    const docRef = await addDoc(staffCollectionRef, staff)
+    staff.docId = docRef.id
+    console.log(`Created staff member in Firestore: ${staff.user_id} (docId=${staff.docId})`)
+    return staff
+  } catch (error) {
+    console.error('Error creating staff member in Firestore:', error)
+    throw error
+  }
+}
+
+
+export const saveStaffInFirestore = async (staff: Staff): Promise<Staff> => {
+
+
+  try {
+    if (!staff.user_id) {
+      throw new Error('Staff user_id is required to save a record in Firestore')
+    }
+
+    const staffRef = collection(db, 'staffList')
+
+    // If this object already has a Firestore docId, update that document.
+    if (staff.docId) {
+      const targetDocRef = doc(db, 'staffList', staff.docId)
+
+      // Ensure the new user_id (if changed) does not belong to a different document
+      const conflictQuery = query(staffRef, where('user_id', '==', staff.user_id))
+      const conflictSnapshot = await getDocs(conflictQuery)
+      if (!conflictSnapshot.empty) {
+        const otherDoc = conflictSnapshot.docs[0]
+        if (otherDoc.id !== staff.docId) {
+          throw new Error(`user_id "${staff.user_id}" is already used by another staff (docId=${otherDoc.id})`)
+        }
+      }
+
+      await updateDoc(targetDocRef, { ...staff })
+      return staff
+    }
+
+    // No docId provided: try to find by user_id
+    const staffQuery = query(staffRef, where('user_id', '==', staff.user_id))
+    const querySnapshot = await getDocs(staffQuery)
+
+    if (!querySnapshot.empty) {
+      const existingDocRef = querySnapshot.docs[0].ref
+      await updateDoc(existingDocRef, { ...staff })
+      // ensure docId is present on the returned object
+      staff.docId = existingDocRef.id
+      return staff
+    }
+
+    // No existing document found — create with an auto-generated id
+    const newDocRef = await addDoc(staffRef, staff)
+    staff.docId = newDocRef.id
+    return staff
+  } catch (error) {
+    console.error('Error saving staff member in Firestore:', error)
+    throw error
+  }
+
+}
+
+export const removeStaffFromFirestore  = async (userId: string): Promise<Staff | null> => {
+  try {
+    if (!userId) {
+      throw new Error('Staff ID is required to remove the record')
+    }
+    const staff = await fetchStaff(userId)
+    if (!staff || !staff.docId) {
+      throw new Error(`No staff found with user_id "${userId}"`)
+    }
+    await deleteDoc(doc(db, 'staffList', staff.docId))
+    console.log(`Removed: ${userId} - ${staff.name}`)
+
+    return staff
+
+  } catch (error) {
+    console.error('Error removing staff member from Firestore:', error)
+    throw error
+  }
+}
+
+
 
 export async function submitAttendanceCorrection(data: {
   staffId: string

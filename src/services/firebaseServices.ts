@@ -9,7 +9,6 @@ import {
   doc,
   addDoc,
   deleteDoc,
-  setDoc,
 } from 'firebase/firestore'
 import { db } from '@/firebase' // Adjust the path if needed
 
@@ -191,9 +190,12 @@ export const createStaffInFirestore = async (staff: Staff): Promise<Staff> => {
       throw new Error('Staff user_id is required to create a record in Firestore')
     }
 
-    const staffDocRef  = doc(db, 'staffList', staff.user_id)
-    await setDoc(staffDocRef, staff)
-    console.log(`Created staff member in Firestore: ${staff.user_id}`)
+    // Use addDoc to let Firestore generate a document id.
+    const staffCollectionRef = collection(db, 'staffList')
+    const docRef = await addDoc(staffCollectionRef, staff)
+    // persist the generated doc id on the staff object so callers can reference it
+    staff.docId = docRef.id
+    console.log(`Created staff member in Firestore: ${staff.user_id} (docId=${staff.docId})`)
     return staff
   } catch (error) {
     console.error('Error creating staff member in Firestore:', error)
@@ -209,6 +211,7 @@ export const saveStaffInFirestore = async (staff: Staff): Promise<Staff> => {
     if (!staff.user_id) {
       throw new Error('Staff user_id is required to save a record in Firestore')
     }
+
     const staffRef = collection(db, 'staffList')
     const staffQuery = query(staffRef, where('user_id', '==', staff.user_id))
     const querySnapshot = await getDocs(staffQuery)
@@ -216,10 +219,14 @@ export const saveStaffInFirestore = async (staff: Staff): Promise<Staff> => {
     if (!querySnapshot.empty) {
       const existingDocRef = querySnapshot.docs[0].ref
       await updateDoc(existingDocRef, { ...staff })
+      // ensure docId is present on the returned object
+      staff.docId = existingDocRef.id
       return staff
     }
-    const newDocRef = doc(db, 'staffList', staff.user_id)
-    await setDoc(newDocRef, staff)
+
+    // No existing document found — create with an auto-generated id
+    const newDocRef = await addDoc(staffRef, staff)
+    staff.docId = newDocRef.id
     return staff
   } catch (error) {
     console.error('Error saving staff member in Firestore:', error)

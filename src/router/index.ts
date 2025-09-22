@@ -9,6 +9,7 @@ import NoticeBoardView from '@/views/public/NoticeBoardView.vue'
 import LoginView from '@/views/public/LoginView.vue'
 
 import AdminDashboardView from '@/views/admin/AdminDashboardView.vue'
+import StaffEditView from '@/views/admin/StaffEditView.vue'
 
 import StockManagementView from '@/views/admin/StockManagementView.vue'
 import AttendanceView from '@/views/admin/AttendanceView.vue'
@@ -43,6 +44,25 @@ const routes: RouteRecordRaw[] = [
     path: '/hr',
     name: 'HR-dashboard',
     component: HrManagmentView,
+    meta: {
+      requiresAuth: true,
+      roles: ['developer', 'administrator', 'administrative_officer', 'hr'],
+    },
+  },
+  {
+    path: '/hr/staff/new',
+    name: 'hr-staff-new',
+    component: StaffEditView,
+    meta: {
+      requiresAuth: true,
+      roles: ['developer', 'administrator', 'administrative_officer', 'hr'],
+    },
+  },
+  {
+    path: '/hr/staff/:id/edit',
+    name: 'hr-staff-edit',
+    component: StaffEditView,
+    props: true,
     meta: {
       requiresAuth: true,
       roles: ['developer', 'administrator', 'administrative_officer', 'hr'],

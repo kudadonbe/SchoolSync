@@ -17,7 +17,8 @@ import attendanceSummaryRecordsData from '@/data/attendanceSummaryRecords.json'
 import dutyRosterData from '@/data/dutyRoster.json'
 import attendancePoliciesData from '@/data/attendancePolicies.json'
 
-import { getStaffList, getStaffById } from '@/services/dataProviders/staffListProvider'
+import { getStaffList, getStaffById, createStaff as createStaffRecord, saveStaff as saveStaffRecord, removeStaff as removeStaffRecord, } from '@/services/dataProviders/staffListProvider'
+
 import { getAttendanceLogs } from '@/services/dataProviders/attendanceLogsProvider'
 import { getAttendanceCorrections } from '@/services/dataProviders/attendanceCorrectionsProvider'
 
@@ -157,6 +158,48 @@ export const useDataStore = defineStore(
       }
     }
 
+    const createStaffMember = async (staff: Staff): Promise<Staff> => {
+      const created = await createStaffRecord(staff)
+
+      const filtered = staffList.value.filter((existing) => existing.user_id !== created.user_id)
+      staffList.value = [...filtered, created]
+
+      if (currentStaff.value?.user_id === created.user_id) {
+        currentStaff.value = created
+      }
+
+      await refreshStaffList()
+      return created
+    }
+
+    const updateStaffMember = async (staff: Staff): Promise<Staff> => {
+      const saved = await saveStaffRecord(staff)
+
+      staffList.value = staffList.value.map((existing) =>
+        existing.user_id === saved.user_id ? saved : existing,
+      )
+
+      if (currentStaff.value?.user_id === saved.user_id) {
+        currentStaff.value = saved
+      }
+
+      await refreshStaffList()
+      return saved
+    }
+
+    const deleteStaffMember = async (userId: string): Promise<void> => {
+      await removeStaffRecord(userId)
+
+      staffList.value = staffList.value.filter((staff) => staff.user_id !== userId)
+
+      if (currentStaff.value?.user_id === userId) {
+        currentStaff.value = null
+      }
+
+      await refreshStaffList()
+    }
+
+
     function getAttendance(userId: string, start: string, end: string): DisplayAttendanceRecord[] {
       return attendanceLogs.value.filter(
         (log) => log.user_id === userId && log.date >= start && log.date <= end,
@@ -190,6 +233,9 @@ export const useDataStore = defineStore(
       loadCurrentStaff,
       getAttendance,
       getCorrections,
+      createStaffMember,
+      updateStaffMember,
+      deleteStaffMember,
     }
   },
   {

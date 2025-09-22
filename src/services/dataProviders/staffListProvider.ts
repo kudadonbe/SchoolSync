@@ -1,6 +1,11 @@
 // file: src/services/dataProviders/staffListProvider.ts
 import { getDB, STORE_KEYS } from '@/services/indexeddb/indexedDBInit'
-import { fetchStaffList } from '@/services/firebaseServices'
+import {
+  fetchStaffList,
+  createStaffInFirestore,
+  saveStaffInFirestore,
+  removeStaffFromFirestore,
+} from '@/services/firebaseServices'
 import type { Staff } from '@/types'
 
 /**
@@ -42,7 +47,29 @@ export async function getStaffById(userId: string): Promise<Staff | undefined> {
 /**
  * Updates or inserts a single staff record in IndexedDB.
  */
-export async function updateStaff(staff: Staff): Promise<void> {
+export const createStaff = async (staff: Staff): Promise<Staff> => {
+  const created = await createStaffInFirestore(staff)
   const db = await getDB()
-  await db.put(STORE_KEYS.staffList, staff)
+  await db.put(STORE_KEYS.staffList, created)
+  return created
+}
+
+/**
+ * Saves changes to an existing staff record in Firestore and IndexedDB.
+ */
+export const saveStaff = async (staff: Staff): Promise<Staff> => {
+  const saved = await saveStaffInFirestore(staff)
+  const db = await getDB()
+  await db.put(STORE_KEYS.staffList, saved)
+  return saved
+}
+
+
+/**
+ * Removes a staff record from Firestore and IndexedDB.
+ */
+export const removeStaff = async (userId: string): Promise<void> => {
+  await removeStaffFromFirestore(userId)
+  const db = await getDB()
+  await db.delete(STORE_KEYS.staffList, userId)
 }

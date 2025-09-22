@@ -125,7 +125,7 @@ const selectUser = (userId: string) => {
             <td class="p-3">{{ selectedUser.join_date || "N/A" }}</td>
           </tr>
           <tr>
-            <td class="p-3 font-semibold">Joined Date:</td>
+            <td class="p-3 font-semibold">Leave Count Date:</td>
             <td class="p-3">{{ selectedUser.leave_count_date || "N/A" }}</td>
           </tr>
         </tbody>

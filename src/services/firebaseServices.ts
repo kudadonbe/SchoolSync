@@ -190,10 +190,19 @@ export const createStaffInFirestore = async (staff: Staff): Promise<Staff> => {
       throw new Error('Staff user_id is required to create a record in Firestore')
     }
 
-    // Use addDoc to let Firestore generate a document id.
+    // Before creating, check if a document with the same user_id already exists.
     const staffCollectionRef = collection(db, 'staffList')
+    const staffQuery = query(staffCollectionRef, where('user_id', '==', staff.user_id))
+    const querySnapshot = await getDocs(staffQuery)
+
+    if (!querySnapshot.empty) {
+      // A staff with this user_id already exists. Creating a new staff with the same
+      // user_id would cause ambiguity. Reject the creation and let the caller handle it.
+      throw new Error(`A staff member with user_id "${staff.user_id}" already exists.`)
+    }
+
+    // No existing document found — create with an auto-generated id
     const docRef = await addDoc(staffCollectionRef, staff)
-    // persist the generated doc id on the staff object so callers can reference it
     staff.docId = docRef.id
     console.log(`Created staff member in Firestore: ${staff.user_id} (docId=${staff.docId})`)
     return staff
@@ -213,6 +222,26 @@ export const saveStaffInFirestore = async (staff: Staff): Promise<Staff> => {
     }
 
     const staffRef = collection(db, 'staffList')
+
+    // If this object already has a Firestore docId, update that document.
+    if (staff.docId) {
+      const targetDocRef = doc(db, 'staffList', staff.docId)
+
+      // Ensure the new user_id (if changed) does not belong to a different document
+      const conflictQuery = query(staffRef, where('user_id', '==', staff.user_id))
+      const conflictSnapshot = await getDocs(conflictQuery)
+      if (!conflictSnapshot.empty) {
+        const otherDoc = conflictSnapshot.docs[0]
+        if (otherDoc.id !== staff.docId) {
+          throw new Error(`user_id "${staff.user_id}" is already used by another staff (docId=${otherDoc.id})`)
+        }
+      }
+
+      await updateDoc(targetDocRef, { ...staff })
+      return staff
+    }
+
+    // No docId provided: try to find by user_id
     const staffQuery = query(staffRef, where('user_id', '==', staff.user_id))
     const querySnapshot = await getDocs(staffQuery)
 

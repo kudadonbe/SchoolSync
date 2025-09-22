@@ -82,6 +82,9 @@ function buildPayload(): Staff {
   return payload
 }
 
+// When editing, preserve the Firestore docId on the payload so save uses the correct document
+// and so we can detect conflicts when changing user_id.
+
 async function loadStaffForEdit(id: string) {
   loading.value = true
   notification.value = null
@@ -162,9 +165,35 @@ const handleSubmit = async () => {
 
   try {
     if (isEditMode.value) {
+      // When editing, attach the existing docId if present
+      const existing = staffList.value.find((s) => s.user_id === staffId.value) // original by route param
+      if (existing?.docId) payload.docId = existing.docId
+
+      // If user_id changed, ensure no other doc uses the new id
+      const conflict = staffList.value.find((s) => s.user_id === payload.user_id && s.docId !== payload.docId)
+      if (conflict) {
+        notification.value = {
+          type: 'error',
+          message: `Cannot change Staff ID to "${payload.user_id}" because it is already in use by another staff.`,
+        }
+        submitting.value = false
+        return
+      }
+
       await dataStore.updateStaffMember(payload)
       notification.value = { type: 'success', message: 'Staff member updated successfully.' }
     } else {
+      // Before creating, ensure user_id is not already taken
+      const exists = staffList.value.some((s) => s.user_id === payload.user_id)
+      if (exists) {
+        notification.value = {
+          type: 'error',
+          message: `A staff member with ID "${payload.user_id}" already exists. Please use a different Staff ID or edit the existing record.`,
+        }
+        submitting.value = false
+        return
+      }
+
       await dataStore.createStaffMember(payload)
       notification.value = { type: 'success', message: 'Staff member created successfully.' }
     }

@@ -29,39 +29,7 @@ export interface DisplayAttendanceRecord {
   status: DisplayAttendanceStatus
 }
 
-// ========== Summary Status (after processing logic) ==========
-export type AttendanceStatus =
-  | 'PRESENT'
-  | 'ABSENT'
-  | 'SL_FORM'
-  | 'SL_MC'
-  | 'FRL'
-  | 'ANNUAL_LEAVE'
-  | 'HAJJU'
-  | 'UMRA'
-  | 'NOPAY_LEAVE'
-  | 'SPECIAL_LEAVE'
 
-// Used to track a user's daily status
-export interface AttendanceSummaryRecord {
-  user_id: string
-  date: string
-  status: AttendanceStatus
-}
-
-// ========== Summary View Structure ==========
-export type AttendanceSummary = {
-  daysAttended: number
-  slForm: number
-  slMc: number
-  frl: number
-  annualLeave: number
-  hajjuLeave: number
-  umraLeave: number
-  nopayLeave: number
-  specialLeave: number
-  absents: number
-}
 
 // ✅ Define Processed Attendance Interface
 export interface ProcessedAttendance {

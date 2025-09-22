@@ -18,7 +18,7 @@ export interface AttendancePolicyGrouped {
     sl_mc: number
     frl: number
     annual_leave: number
-    hajju_leave: number
+      hajj_leave: number
     umra_leave: number
     nopay_leave: number | null
     special_leave: number | null

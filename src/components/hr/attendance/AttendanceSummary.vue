@@ -2,7 +2,7 @@
   <div class="bg-white p-4 text-sm">
     <h2 class="text-lg font-semibold text-green-700 mb-4">Attendance Summary</h2>
 
-    <div v-if="selectedUserRecords.length > 0">
+    <div>
       <!-- Summary Table -->
       <table class="w-full border border-gray-200">
         <thead class="bg-green-600 text-white">
@@ -13,128 +13,112 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(limit, key) in leaveLimits" :key="key">
-            <td class="p-3">{{ leaveLabels[key] }}</td>
-            <td class="p-3 text-center">{{ summary[key as keyof typeof summary] }}</td>
-            <td class="p-3 text-center">{{ limit !== null ? limit - summary[key as keyof typeof summary] : "—" }}</td>
+          <tr v-for="key in visibleKeys" :key="key">
+            <td class="p-3">{{ leaveLabels[key as keyof typeof leaveLabels] }}</td>
+            <td class="p-3 text-center">{{ summary[key as keyof AttendanceSummary] }}</td>
+            <td class="p-3 text-center">{{ leaveLimits[key as keyof AttendanceSummary] !== null ? (leaveLimits[key as keyof AttendanceSummary]! - summary[key as keyof AttendanceSummary]) : '—' }}</td>
           </tr>
         </tbody>
       </table>
     </div>
-
-    <p v-else class="text-gray-500">Please update records.</p>
   </div>
 </template>
+
 <script setup lang="ts">
-import { computed } from "vue";
-import { useDataStore } from "@/stores/dataStore"; // ✅ Use Pinia store
-import type { AttendanceSummary } from "@/types"; // ✅ Import AttendanceSummary type
-import { camelToSnake } from "@/utils/stringHelpers"
-
-// ✅ Get state from Pinia store
-const mockDataStore = useDataStore();
-
-// ✅ Define Props to Accept `selectedUserId`
-const props = defineProps<{ selectedUserId: string | null }>();
-
-// ✅ Get attendance summary records from store
-const { attendanceSummaryRecords, attendancePolicies } = mockDataStore;
-
-// ✅ Filter records for the selected user
-const selectedUserRecords = computed(() =>
-  attendanceSummaryRecords.filter((record) => record.user_id === props.selectedUserId)
-);
-
+import { computed } from 'vue'
+import type { AttendanceSummary } from '@/types'
 
 const leaveLabels: Record<keyof AttendanceSummary, string> = {
-  absents: "Absences",
-  slForm: "Sick Leave (with Form)",
-  slMc: "Sick Leave (with Medical Certificate)",
-  frl: "Family Responsibility Leave",
-  annualLeave: "Annual Leave",
-  hajjuLeave: "Hajj Leave",
-  umraLeave: "Umrah Leave",
-  nopayLeave: "Nopay Leave",
-  specialLeave: "Special Leave",
-  daysAttended: "Attended",
-};
+  absents: 'Absences',
+  slForm: 'Sick Leave - Form',
+  slMc: 'Sick Leave - Medical Certificate',
+  frl: 'Family Responsibility Leave',
+  annualLeave: 'Annual Leave',
+  hajjLeave: 'Hajj Leave',
+  umraLeave: 'Umrah Leave',
+  nopayLeave: 'Nopay Leave',
+  specialLeave: 'Special Leave',
+  maternityLeave: 'Maternity Leave',
+  paternityLeave: 'Paternity Leave',
+  bereavementLeave: 'Bereavement Leave',
+  specialFamilyHealthLeave: 'Special Family Health Leave',
+  otherLeave: 'Other Leave',
+  suspensionDays: 'Suspension Days',
+  daysAttended: 'Attended',
+}
 
+// Hard-coded HR demo limits and usage. Update these numbers as needed.
+const leaveLimits: Record<keyof AttendanceSummary, number | null> = {
+  slForm: 15,
+  slMc: 15,
+  frl: 6,
+  annualLeave: 30,
+  hajjLeave: 40,
+  umraLeave: 40,
+  nopayLeave: null,
+  specialLeave: null,
+  maternityLeave: 90,
+  paternityLeave: 14,
+  bereavementLeave: 5,
+  specialFamilyHealthLeave: 30,
+  otherLeave: null,
+  suspensionDays: null,
+  daysAttended: null,
+  absents: null,
+}
 
-const leaveLimits = computed(() => {
-  const result = {
-    slForm: 0,
-    slMc: 0,
-    frl: 0,
-    annualLeave: 0,
-    hajjuLeave: 0,
-    umraLeave: 0,
-    nopayLeave: 0,
-    specialLeave: 0,
-    daysAttended: 0,
-    absents: 0
-  };
+const summary: AttendanceSummary = {
+  slForm: 2,
+  slMc: 1,
+  frl: 0,
+  annualLeave: 5,
+  hajjLeave: 0,
+  umraLeave: 0,
+  nopayLeave: 0,
+  specialLeave: 0,
+  maternityLeave: 0,
+  paternityLeave: 0,
+  bereavementLeave: 0,
+  specialFamilyHealthLeave: 0,
+  otherLeave: 0,
+  suspensionDays: 0,
+  daysAttended: 98,
+  absents: 4,
+}
 
+// Only show certain leave rows when they have been used.
+// Some statutory or rarely-used leaves (hajj, umra, special family health, other)
+// should be hidden until the staff has an approved application for them.
+const hiddenUnlessUsed: Array<keyof AttendanceSummary> = [
+  'hajjLeave',
+  'umraLeave',
+  'specialLeave',
+  'specialFamilyHealthLeave',
+  'otherLeave',
+  'maternityLeave',
+  'paternityLeave',
+  'bereavementLeave',
+  'suspensionDays',
+  'nopayLeave',
+]
 
-  for (const key in result) {
-    const snakeKey = camelToSnake(key) as keyof typeof attendancePolicies.leave_limits;
-    result[key as keyof AttendanceSummary] = attendancePolicies.leave_limits[snakeKey] ?? 0;
-  }
+const visibleKeys = computed(() => {
+  // Always show attended and absents and core leave counters
+  const alwaysShow: Array<keyof AttendanceSummary> = [
+    'daysAttended',
+    'absents',
+    'slForm',
+    'slMc',
+    'frl',
+    'annualLeave',
+  ]
 
-
-
-  return result
-});
-
-const summary = computed<AttendanceSummary>(() => {
-  const summaryData: AttendanceSummary = {
-    slForm: 0,
-    slMc: 0,
-    frl: 0,
-    annualLeave: 0,
-    hajjuLeave: 0,
-    umraLeave: 0,
-    nopayLeave: 0,
-    specialLeave: 0,
-    daysAttended: 0,
-    absents: 0
-  };
-
-  selectedUserRecords.value.forEach((record) => {
-    switch (record.status) {
-      case "PRESENT":
-        summaryData.daysAttended++;
-        break;
-      case "ABSENT":
-        summaryData.absents++;
-        break;
-      case "SL_FORM":
-        summaryData.slForm++;
-        break;
-      case "SL_MC":
-        summaryData.slMc++;
-        break;
-      case "FRL":
-        summaryData.frl++;
-        break;
-      case "ANNUAL_LEAVE":
-        summaryData.annualLeave++;
-        break;
-      case "HAJJU":
-        summaryData.hajjuLeave++;
-        break;
-      case "UMRA":
-        summaryData.umraLeave++;
-        break;
-      case "NOPAY_LEAVE":
-        summaryData.nopayLeave++;
-        break;
-      case "SPECIAL_LEAVE":
-        summaryData.specialLeave++;
-        break;
-    }
-  });
-
-  return summaryData;
-});
-
+  const keys = Object.keys(leaveLimits) as Array<keyof AttendanceSummary>
+  return keys.filter((k) => {
+    if (alwaysShow.includes(k)) return true
+    if (hiddenUnlessUsed.includes(k)) return (summary[k] ?? 0) > 0
+    // default: show if policy limit exists or used > 0
+    return (leaveLimits[k] !== null) || ((summary[k] ?? 0) > 0)
+  })
+})
 </script>

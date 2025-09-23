@@ -42,7 +42,7 @@ const updateUser = (userId: string) => {
 
 <template>
   <div :class="[isMobilePortrait ? 'p-0 m-0 w-full' : 'p-6 max-w-6xl mx-auto', 'transition-all duration-200']">
-    <h1 class="text-3xl font-semibold text-green-700 mb-6">Staff Attendance Overview</h1>
+    <!-- <h1 class="text-3xl font-semibold text-green-700 mb-6">Overview</h1> -->
 
     <!-- Two-column layout -->
     <div class="grid grid-cols-1 md:grid-cols-7 gap-6 shadow-md rounded-lg">

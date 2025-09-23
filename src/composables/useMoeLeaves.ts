@@ -2,7 +2,7 @@ import rawLeaves from '@/data/moeAppSheetLeaves.json'
 import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
 import { formatDateLocal } from '@/utils'
 
-type MatchBy = 'IdNumber' | 'RequestedBy' | 'StaffName'
+export type MatchBy = 'IdNumber' | 'RequestedBy' | 'StaffName'
 
 /**
  * Try parse various date flavours into a Date or null.

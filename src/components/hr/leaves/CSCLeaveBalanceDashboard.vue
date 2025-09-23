@@ -2,11 +2,14 @@
   <div class="bg-white rounded-lg shadow-md p-6">
     <div class="flex justify-between items-center mb-4">
       <h3 class="text-lg font-semibold text-gray-800">CSC Leave Balance & Regulations</h3>
-      <div class="text-sm text-gray-500">Leave Year: {{ currentLeaveYear }}</div>
+      <div class="text-sm text-gray-500">
+        <div>Leave Year: {{ currentYear }}</div>
+        <div v-if="leaveYearRange" class="text-xs mt-1">{{ leaveYearRange }}</div>
+      </div>
     </div>
 
     <div v-if="!staff" class="text-center py-8 text-gray-500">
-      <div class="text-4xl mb-4">📊</div>
+      <ChartBarIcon class="w-16 h-16 mx-auto mb-4 text-gray-300" />
       <p>Select a staff member to view their CSC leave balance</p>
     </div>
 
@@ -19,7 +22,7 @@
               <p class="text-blue-100 text-sm">Total Applications</p>
               <p class="text-2xl font-bold">{{ leaveStatistics.totalApplications }}</p>
             </div>
-            <div class="text-3xl opacity-80">📋</div>
+            <ClipboardDocumentListIcon class="w-8 h-8 opacity-80" />
           </div>
         </div>
 
@@ -29,7 +32,7 @@
               <p class="text-green-100 text-sm">Approved</p>
               <p class="text-2xl font-bold">{{ leaveStatistics.approvedApplications }}</p>
             </div>
-            <div class="text-3xl opacity-80">✅</div>
+            <CheckCircleIcon class="w-8 h-8 opacity-80" />
           </div>
         </div>
 
@@ -39,7 +42,7 @@
               <p class="text-yellow-100 text-sm">Pending</p>
               <p class="text-2xl font-bold">{{ leaveStatistics.pendingApplications }}</p>
             </div>
-            <div class="text-3xl opacity-80">⏳</div>
+            <ClockIcon class="w-8 h-8 opacity-80" />
           </div>
         </div>
 
@@ -49,7 +52,7 @@
               <p class="text-red-100 text-sm">Days Used</p>
               <p class="text-2xl font-bold">{{ leaveStatistics.totalDaysUsed }}</p>
             </div>
-            <div class="text-3xl opacity-80">📅</div>
+            <CalendarDaysIcon class="w-8 h-8 opacity-80" />
           </div>
         </div>
       </div>
@@ -245,9 +248,30 @@
         </div>
       </div>
 
+      <!-- Leave Year Explanation -->
+      <div v-if="staff" class="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-4">
+        <h4 class="text-md font-semibold text-blue-700 mb-2">
+          <CalendarDaysIcon class="w-5 h-5 inline mr-2" />
+          Leave Year Calculation
+        </h4>
+        <div class="text-sm text-blue-600 space-y-1">
+          <div><strong>Staff:</strong> {{ staff.name }}</div>
+          <div><strong>Leave Count Date:</strong> {{ staff.leave_count_date || 'Not set' }}</div>
+          <div><strong>Join Date:</strong> {{ staff.join_date || 'Not set' }}</div>
+          <div v-if="leaveYearRange"><strong>Current Leave Year:</strong> {{ leaveYearRange }}</div>
+          <div class="text-xs mt-2 p-2 bg-blue-100 rounded">
+            <InformationCircleIcon class="w-4 h-4 inline mr-1" />
+            <strong>Note:</strong> Leave balances are calculated based on the leave count date. If no leave count date is set, join date is used. If neither is available, January 1st is used as the default.
+          </div>
+        </div>
+      </div>
+
       <!-- CSC Regulations Summary -->
       <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <h4 class="text-md font-semibold text-gray-700 mb-3">📋 CSC Leave Regulations Summary</h4>
+        <h4 class="text-md font-semibold text-gray-700 mb-3">
+          <ClipboardDocumentListIcon class="w-5 h-5 inline mr-2" />
+          CSC Leave Regulations Summary
+        </h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
           <div>
             <ul class="space-y-1">
@@ -280,6 +304,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLeaveBalance } from '@/composables/useLeaveBalance'
+import {
+  ChartBarIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  CalendarDaysIcon,
+  ClipboardDocumentListIcon,
+  InformationCircleIcon
+} from '@heroicons/vue/24/outline'
 import type { Staff } from '@/types'
 
 // Props
@@ -288,14 +320,7 @@ const props = defineProps<{
 }>()
 
 // Composables
-const { leaveBalance, leaveStatistics, leaveYear } = useLeaveBalance(props.staff)
-
-// Computed properties
-const currentLeaveYear = computed(() => {
-  const year = leaveYear.value
-  if (!year) return new Date().getFullYear()
-  return `${year.year}-${year.year + 1}`
-})
+const { leaveBalance, leaveStatistics, currentYear, leaveYearRange } = useLeaveBalance(props.staff)
 
 // Computed properties
 const hasOtherLeaves = computed(() => {

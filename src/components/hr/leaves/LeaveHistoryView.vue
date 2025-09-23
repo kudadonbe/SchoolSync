@@ -187,11 +187,13 @@
           <tbody>
             <tr v-if="paginatedRecords.length === 0">
               <td colspan="8" class="border border-gray-300 p-8 text-center text-gray-500">
-                <div v-if="!selectedStaffMember" class="text-lg">
-                  👤 Select a staff member to view their leave history
+                <div v-if="!selectedStaffMember" class="text-lg flex items-center justify-center">
+                  <UserIcon class="w-6 h-6 mr-2" />
+                  Select a staff member to view their leave history
                 </div>
-                <div v-else class="text-lg">
-                  📝 No leave records found for the selected filters
+                <div v-else class="text-lg flex items-center justify-center">
+                  <DocumentTextIcon class="w-6 h-6 mr-2" />
+                  No leave records found for the selected filters
                 </div>
               </td>
             </tr>
@@ -307,8 +309,11 @@
 import { ref, computed, onMounted } from 'vue'
 import { useDataStore } from '@/stores/dataStore'
 import { useAuthStore } from '@/stores/authStore'
-import { getMoeLeavesForStaff } from '@/composables/useMoeLeaves'
+import { getLeavesForStaffByField } from '@/composables/useLeaveMapping'
+import { getUserAndEmailForStaff } from '@/composables/useStaffUserEmail'
+import type { User } from '@/types/user'
 import CSCLeaveBalanceDashboard from './CSCLeaveBalanceDashboard.vue'
+import { UserIcon, DocumentTextIcon } from '@heroicons/vue/24/outline'
 import type { Staff, NormalizedLeave } from '@/types'
 
 // Stores
@@ -362,28 +367,31 @@ const filteredStaff = computed(() => {
   )
 })
 
+const users = ref<User[]>([])
+onMounted(async () => {
+  if (canSearchAllStaff.value) {
+    await dataStore.loadStaffList()
+  } else {
+    // Load current user's data only
+    const staffId = authStore.currentUser?.staffId
+    if (staffId) {
+      await dataStore.loadCurrentStaff(staffId)
+      if (dataStore.currentStaff) {
+        selectedStaffMember.value = dataStore.currentStaff
+      }
+    }
+  }
+  users.value = await dataStore.getUserList()
+})
+
+const mappedUserAndEmail = computed(() => {
+  if (!selectedStaffMember.value) return { user: null, email: null }
+  return getUserAndEmailForStaff(selectedStaffMember.value.user_id, users.value)
+})
+
 const rawLeaveRecords = computed(() => {
-  if (!selectedStaffMember.value) return []
-
-  // Get leaves using staff name (preferred matching method)
-  const leaves = getMoeLeavesForStaff(selectedStaffMember.value.name, 'StaffName')
-
-  // Convert to normalized format
-  return leaves.map(leave => ({
-    id: leave.RequestId,
-    idNumber: leave.IdNumber,
-    staffName: leave.StaffName,
-    leaveType: leave.LeaveType,
-    status: leave.Status,
-    requestedOn: leave.RequestedOn,
-    approvedOn: leave.ApprovedOn,
-    startDate: leave.StartDate,
-    endDate: leave.EndDate,
-    durationDays: typeof leave.DurationDays === 'number' ? leave.DurationDays : null,
-    reason: leave.Reason,
-    source: 'moeAppSheet' as const,
-    raw: leave
-  }))
+  if (!mappedUserAndEmail.value.email) return []
+  return getLeavesForStaffByField(mappedUserAndEmail.value.email, 'RequestedBy')
 })
 
 const filteredLeaveRecords = computed(() => {

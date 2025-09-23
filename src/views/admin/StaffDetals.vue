@@ -3,7 +3,6 @@
 
 import AttendanceSummary from "@/components/hr/attendance/AttendanceSummary.vue";
 import StaffInfo from "@/components/StaffInfo.vue";
-import AttendanceSheet from "@/components/hr/attendance/AttendanceSheet.vue";
 import { ref, computed, onMounted, onUnmounted } from "vue";
 
 

@@ -3,7 +3,7 @@
     <h3 class="text-lg font-semibold text-gray-800 mb-4">Leave Balance Dashboard</h3>
 
     <div v-if="!staff" class="text-center py-8 text-gray-500">
-      <div class="text-4xl mb-4">📊</div>
+      <ChartBarIcon class="w-16 h-16 mx-auto mb-4 text-gray-300" />
       <p>Select a staff member to view their leave balance</p>
     </div>
 
@@ -16,7 +16,7 @@
               <p class="text-blue-100 text-sm">Total Applications</p>
               <p class="text-2xl font-bold">{{ leaveStatistics.totalApplications }}</p>
             </div>
-            <div class="text-3xl opacity-80">📋</div>
+            <ClipboardDocumentListIcon class="w-8 h-8 opacity-80" />
           </div>
         </div>
 
@@ -26,7 +26,7 @@
               <p class="text-green-100 text-sm">Approved</p>
               <p class="text-2xl font-bold">{{ leaveStatistics.approvedApplications }}</p>
             </div>
-            <div class="text-3xl opacity-80">✅</div>
+            <CheckCircleIcon class="w-8 h-8 opacity-80" />
           </div>
         </div>
 
@@ -36,7 +36,7 @@
               <p class="text-yellow-100 text-sm">Pending</p>
               <p class="text-2xl font-bold">{{ leaveStatistics.pendingApplications }}</p>
             </div>
-            <div class="text-3xl opacity-80">⏳</div>
+            <ClockIcon class="w-8 h-8 opacity-80" />
           </div>
         </div>
 
@@ -46,14 +46,14 @@
               <p class="text-red-100 text-sm">Days Used</p>
               <p class="text-2xl font-bold">{{ leaveStatistics.totalDaysUsed }}</p>
             </div>
-            <div class="text-3xl opacity-80">📅</div>
+            <CalendarDaysIcon class="w-8 h-8 opacity-80" />
           </div>
         </div>
       </div>
 
       <!-- Leave Balance Bars -->
       <div class="space-y-4">
-        <h4 class="text-md font-semibold text-gray-700 mb-3">Leave Balance Breakdown ({{ currentLeaveYear }})</h4>
+        <h4 class="text-md font-semibold text-gray-700 mb-3">Leave Balance Breakdown ({{ currentYear }})</h4>
 
         <div
           v-for="item in formattedBalance"
@@ -90,7 +90,7 @@
           </div>
           <div>
             <span class="text-gray-600">Current Year:</span>
-            <span class="ml-2 font-medium">{{ currentLeaveYear }}</span>
+            <span class="ml-2 font-medium">{{ currentYear }}</span>
           </div>
           <div>
             <span class="text-gray-600">Approval Rate:</span>
@@ -122,6 +122,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useLeaveBalance, formatLeaveBalance } from '@/composables/useLeaveBalance'
+import {
+  ChartBarIcon,
+  ClipboardDocumentListIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  CalendarDaysIcon
+} from '@heroicons/vue/24/outline'
 import type { Staff } from '@/types'
 
 // Props
@@ -133,16 +140,9 @@ const props = defineProps<{
 const selectedYear = ref(new Date().getFullYear())
 
 // Composables
-const { leaveBalance, leaveStatistics, leaveYear } = useLeaveBalance(
+const { leaveBalance, leaveStatistics, currentYear } = useLeaveBalance(
   props.staff
 )
-
-// Computed properties
-const currentLeaveYear = computed(() => {
-  const year = leaveYear.value
-  if (!year) return new Date().getFullYear()
-  return year.year
-})
 
 // Computed properties
 const formattedBalance = computed(() => {

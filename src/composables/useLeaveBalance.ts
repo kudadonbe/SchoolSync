@@ -44,73 +44,77 @@ const CSC_LEAVE_ENTITLEMENTS = {
 }
 
 /**
- * Calculate the leave year range for a staff member based on their leave count date
- * @param staff Staff member with leave_count_date or join_date
- * @param referenceDate Date to check which leave year it falls into (default: today)
- * @returns Object with start and end dates of the leave year
+ * Calculate the leave year date range for a staff member based on their leave count date
  */
-function calculateLeaveYear(staff: Staff, referenceDate: Date = new Date()) {
-  // Determine the leave count date
+function getLeaveYearRange(staff: Staff): { startDate: Date; endDate: Date; leaveYear: string } {
+  const today = new Date()
   let leaveCountDate: Date
-  
+
+  // Priority: leave_count_date > join_date > Jan 1
   if (staff.leave_count_date) {
-    // Parse leave count date (assuming format like "dd/mm/yyyy" or similar)
+    // Parse the leave count date (assuming format YYYY-MM-DD or similar)
     leaveCountDate = new Date(staff.leave_count_date)
   } else if (staff.join_date) {
-    // Use join date as fallback
+    // Use join date if leave count date is missing
     leaveCountDate = new Date(staff.join_date)
   } else {
-    // Default to January 1st
-    leaveCountDate = new Date(referenceDate.getFullYear(), 0, 1) // Jan 1st of current year
+    // Default to January 1 if both are missing
+    leaveCountDate = new Date(today.getFullYear(), 0, 1) // Jan 1 of current year
   }
-  
-  // Extract month and day from leave count date
-  const leaveCountMonth = leaveCountDate.getMonth()
-  const leaveCountDay = leaveCountDate.getDate()
-  
-  // Calculate the leave year start date
-  const currentYear = referenceDate.getFullYear()
-  let leaveYearStart = new Date(currentYear, leaveCountMonth, leaveCountDay)
-  
-  // If the leave count date hasn't passed this year, the leave year started last year
-  if (referenceDate < leaveYearStart) {
-    leaveYearStart = new Date(currentYear - 1, leaveCountMonth, leaveCountDay)
+
+  // Extract month and day from the leave count date
+  const countMonth = leaveCountDate.getMonth()
+  const countDay = leaveCountDate.getDate()
+
+  // Determine the current leave year
+  const currentYear = today.getFullYear()
+  const thisYearCountDate = new Date(currentYear, countMonth, countDay)
+
+  let leaveYearStart: Date
+  let leaveYearEnd: Date
+
+  if (today >= thisYearCountDate) {
+    // We're past this year's count date, so current leave year started this year
+    leaveYearStart = thisYearCountDate
+    leaveYearEnd = new Date(currentYear + 1, countMonth, countDay - 1) // Day before next year's count date
+  } else {
+    // We haven't reached this year's count date, so current leave year started last year
+    leaveYearStart = new Date(currentYear - 1, countMonth, countDay)
+    leaveYearEnd = new Date(currentYear, countMonth, countDay - 1) // Day before this year's count date
   }
-  
-  // Leave year end is one day before the next leave count date
-  const leaveYearEnd = new Date(leaveYearStart)
-  leaveYearEnd.setFullYear(leaveYearStart.getFullYear() + 1)
-  leaveYearEnd.setDate(leaveYearEnd.getDate() - 1)
-  
+
+  const leaveYear = `${leaveYearStart.getFullYear()}-${leaveYearEnd.getFullYear()}`
+
   return {
     startDate: leaveYearStart,
     endDate: leaveYearEnd,
-    year: leaveYearStart.getFullYear()
+    leaveYear
   }
 }
 
 /**
- * Calculate leave balance for a staff member based on their leave count date
+ * Calculate leave balance for a staff member
  */
 export function useLeaveBalance(staff: Staff | null) {
-  const referenceDate = new Date()
+  // Calculate leave year based on staff's leave count date
+  const leaveYearInfo = staff ? getLeaveYearRange(staff) : null
+  const currentYear = leaveYearInfo?.leaveYear || `${new Date().getFullYear()}`
 
   const leaveRecords = computed(() => {
-    if (!staff) return []
-    
+    if (!staff || !leaveYearInfo) return []
+
     const leaves = getMoeLeavesForStaff(staff.name, 'StaffName')
-    const currentLeaveYear = calculateLeaveYear(staff, referenceDate)
-    
-    // Filter for current leave year and approved leaves only
+
+    // Filter for current leave year (based on leave count date) and approved leaves only
     return leaves.filter(leave => {
       const isApproved = leave.Status === 'Complete'
-      
-      if (!isApproved || !leave.StartDate) return false
-      
+
+      if (!leave.StartDate) return false
+
       const leaveDate = new Date(leave.StartDate)
-      const isInLeaveYear = leaveDate >= currentLeaveYear.startDate && leaveDate <= currentLeaveYear.endDate
-      
-      return isInLeaveYear
+      const isInLeaveYear = leaveDate >= leaveYearInfo.startDate && leaveDate <= leaveYearInfo.endDate
+
+      return isApproved && isInLeaveYear
     })
   })
 
@@ -246,7 +250,9 @@ export function useLeaveBalance(staff: Staff | null) {
     leaveRecords: normalizedRecords,
     leaveBalance,
     leaveStatistics,
-    leaveYear: computed(() => staff ? calculateLeaveYear(staff, referenceDate) : null)
+    currentYear,
+    leaveYearInfo: leaveYearInfo || null,
+    leaveYearRange: leaveYearInfo ? `${leaveYearInfo.startDate.toLocaleDateString()} - ${leaveYearInfo.endDate.toLocaleDateString()}` : null
   }
 }
 

@@ -5,12 +5,14 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { getScheduledInTime, getScheduledOutTime, normalizePunchStatus, calculateLateMinutes, isHoliday } from '@/utils'
 import { getCurrentWeek, sortPunchRecords, newAttendanceRecord, formatDateLocal, getCurrentMonth } from '@/utils'
 import { getCurrentYear, getPayablePeriod, getPaidPeriod, formatTimeHHMMSS, extractHHMM, cleanDisplayAttendanceLogs } from '@/utils'
-import { formatDateDDMMYYYY, formatBreakPairs, useDateRange } from '@/utils'
+import { formatDateDDMMYYYY, formatBreakPairs, useDateRange, formatDateYYYYMMDD } from '@/utils'
 
 import { useDataStore } from '@/stores/dataStore'
 import { useAttendanceStore } from '@/stores/data/attendance';
 import { useAttendanceCorrectionsStore } from '@/stores/data/attendanceCorrections';
 import { storeToRefs } from 'pinia'
+
+import { buildMoeLeaveDateMapForStaff } from '@/composables'
 
 const props = defineProps<{ selectedUserId: string | null }>()
 const { from, to } = useDateRange()
@@ -25,7 +27,51 @@ const { staffList, dutyRoster, attendancePolicies } = storeToRefs(dataStore)
 const { logs: attendanceLogs } = storeToRefs(attendanceDataStore)
 const { corrections: attendanceCorrections } = storeToRefs(attendanceCorrectionDataStore)
 
+// const mockLeaveDateMap: { [key: string]: string } = {
+//   // Examples from your CSV converted to YYYY-MM-DD
+//   '2025-09-14': 'FRL',     // Family Leave
+//   '2025-09-15': 'SL (MC)', // Sick w/ MC
+//   '2025-09-16': 'FRL',
+//   '2025-09-18': 'FRL',
+// }
 
+
+// compute leave date map for current staff & visible range
+// Resolve selected user id to staff name (if available) so we can match AppSheet `StaffName` reliably
+const resolvedStaffName = computed(() => {
+  if (!props.selectedUserId) return null
+  const staff = staffList.value.find((s) => s.user_id === props.selectedUserId)
+  return staff ? staff.name : null
+})
+
+const leaveDateMap = computed(() => {
+  const staffMatchValue = resolvedStaffName.value ?? props.selectedUserId ?? null
+  return buildMoeLeaveDateMapForStaff(
+    staffMatchValue,
+    // startDate/endDate in this component are strings (formatDateLocal) so pass them directly
+    typeof startDate.value === 'string' ? startDate.value : (startDate.value ? formatDateYYYYMMDD(startDate.value) : null),
+    typeof endDate.value === 'string' ? endDate.value : (endDate.value ? formatDateYYYYMMDD(endDate.value) : null),
+    'StaffName' // match by StaffName (we resolve selectedUserId -> staff.name above)
+  )
+})
+
+
+
+
+function isLeaveDate(dateStr: string) {
+  return !!leaveDateMap.value[dateStr]
+}
+function leaveLabelFor(dateStr: string) {
+  return leaveDateMap.value[dateStr]
+}
+
+// // Helper accessors (keeps template tidy)
+// function leaveLabelFor(dateStr: string) {
+//   return mockLeaveDateMap[dateStr]
+// }
+// function isLeaveDate(dateStr: string) {
+//   return !!mockLeaveDateMap[dateStr]
+// }
 
 
 const correctionsMap = computed(() => {
@@ -87,7 +133,7 @@ watch(
     hasLogged = true
     load() // if you want to re-fetch too (optional, already handled elsewhere)
   }
-)
+);
 
 
 
@@ -339,6 +385,28 @@ const filteredRecords = computed<ProcessedAttendance[]>(() => {
     }
 
     record.breaks.sort((a, b) => a.time.localeCompare(b.time))
+
+    // --- annotate row message (single place to change logic later) ---
+
+    if (isLeaveDate(dateStr)) {
+      // leave takes precedence over absent
+      record.rowMessage = leaveLabelFor(dateStr)
+      record.rowMessageType = 'leave'
+      record.onLeave = true
+      record.absent = false
+    } else if (record.missingCheckIn && record.missingCheckOut && !record.isWeekend && !record.isHoliday) {
+      record.rowMessage = 'Absent'
+      record.rowMessageType = 'absent'
+      record.absent = true
+      record.onLeave = false
+    } else {
+      record.rowMessage = undefined
+      record.rowMessageType = undefined
+      record.onLeave = false
+      record.absent = false
+    }
+    // -------------------------------------------------------------
+
     daysArray.push(record)
     currentDate.setDate(currentDate.getDate() + 1)
   }
@@ -384,6 +452,8 @@ const btnMouseOver =
       </div>
     </div>
 
+
+
     <!-- Table -->
     <div class="overflow-x-auto">
       <table class="w-full table-auto border border-gray-300 text-xs md:text-sm">
@@ -400,55 +470,61 @@ const btnMouseOver =
         <tbody>
           <tr v-for="(record, index) in filteredRecords" :key="index"
             class="border-b border-gray-200 text-[10px] md:text-sm"
-            :class="{'bg-gray-100 text-gray-700' : record.isWeekend || record.isHoliday}">
+            :class="{ 'bg-gray-100 text-gray-700': record.isWeekend || record.isHoliday }">
             <!-- DATE -->
-            <td @click="refeshDayRecords(record.date)" class="p-1 text-center" :class="record.isWeekend || record.isHoliday ? 'text-red-600' : ''">
+            <td @click="refeshDayRecords(record.date)" class="p-1 text-center"
+              :class="record.isWeekend || record.isHoliday ? 'text-red-600' : ''">
               {{ formatDateDDMMYYYY(record.date) }}
             </td>
 
             <!-- DAY -->
             <td class="p-1 text-center hidden md:table-cell"
-            :class="{ 'text-red-600' : record.isWeekend || record.isHoliday}">
+              :class="{ 'text-red-600': record.isWeekend || record.isHoliday }">
               {{ record.day }}
             </td>
 
-            <!-- CHECK IN -->
-            <td class="p-1 text-center" :class="{
-              'bg-red-200 text-red-700': record.missingCheckIn,
-              'bg-gray-100 text-gray-700': record.isWeekend || record.isHoliday
-            }">
-              <span :class="record.correctedCheckIn ? 'text-yellow-600 font-semibold' : ''">
-                {{ record.firstCheckIn || '--' }}
-              </span>
+            <td v-if="record.rowMessage" class="p-1 text-center text-sm md:text-base font-semibold"
+              :class="record.rowMessageType === 'leave' ? '' : 'bg-red-200'" colspan="4">
+              {{ record.rowMessage }}
             </td>
 
-            <!-- LATE -->
-            <td class="p-1 text-center hidden md:table-cell text-red-700"
-              :class="record.isWeekend || record.isHoliday ? 'bg-gray-100' : ''">
-              {{ record.lateMinutes > 0 ? `${record.lateMinutes} min` : '' }}
-            </td>
-
-            <!-- BREAKS -->
-            <td class="p-1 text-left flex flex-wrap gap-1 items-center justify-start">
-              <template v-for="(pair, idx) in formatBreakPairs(record.breaks)" :key="idx">
-                <span class="inline-block">
-                  <span class="px-1 rounded" :class="pair[0] === '--' ? 'bg-red-200 text-red-700' : ''">{{ pair[0]
-                  }}</span>
-                  |
-                  <span class="px-1 rounded" :class="pair[1] === '--' ? 'bg-red-200 text-red-700' : ''">{{ pair[1]
-                  }}</span>
+              <!-- CHECK IN -->
+              <td v-if="!record.rowMessage" class="p-1 text-center" :class="{
+                'bg-red-200 text-red-700': record.missingCheckIn,
+                'bg-gray-100 text-gray-700': record.isWeekend || record.isHoliday
+              }">
+                <span :class="record.correctedCheckIn ? 'text-yellow-600 ' : ''">
+                  {{ record.firstCheckIn || '--' }}
                 </span>
-                <span v-if="idx < formatBreakPairs(record.breaks).length - 1">,</span>
-              </template>
-            </td>
+              </td>
+
+              <!-- LATE -->
+              <td v-if="!record.rowMessage" class="p-1 text-center hidden md:table-cell text-red-700"
+                :class="record.isWeekend || record.isHoliday ? 'bg-gray-100' : ''">
+                {{ record.lateMinutes > 0 ? `${record.lateMinutes} min` : '' }}
+              </td>
+
+              <!-- BREAKS -->
+              <td v-if="!record.rowMessage" class="p-1 text-left flex flex-wrap gap-1 items-center justify-start">
+                <template v-for="(pair, idx) in formatBreakPairs(record.breaks)" :key="idx">
+                  <span class="inline-block">
+                    <span class="px-1 rounded" :class="pair[0] === '--' ? 'bg-red-200 text-red-700' : ''">{{ pair[0]
+                      }}</span>
+                    |
+                    <span class="px-1 rounded" :class="pair[1] === '--' ? 'bg-red-200 text-red-700' : ''">{{ pair[1]
+                      }}</span>
+                  </span>
+                  <span v-if="idx < formatBreakPairs(record.breaks).length - 1">,</span>
+                </template>
+              </td>
 
 
-            <!-- CHECK OUT -->
-            <td class="p-1 text-center" :class="{'bg-red-200 text-red-700': record.missingCheckOut}">
-              <span :class="record.correctedCheckOut ? 'text-yellow-600 font-semibold' : ''">
-                {{ record.lastCheckOut || '--' }}
-              </span>
-            </td>
+              <!-- CHECK OUT -->
+              <td v-if="!record.rowMessage" class="p-1 text-center" :class="{ 'bg-red-200 text-red-700': record.missingCheckOut }">
+                <span :class="record.correctedCheckOut ? 'text-yellow-600 font-semibold' : ''">
+                  {{ record.lastCheckOut || '--' }}
+                </span>
+              </td>
           </tr>
         </tbody>
       </table>

@@ -94,3 +94,22 @@ export interface Leave {
 
 // Convenience: leave with guaranteed docId
 export type StoredLeave = Leave & { docId: string }
+
+
+
+// Normalized shape for AppSheet / external leaves converted for app usage
+export interface NormalizedLeave {
+  id: string            // RequestId or generated id
+  idNumber?: string
+  staffName?: string
+  leaveType: string
+  status: string        // 'Complete' | 'Reject' | 'Pending' etc.
+  requestedOn?: string | null // ISO date
+  approvedOn?: string | null
+  startDate?: string | null   // YYYY-MM-DD
+  endDate?: string | null     // YYYY-MM-DD
+  durationDays?: number | null
+  reason?: string
+  source?: 'moeAppSheet' | 'manual' | string
+  raw?: unknown           // keep original raw record for debugging
+}

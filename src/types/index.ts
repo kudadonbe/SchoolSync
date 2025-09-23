@@ -7,3 +7,4 @@ export * from './firebaseTypes'
 export * from './dateRanges'
 export * from './localData'
 export * from './leave'
+export * from './moeAppSheet'    // optional: export raw AppSheet types too

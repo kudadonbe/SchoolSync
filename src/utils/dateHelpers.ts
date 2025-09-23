@@ -115,6 +115,11 @@ export function formatDateDDMMYYYY(dateStr: string): string {
   return `${dd}-${mm}-${yyyy}`
 }
 
+export function formatDateYYYYMMDD(dateStr: string): string {
+  const [yyyy, mm, dd] = dateStr.split('-')
+  return `${yyyy}-${mm}-${dd}`
+}
+
 /**
  * Format a Date object into "HH:mm:ss" in **UTC**
  */

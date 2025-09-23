@@ -52,6 +52,10 @@ export interface ProcessedAttendance {
   correctedBreaks?: {
     [time: string]: boolean
   }
+  onLeave?: boolean
+  absent?: boolean
+  rowMessage?: string
+  rowMessageType?: string
 }
 
 export type RemovedPunchLog = {

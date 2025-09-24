@@ -12,41 +12,41 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Available Routes -->
+        <!-- Development Tools -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
             </svg>
-            Development Routes
+            Development Tools
           </h2>
 
-          <div class="space-y-3">
-            <div v-for="route in developmentRoutes" :key="route.path" class="border dark:border-gray-700 rounded-lg p-4">
-              <div class="flex items-center justify-between mb-2">
-                <router-link
-                  :to="route.path"
-                  class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
-                >
-                  {{ route.path }}
-                </router-link>
-                <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
-                  {{ route.name }}
-                </span>
+          <div class="grid gap-4">
+            <router-link
+              v-for="tool in developmentTools"
+              :key="tool.path"
+              :to="tool.path"
+              class="block border dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+            >
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                  <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between mb-1">
+                    <h3 class="font-medium text-gray-900 dark:text-white">{{ tool.name }}</h3>
+                    <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
+                      {{ tool.category }}
+                    </span>
+                  </div>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">
+                    {{ tool.description }}
+                  </p>
+                </div>
               </div>
-              <p class="text-sm text-gray-600 dark:text-gray-300">
-                {{ route.description }}
-              </p>
-              <div class="flex flex-wrap gap-1 mt-2">
-                <span
-                  v-for="role in route.roles"
-                  :key="role"
-                  class="text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded"
-                >
-                  {{ role }}
-                </span>
-              </div>
-            </div>
+            </router-link>
           </div>
         </div>
 
@@ -75,6 +75,7 @@
                 <div><strong>Role:</strong> {{ userRole || 'Not authenticated' }}</div>
                 <div><strong>Email:</strong> {{ userEmail || 'N/A' }}</div>
                 <div><strong>Auth Status:</strong> {{ isAuthenticated ? 'Authenticated' : 'Not authenticated' }}</div>
+                <div><strong>Access Level:</strong> DEVELOPMENT_ACCESS</div>
               </div>
             </div>
           </div>
@@ -118,46 +119,7 @@
           </div>
         </div>
 
-        <!-- Quick Actions -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
-            Quick Actions
-          </h2>
 
-          <div class="space-y-3">
-            <router-link
-              to="/tools/theme-style"
-              class="flex items-center p-3 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-sm"
-            >
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v6a4 4 0 004 4h4V5z"/>
-              </svg>
-              Theme & Style Testing
-            </router-link>
-            <router-link
-              to="/tools/attendance-preview"
-              class="flex items-center p-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-sm"
-            >
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-              </svg>
-              Attendance Preview
-            </router-link>
-            <router-link
-              to="/tools/development"
-              class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 text-sm"
-            >
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-              General Dev Tools
-            </router-link>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -167,7 +129,6 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
-import { getPrivilegeRoles } from '@/utils/roleHelpers'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -182,31 +143,31 @@ const userRole = computed(() => authStore.currentUser?.role)
 const userEmail = computed(() => authStore.currentUser?.email)
 const isAuthenticated = computed(() => !!authStore.currentUser)
 
-// Development routes - now using privilege groups
-const developmentRoutes = [
+// Available development tools and their info
+const developmentTools = [
   {
-    path: '/tools/dashboard',
-    name: 'tools-dashboard',
-    description: 'Developer dashboard with system info and tools',
-    roles: getPrivilegeRoles('DEVELOPMENT_ACCESS')
+    path: '/tools/theme-style-view',
+    name: 'Theme & Style Testing',
+    description: 'Preview theme colors, typography, and component styling',
+    category: 'UI/UX'
   },
   {
-    path: '/tools/theme-style',
-    name: 'tools-theme-style',
-    description: 'Theme customization and style system preview',
-    roles: getPrivilegeRoles('DEVELOPMENT_ACCESS')
+    path: '/tools/headless-ui-showcase',
+    name: 'UI Components Showcase',
+    description: 'Interactive showcase of reusable Headless UI components',
+    category: 'Components'
   },
   {
     path: '/tools/attendance-preview',
-    name: 'tools-attendance-preview',
-    description: 'Enhanced attendance sheet preview and testing',
-    roles: getPrivilegeRoles('DEVELOPMENT_ACCESS')
+    name: 'Attendance Preview',
+    description: 'Enhanced attendance data preview and testing tools',
+    category: 'Data Tools'
   },
   {
     path: '/tools/development',
-    name: 'tools-development',
-    description: 'General development utilities and system testing',
-    roles: getPrivilegeRoles('DEVELOPMENT_ACCESS')
+    name: 'General Dev Tools',
+    description: 'Development utilities and system testing features',
+    category: 'Development'
   }
 ]
 

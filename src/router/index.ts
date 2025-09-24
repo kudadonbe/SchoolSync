@@ -3,7 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { watch } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
-import { getPrivilegeRoles } from '@/utils/roleHelpers'
+import { hasPrivilege, type PrivilegeGroup } from '@/utils/roleHelpers'
 
 // All component imports are lazy-loaded for better performance and code splitting
 
@@ -46,7 +46,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/HrManagmentView.vue'),
     meta: {
       requiresAuth: true,
-      roles: ['developer', 'administrator', 'administrative_officer', 'hr'],
+      privilegeGroup: 'HR_MANAGEMENT',
     },
   },
   {
@@ -55,7 +55,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/StaffEditView.vue'),
     meta: {
       requiresAuth: true,
-      roles: ['developer', 'administrator', 'administrative_officer', 'hr'],
+      privilegeGroup: 'STAFF_MANAGEMENT',
     },
   },
   {
@@ -65,7 +65,7 @@ const routes: RouteRecordRaw[] = [
     props: true,
     meta: {
       requiresAuth: true,
-      roles: ['developer', 'administrator', 'administrative_officer', 'hr'],
+      privilegeGroup: 'STAFF_MANAGEMENT',
     },
   },
 
@@ -80,7 +80,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/AdminDashboardView.vue'),
     meta: {
       requiresAuth: true,
-      roles: ['developer', 'administrator', 'principal', 'leading_teacher'],
+      privilegeGroup: 'ACADEMIC_MANAGEMENT',
     },
   },
   {
@@ -89,7 +89,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/StockManagementView.vue'),
     meta: {
       requiresAuth: true,
-      roles: ['administrative_officer', 'administrator', 'principal', 'developer'],
+      privilegeGroup: 'ADMIN_FEATURES',
     },
   },
   {
@@ -98,14 +98,14 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/UsersManagementView.vue'),
     meta: {
       requiresAuth: true,
-      roles: ['administrator', 'principal', 'developer'],
+      privilegeGroup: 'ADMIN_FEATURES',
     },
   },
   {
     path: '/admin/settings',
     name: 'admin-settings',
     component: () => import('@/views/admin/SettingsView.vue'),
-    meta: { requiresAuth: true, roles: ['administrator', 'developer'] },
+    meta: { requiresAuth: true, privilegeGroup: 'SYSTEM_SETTINGS' },
   },
 
   // ============================================================================
@@ -119,15 +119,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/AttendanceView.vue'),
     meta: {
       requiresAuth: true,
-      roles: [
-        'developer',
-        'principal',
-        'administrator',
-        'administrative_officer',
-        'leading_teacher',
-        'teacher',
-        'labor',
-      ],
+      privilegeGroup: 'ATTENDANCE_MANAGEMENT',
     },
   },
   {
@@ -136,15 +128,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/AttendanceIssuesView.vue'),
     meta: {
       requiresAuth: true,
-      roles: [
-        'developer',
-        'principal',
-        'administrator',
-        'administrative_officer',
-        'leading_teacher',
-        'teacher',
-        'labor',
-      ],
+      privilegeGroup: 'ATTENDANCE_MANAGEMENT',
     },
   },
   {
@@ -153,74 +137,71 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/AttendanceDayView.vue'),
     meta: {
       requiresAuth: true,
-      roles: [
-        'developer',
-        'principal',
-        'administrator',
-        'administrative_officer',
-        'leading_teacher',
-        'teacher',
-        'labor',
-      ],
+      privilegeGroup: 'ATTENDANCE_MANAGEMENT',
     },
   },
 
 
-  // ============================================================================
-  // TOOLS & INTERNAL DEVELOPMENT ROUTES
-  // ============================================================================
-  // These routes provide access to internal tools, testing utilities, and
-  // development features. Access is restricted to developers and authorized personnel.
-
+  // =========================================================================
+  // TOOLS & INTERNAL DEVELOPMENT ROUTES (Guarded by /tools parent)
+  // =========================================================================
+  // All /tools routes are accessible only to authenticated users with DEVELOPMENT_ACCESS privilege.
   {
     path: '/tools',
-    name: 'tools-dashboard',
     component: () => import('@/tools/views/DeveloperDashboard.vue'),
     meta: {
       requiresAuth: true,
-      roles: getPrivilegeRoles('DEVELOPMENT_ACCESS'),
       privilegeGroup: 'DEVELOPMENT_ACCESS',
-      description: 'Developer dashboard with system info and available tools'
+      description: 'Developer dashboard and internal tools (parent route guard)'
     },
+    children: [
+      // Default dashboard landing
+      {
+        path: '',
+        name: 'tools-dashboard',
+        component: () => import('@/tools/views/DeveloperDashboard.vue'),
+        meta: {
+          title: 'Developer Dashboard'
+        }
+      },
+      // General development utilities
+      {
+        path: 'development',
+        name: 'tools-development',
+        component: () => import('@/tools/views/DevTestView.vue'),
+        meta: {
+          title: 'Development Utilities'
+        }
+      },
+      // Attendance preview/testing
+      {
+        path: 'attendance-preview',
+        name: 'tools-attendance-preview',
+        component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
+        meta: {
+          title: 'Attendance Preview'
+        }
+      },
+      // Theme and style testing
+      {
+        path: 'theme-style-view',
+        name: 'ThemeStyleView',
+        component: () => import('@/tools/views/ThemeStyleView.vue'),
+        meta: {
+          title: 'Theme & Style Test'
+        }
+      },
+      // Headless UI components showcase
+      {
+        path: 'headless-ui-showcase',
+        name: 'HeadlessUIShowcase',
+        component: () => import('@/tools/views/HeadlessUIShowcase.vue'),
+        meta: {
+          title: 'Headless UI Components'
+        }
+      }
+    ]
   },
-
-  {
-    path: '/tools/development',
-    name: 'tools-development',
-    component: () => import('@/tools/views/DevTestView.vue'),
-    meta: {
-      requiresAuth: true,
-      roles: getPrivilegeRoles('DEVELOPMENT_ACCESS'),
-      privilegeGroup: 'DEVELOPMENT_ACCESS',
-      description: 'General development utilities and system testing'
-    },
-  },
-
-  {
-    path: '/tools/attendance-preview',
-    name: 'tools-attendance-preview',
-    component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
-    meta: {
-      requiresAuth: true,
-      roles: getPrivilegeRoles('DEVELOPMENT_ACCESS'),
-      privilegeGroup: 'DEVELOPMENT_ACCESS',
-      description: 'Enhanced attendance sheet preview and testing'
-    },
-  },
-
-  {
-    path: '/tools/theme-style',
-    name: 'tools-theme-style',
-    component: () => import('@/tools/views/ThemeStyleView.vue'),
-    meta: {
-      requiresAuth: true,
-      roles: getPrivilegeRoles('DEVELOPMENT_ACCESS'),
-      privilegeGroup: 'DEVELOPMENT_ACCESS',
-      description: 'Theme customization and style system preview'
-    },
-  },
-
-  // End Tools & Internal Testing Routes
 
   // 404 Page
   {
@@ -254,15 +235,14 @@ router.beforeEach(async (to, from, next) => {
     })
   }
 
-  const allowedRoles = to.meta.roles as string[] | undefined
+  const requiredPrivilege = to.meta.privilegeGroup as PrivilegeGroup | undefined
   const userRole = authStore.currentUser?.role
-
   const isLoggedIn = !!authStore.currentUser
 
   if (to.meta.requiresAuth && !isLoggedIn) {
     next({ path: '/login', query: { redirect: to.fullPath } })
-  } else if (allowedRoles && !allowedRoles.includes(userRole ?? '')) {
-    // ✅ Redirect if role is not allowed (including 'public')
+  } else if (requiredPrivilege && !hasPrivilege(userRole, requiredPrivilege)) {
+    // Redirect if user doesn't have required privilege
     next({ path: '/' })
   } else {
     next()

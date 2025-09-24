@@ -84,7 +84,7 @@ const navigation = computed(() => {
 </script>
 
 <template>
-  <Disclosure as="nav" class="bg-green-800" v-slot="{ open }">
+  <Disclosure as="nav" class="bg-green-800" v-slot="{ open, close }">
     <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
       <div class="relative flex h-16 items-center justify-between">
         <div class="absolute inset-y-0 left-0 flex items-center sm:hidden">
@@ -118,7 +118,7 @@ const navigation = computed(() => {
             <RouterLink to="/login">Sign in</RouterLink>
           </button>
           <!-- Profile dropdown -->
-          <Menu v-if="authStore.isAuthenticated" as="div" class="relative ml-3">
+          <Menu v-if="authStore.isAuthenticated" as="div" class="relative ml-3" v-slot="{ close }">
             <div>
               <MenuButton
                 class="relative flex rounded-full bg-green-800 text-sm focus:ring-2 focus:ring-green focus:ring-offset-2 focus:ring-offset-green-800 focus:outline-hidden">
@@ -149,14 +149,14 @@ const navigation = computed(() => {
                   Profile</a>
                 </MenuItem>
                 <MenuItem v-slot="{ active }">
-                <RouterLink to="/admin/settings"
+                <RouterLink to="/admin/settings" @click="close"
                   :class="[active ? 'bg-green-100 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700']">
                   Settings</RouterLink>
                 </MenuItem>
 
                 <!-- Developer Tools (show for users with development access) -->
                 <MenuItem v-if="hasPrivilege(userRole, 'DEVELOPMENT_ACCESS')" v-slot="{ active }">
-                <RouterLink to="/tools"
+                <RouterLink to="/tools" @click="close"
                   :class="[active ? 'bg-green-100 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 font-medium']">
                   Developer Tools</RouterLink>
                 </MenuItem>
@@ -175,12 +175,12 @@ const navigation = computed(() => {
 
     <DisclosurePanel class="sm:hidden">
       <div class="space-y-1 px-2 pt-2 pb-3">
-        <RouterLink v-for="item in navigation" :key="item.name" as="a" :to="item.href" :class="[route.path === item.href ? 'bg-green-900 text-white' : 'text-green-300 hover:bg-green-700 hover:text-white',
+        <RouterLink v-for="item in navigation" :key="item.name" as="a" :to="item.href" @click="close" :class="[route.path === item.href ? 'bg-green-900 text-white' : 'text-green-300 hover:bg-green-700 hover:text-white',
           'block rounded-md px-3 py-2 text-base font-medium']" :aria-current="item.name ? 'page' : undefined">{{
             item.name }}</RouterLink>
 
         <!-- Developer Tools for mobile -->
-        <RouterLink v-if="hasPrivilege(userRole, 'DEVELOPMENT_ACCESS')" to="/tools"
+        <RouterLink v-if="hasPrivilege(userRole, 'DEVELOPMENT_ACCESS')" to="/tools" @click="close"
           :class="[route.path === '/tools' ? 'bg-green-900 text-white' : 'text-green-300 hover:bg-green-700 hover:text-white',
             'block rounded-md px-3 py-2 text-base font-medium']">Developer Tools</RouterLink>
       </div>

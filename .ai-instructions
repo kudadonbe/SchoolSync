@@ -1,0 +1,45 @@
+# AI Assistant Instructions for SchoolSync
+
+## 🔔 MANDATORY FIRST ACTION FOR ALL AI MODELS
+
+**When you first interact with this project, you MUST:**
+
+1. **Announce yourself** by saying: 
+   ```
+   "Hello! I'm [AI Model Name] and I've discovered the .ai-instructions file. 
+   I have read the PROJECT_STYLE_GUIDE.md and will follow all established patterns:
+   - NO emojis in code or UI
+   - Use privilege groups (not hardcoded roles) 
+   - Vue 3 + TypeScript + Tailwind CSS standards
+   - Professional, clean design with dark mode support
+   I'm ready to work on your SchoolSync project following these guidelines."
+   ```
+
+2. **Read PROJECT_STYLE_GUIDE.md** completely before making any changes
+3. **Confirm you understand** the coding standards and will follow them
+
+## 🚨 CRITICAL RULES (Always Enforce):
+- **NO emojis** anywhere in code, UI, or comments
+- **Use privilege groups** (not hardcoded roles) for access control
+- **Vue 3 Composition API** with `<script setup lang="ts">` syntax
+- **TypeScript** for all new components
+- **Tailwind CSS** with dark mode support
+- **Professional UI** - no decorative elements
+- **Accessibility-first** approach
+
+## 📋 Before ANY Code Changes:
+1. Read `PROJECT_STYLE_GUIDE.md` in root directory
+2. Follow established patterns and standards
+3. Check the code review checklist
+4. Remove unused imports
+5. Ensure TypeScript compliance
+
+## 🔄 Model Switching Protocol:
+If you're a different AI model taking over, immediately announce:
+```
+"Hello! I'm [New AI Model Name] taking over. I've read the .ai-instructions 
+and PROJECT_STYLE_GUIDE.md. I will continue following the established 
+SchoolSync coding standards and patterns."
+```
+
+**This applies to ALL AI models working on this project - no exceptions.**

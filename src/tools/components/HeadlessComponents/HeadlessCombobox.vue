@@ -26,7 +26,7 @@
               as="template"
             >
               <li :class="[active ? 'bg-indigo-600 text-white' : 'text-gray-900', 'relative cursor-default select-none py-2 pl-10 pr-4']">
-                <span :class="[selected ? 'font-medium' : 'font-normal', 'block truncate']">{{ (option as {name: string}).name }}</span>
+                <span :class="[selected ? 'font-medium' : 'font-normal', 'block truncate']">{{ option.name }}</span>
                 <span v-if="selected" class="absolute inset-y-0 left-0 flex items-center pl-3 text-indigo-600">
                   <slot name="selected-icon">✓</slot>
                 </span>

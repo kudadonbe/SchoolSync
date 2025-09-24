@@ -15,7 +15,7 @@
           <div :class="[checked ? 'bg-indigo-600 text-white' : 'bg-white', 'relative rounded-lg px-5 py-4 cursor-pointer flex focus:outline-none', optionClass]">
             <div class="flex items-center justify-between w-full">
               <div class="flex items-center">
-                <span class="block text-sm font-medium">{{ (option as {name: string}).name }}</span>
+                <span class="block text-sm font-medium">{{ option.name }}</span>
               </div>
               <div v-if="checked" class="shrink-0 text-white">
                 <slot name="checked-icon">✓</slot>

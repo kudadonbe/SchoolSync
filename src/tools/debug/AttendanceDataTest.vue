@@ -40,6 +40,6 @@ const attendance = computed(() => attendanceStore.logs)
 const fetched = computed(() => attendanceStore.lastFetched[userId.value] ?? 'Never')
 
 async function load(force = false) {
-  await attendanceStore.loadAttendanceLogs(userId.value, new Date(start.value), new Date(end.value), force)
+  await attendanceStore.loadAttendanceLogs(userId.value, start.value, end.value, force)
 }
 </script>

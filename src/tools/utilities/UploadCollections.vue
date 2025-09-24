@@ -1,6 +1,32 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { uploadToFirestore, type FirestoreUploadOptions, type UploadableRecord } from '@/dev/upload/uploadCollection'
+// Note: Upload functionality temporarily disabled - module '@/dev/upload/uploadCollection' not found
+
+interface FirestoreUploadOptions<T = Record<string, unknown>> {
+  collection: string
+  idField?: string
+  dryRun?: boolean
+  data?: T[]
+}
+
+interface UploadableRecord extends Record<string, unknown> {
+  id?: string
+}
+
+interface UploadResult {
+  successCount: number
+  autoIdCount: number
+  failCount: number
+  skippedCount: number
+}
+
+const uploadToFirestore = async <T = UploadableRecord>(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _options: FirestoreUploadOptions<T>
+): Promise<UploadResult> => {
+  console.warn('Upload functionality not implemented')
+  throw new Error('Upload functionality not available - missing uploadCollection module')
+}
 
 const collectionName = ref('')
 const idField = ref('')

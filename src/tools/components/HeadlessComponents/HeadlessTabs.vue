@@ -3,13 +3,13 @@
     <slot name="list">
       <TabList :class="listClass" as="div">
         <Tab
-          v-for="tab in tabs as Array<{id: string|number, name: string}>"
+          v-for="tab in tabs"
           :key="tab.id"
           v-slot="{ selected }"
           as="template"
         >
           <button :class="[selected ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500', 'px-4 py-2 focus:outline-none', tabClass]">
-            {{ (tab as {name: string}).name }}
+            {{ tab.name }}
           </button>
         </Tab>
       </TabList>
@@ -17,12 +17,12 @@
     <slot name="panels">
       <TabPanels :class="panelsClass" as="div">
         <TabPanel
-          v-for="tab in tabs as Array<{id: string|number, name: string}>"
+          v-for="tab in tabs"
           :key="tab.id"
           as="template"
         >
           <div :class="panelClass">
-            <slot :name="`panel-${tab.id}`">Panel for {{ (tab as {name: string}).name }}</slot>
+            <slot :name="`panel-${tab.id}`">Panel for {{ tab.name }}</slot>
           </div>
         </TabPanel>
       </TabPanels>

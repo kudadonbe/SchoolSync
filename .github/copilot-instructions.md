@@ -1,0 +1,194 @@
+# GitHub Copilot Instructions for SchoolSync
+
+## Project Overview
+SchoolSync is a Vue 3 + TypeScript school management system with Firebase backend and offline-first architecture. The system handles staff attendance tracking, HR management, and administrative functions with a privilege-based access control system.
+
+## Development Workflow
+
+### Essential First Steps
+1. **ALWAYS read `.ai-instructions` and `PROJECT_STYLE_GUIDE.md`** - These contain critical project rules
+2. **Run development server**: `npm run dev` 
+3. **Build for production**: `npm run build`
+4. **Deploy to Firebase**: `npm run fire` (builds + deploys)
+5. **Type checking**: `npm run type-check` (uses vue-tsc)
+
+### Project Commands
+- `npm run format` - Format code with Prettier
+- `npm run lint` - ESLint with auto-fix
+
+## Architecture Patterns
+
+### Privilege-Based Access Control (NOT Roles)
+**Critical**: Use privilege groups from `src/utils/roleHelpers.ts`, never hardcoded role arrays.
+
+```typescript
+// ✅ Correct - Use privilege groups
+import { hasPrivilege } from '@/utils/roleHelpers'
+if (hasPrivilege(userRole, 'ATTENDANCE_MANAGEMENT')) { /* ... */ }
+
+// ❌ Wrong - Hardcoded roles
+if (['admin', 'principal'].includes(userRole)) { /* ... */ }
+```
+
+**Route guards use `privilegeGroup` in meta:**
+```typescript
+meta: {
+  requiresAuth: true,
+  privilegeGroup: 'DEVELOPMENT_ACCESS' // Single privilege group
+}
+```
+
+### Data Flow Architecture
+**Firebase → IndexedDB → Pinia Stores → Components**
+
+1. **Firebase Services** (`src/services/firebaseServices.ts`) - Server data operations
+2. **IndexedDB Layer** (`src/services/indexeddb/`) - Offline-first local storage
+3. **Data Providers** (`src/services/dataProviders/`) - Merge Firebase + IndexedDB
+4. **Pinia Stores** (`src/stores/`) - Reactive state management
+5. **Components** - UI consumption
+
+### Store Pattern
+Main stores follow this pattern:
+- `authStore` - Authentication state with Firebase Auth
+- `dataStore` - Global app data (staff, attendance, policies)  
+- `attendanceStore` - Specialized attendance data with caching
+- `attendanceCorrectionsStore` - Attendance correction workflows
+
+**Key pattern**: Stores handle both local (IndexedDB) and remote (Firebase) data with merge strategies.
+
+### Component Organization
+```
+src/
+├── components/          # Shared UI components
+│   └── hr/attendance/   # Feature-specific components
+├── tools/               # Developer tools (requires DEVELOPMENT_ACCESS)
+│   ├── components/      # Tool-specific components  
+│   └── views/           # Tool pages
+├── views/
+│   ├── admin/          # Admin-only views
+│   └── public/         # Public-facing views
+└── layouts/            # Layout wrapper components
+```
+
+## Technical Conventions
+
+### Vue 3 Patterns
+- **Always use `<script setup lang="ts">`** - No Options API
+- **TypeScript required** for all new components
+- **Composables pattern** for reusable logic (`src/composables/`)
+
+### Import Order (Enforced)
+```typescript
+// 1. Vue imports
+import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+// 2. Third-party libraries  
+import { storeToRefs } from 'pinia'
+
+// 3. Internal utilities/composables
+import { hasPrivilege } from '@/utils/roleHelpers'
+import { useAuthStore } from '@/stores/authStore'
+
+// 4. Types
+import type { UserRole, Staff } from '@/types'
+
+// 5. Components
+import StaffList from '@/components/hr/staffList.vue'
+```
+
+### Styling Standards
+- **Tailwind CSS only** - No custom CSS files
+- **Dark mode required** for all components
+- **Green color scheme**: `green-600`, `green-700`, `green-800`
+- **NO emojis anywhere** in code or UI
+
+```vue
+<!-- Standard component pattern -->
+<div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+  <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+    Action Button
+  </button>
+</div>
+```
+
+## Key Services & Utilities
+
+### Authentication Flow
+```typescript
+// Auth pattern with activity logging
+const authStore = useAuthStore()
+await authStore.loginWithGoogle() // Handles Firebase Auth + Firestore sync
+await authStore.logout() // Logs activity + clears session
+```
+
+### Data Loading Pattern
+```typescript
+// Attendance data loading (handles caching)
+const dataStore = useDataStore()
+await dataStore.loadAttendance(userId, startDate, endDate, forceRefresh)
+
+// Staff management
+await dataStore.loadStaffList() // Cached
+await dataStore.refreshStaffList() // Force refresh
+```
+
+### Date & Time Utilities
+Core utilities in `src/utils/`:
+- `formatDateLocal()` - Consistent date formatting
+- `getCurrentWeek()`, `getCurrentMonth()` - Date range helpers
+- `calculateLateMinutes()` - Attendance calculations
+
+## Development Tools
+
+### Tools Router Structure
+All development tools are under `/tools` with parent-level `DEVELOPMENT_ACCESS` guard:
+- `/tools` - Developer dashboard
+- `/tools/attendance-preview` - Attendance testing
+- `/tools/headless-ui-showcase` - UI component gallery
+
+### Component Testing Pattern
+Use tool views in `src/tools/views/` for testing new components before integrating.
+
+## Common Patterns
+
+### Form Submission with Store Updates
+```typescript
+// Standard form handling pattern
+const handleSubmit = async (formData: Staff) => {
+  try {
+    await dataStore.updateStaffMember(formData)
+    // Store automatically refreshes and updates reactively
+  } catch (error) {
+    console.error('Update failed:', error)
+  }
+}
+```
+
+### Conditional Rendering by Privilege
+```vue
+<template>
+  <div v-if="hasPrivilege(currentUser?.role, 'STAFF_MANAGEMENT')">
+    <StaffEditForm />
+  </div>
+</template>
+```
+
+### Error Handling Pattern
+- **Firebase errors**: Caught in services, logged, and re-thrown
+- **IndexedDB errors**: Handled gracefully with fallbacks
+- **UI errors**: User-friendly messages, no technical details
+
+## Critical Rules
+- **NO emojis** in code, comments, or UI
+- **Use privilege groups**, not hardcoded role arrays  
+- **TypeScript strict mode** - no `any` types
+- **Remove unused imports** before committing
+- **Dark mode support** required for all new components
+- **Professional UI only** - no decorative elements
+
+## Performance Considerations
+- **Lazy loading**: All route components are dynamically imported
+- **IndexedDB caching**: Attendance data cached locally for offline access
+- **Merge strategies**: Smart data merging prevents full reloads
+- **Code splitting**: Tool components separated from main app bundle

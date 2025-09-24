@@ -35,17 +35,34 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
-import EnhancedAttendanceSheet from '@/components/hr/attendance/EnhancedAttendanceSheet.vue'
+import { useDataStore } from '@/stores/dataStore'
+import EnhancedAttendanceSheet from '@/tools/components/EnhancedAttendanceSheet.vue'
 
 // Stores
 const authStore = useAuthStore()
+const dataStore = useDataStore()
 
 const staffId = computed(() => authStore.currentUser?.staffId ?? '')
 
 // State - Start with current user's staff ID
 const selectedUserId = ref<string>(staffId.value)
+
+// Watch for auth changes and update selectedUserId if it's empty
+watch(staffId, (newStaffId) => {
+  if (newStaffId && !selectedUserId.value) {
+    selectedUserId.value = newStaffId
+  }
+}, { immediate: true })
+
+// Ensure necessary data is loaded
+onMounted(async () => {
+  // Load staff list if not already loaded
+  if (dataStore.staffList.length === 0) {
+    await dataStore.loadStaffList()
+  }
+})
 
 // Methods
 const handleUserUpdate = (userId: string) => {

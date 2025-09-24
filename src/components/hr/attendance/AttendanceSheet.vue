@@ -153,7 +153,7 @@ const cleanedAttendance = computed((): { records: DisplayAttendanceRecord[]; rem
   const finalDisplayRecords = [...iClockLog, ...correctionLog]
 
   if (!hasLogged && finalDisplayRecords.length > 0) {
-    console.groupCollapsed('🧹 Cleaned Attendance Logs')
+    console.groupCollapsed('[DEV] Cleaned Attendance Logs')
     console.log('iClock:', iClockLog)
     console.log('Corrections:', correctionLog)
     console.log('Removed:', removed)

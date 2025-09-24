@@ -143,64 +143,68 @@ const routes: RouteRecordRaw[] = [
 
 
   // =========================================================================
-  // TOOLS & INTERNAL DEVELOPMENT ROUTES (Guarded by /tools parent)
+  // TOOLS & INTERNAL DEVELOPMENT ROUTES
   // =========================================================================
   // All /tools routes are accessible only to authenticated users with DEVELOPMENT_ACCESS privilege.
+  
+  // Developer Dashboard
   {
     path: '/tools',
+    name: 'tools-dashboard',
     component: () => import('@/tools/views/DeveloperDashboard.vue'),
     meta: {
       requiresAuth: true,
       privilegeGroup: 'DEVELOPMENT_ACCESS',
-      description: 'Developer dashboard and internal tools (parent route guard)'
-    },
-    children: [
-      // Default dashboard landing
-      {
-        path: '',
-        name: 'tools-dashboard',
-        component: () => import('@/tools/views/DeveloperDashboard.vue'),
-        meta: {
-          title: 'Developer Dashboard'
-        }
-      },
-      // General development utilities
-      {
-        path: 'development',
-        name: 'tools-development',
-        component: () => import('@/tools/views/DevTestView.vue'),
-        meta: {
-          title: 'Development Utilities'
-        }
-      },
-      // Attendance preview/testing
-      {
-        path: 'attendance-preview',
-        name: 'tools-attendance-preview',
-        component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
-        meta: {
-          title: 'Attendance Preview'
-        }
-      },
-      // Theme and style testing
-      {
-        path: 'theme-style-view',
-        name: 'ThemeStyleView',
-        component: () => import('@/tools/views/ThemeStyleView.vue'),
-        meta: {
-          title: 'Theme & Style Test'
-        }
-      },
-      // Headless UI components showcase
-      {
-        path: 'headless-ui-showcase',
-        name: 'HeadlessUIShowcase',
-        component: () => import('@/tools/views/HeadlessUIShowcase.vue'),
-        meta: {
-          title: 'Headless UI Components'
-        }
-      }
-    ]
+      title: 'Developer Dashboard'
+    }
+  },
+  
+  // General development utilities
+  {
+    path: '/tools/development',
+    name: 'tools-development',
+    component: () => import('@/tools/views/DevTestView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      title: 'Development Utilities'
+    }
+  },
+  
+  // Attendance preview/testing
+  {
+    path: '/tools/attendance-preview',
+    name: 'tools-attendance-preview',
+    component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      title: 'Attendance Preview'
+    }
+  },
+  
+  // Theme and style testing
+  {
+    path: '/tools/theme-style-view',
+    name: 'ThemeStyleView',
+    component: () => import('@/tools/views/ThemeStyleView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      title: 'Theme & Style Test'
+    }
+  },
+  
+  // Headless UI components showcase
+  {
+    path: '/tools/headless-ui-showcase',
+    name: 'HeadlessUIShowcase',
+    component: () => import('@/tools/views/HeadlessUIShowcase.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      title: 'Headless UI Components'
+    }
   },
 
   // 404 Page

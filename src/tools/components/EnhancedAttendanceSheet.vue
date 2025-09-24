@@ -130,177 +130,9 @@
           <p class="text-gray-500">No attendance records found for the selected period.</p>
         </div>
 
-        <!-- Mobile View -->
-        <div v-else class="md:hidden">
-          <div v-for="record in attendanceRecords" :key="record.date" class="border-b border-gray-100 p-4" :class="getRowClass(record)">
-            <div class="flex justify-between items-start mb-3">
-              <div>
-                <div :class="[
-                  'font-medium',
-                  (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
-                ]">{{ formatDate(record.date) }}</div>
-                <div :class="[
-                  'text-sm',
-                  (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-500'
-                ]">{{ getDayName(record.date) }}</div>
-              </div>
-              <span :class="getStatusBadgeClass(record.status)" class="px-2 py-1 text-xs font-medium rounded-md">
-                {{ getStatusLabel(record.status) }}
-              </span>
-            </div>
-
-            <!-- Time Information (stacked in order: Check In -> Breaks -> Check Out) -->
-            <div class="mb-3 text-sm space-y-3">
-              <div v-if="record.inTime">
-                <span class="text-gray-500">Check In:</span>
-                <div :class="record.correctedIn ? 'text-amber-700' : ''">{{ record.inTime }}</div>
-                <div v-if="record.lateMinutes > 0" class="text-xs text-red-500">
-                  +{{ record.lateMinutes }}m late
-                </div>
-              </div>
-
-              <!-- Break Times -->
-              <div v-if="record.breaks && record.breaks.length > 0">
-                <div class="text-sm text-gray-500 mb-1">Break Times:</div>
-                <div class="text-sm">
-                  <template v-for="(breakTime, i) in record.breaks" :key="breakTime.time + i">
-                    <span :class="breakTime.corrected
-                      ? 'text-amber-700'
-                      : (breakTime.type==='IN' ? 'text-green-700' : 'text-blue-700')
-                    ">{{ breakTime.time }}</span>
-                    <span v-if="i < record.breaks.length - 1" class="text-gray-400">, </span>
-                  </template>
-                </div>
-              </div>
-
-              <div v-if="record.outTime">
-                <span class="text-gray-500">Check Out:</span>
-                <div :class="record.correctedOut ? 'text-amber-700' : ''">{{ record.outTime }}</div>
-                <div v-if="record.earlyMinutes > 0" class="text-xs text-orange-500">
-                  -{{ record.earlyMinutes }}m early
-                </div>
-              </div>
-            </div>
-
-            <!-- Break Times (legacy position removed; now included above between in/out) -->
-
-
-            <!-- Leave/Remarks (no correction badge, we color corrected times instead) -->
-            <div v-if="record.leaveInfo || record.isHoliday || record.rowMessageType === 'absent'">
-              <div v-if="record.leaveInfo" class="mb-2 text-green-700 text-sm">
-                <span v-for="line in formatLeaveMessage(record.leaveInfo, true).split('\n')" :key="line">{{ line }}<br v-if="line !== ''"/></span>
-              </div>
-              <div v-if="record.isHoliday" class="mb-2">
-                <span class="px-2 py-1 text-xs bg-purple-100 text-purple-800 rounded-full">
-                  Holiday
-                </span>
-              </div>
-              <div v-if="record.rowMessageType === 'absent'" class="text-center text-sm text-red-700">Absent</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Desktop Table View -->
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full">
-            <thead class="bg-green-50 border-b border-green-200">
-              <tr>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-green-700 uppercase">Day</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-green-700 uppercase">Date</th>
-                <th class="px-4 py-3 text-center text-xs font-semibold text-green-700 uppercase">Check In</th>
-                <th class="px-4 py-3 text-center text-xs font-semibold text-green-700 uppercase">Break Times</th>
-                <th class="px-4 py-3 text-center text-xs font-semibold text-green-700 uppercase">Check Out</th>
-              </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-              <template v-for="record in attendanceRecords" :key="record.date">
-                <!-- Merge across Check In/Out/Breaks/Remarks for Absent and Leave when no punches (not for holiday/weekend) -->
-                <tr
-                  v-if="(record.rowMessageType === 'leave' || record.rowMessageType === 'absent')
-                        && !record.inTime && !record.outTime
-                        && (!record.breaks || record.breaks.length === 0)"
-                  :class="getRowClass(record)"
-                >
-                  <!-- Day -->
-                  <td class="px-4 py-3 whitespace-nowrap">
-                    <div :class="[
-                      'text-sm font-medium',
-                      (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
-                    ]">{{ getDayName(record.date) }}</div>
-                  </td>
-                  <!-- Date -->
-                  <td class="px-4 py-3 whitespace-nowrap">
-                    <div class="text-sm font-medium text-gray-900">{{ formatDate(record.date) }}</div>
-                  </td>
-                  <!-- Merged message cell (Check In + Check Out + Break Times + Remarks) -->
-                  <td class="px-4 py-3 text-right text-sm" :colspan="3">
-                    <div class="font-medium"
-                         :class="{
-                           'text-green-700': record.rowMessageType==='leave',
-                           'text-orange-700': record.rowMessageType==='absent',
-                           'bg-yellow-50': record.rowMessageType==='leave',
-                         }"
-                         style="border-radius:0.375rem; padding:0.25rem 0.5rem; display:inline-block;">
-                      {{ record.rowMessage }}
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- Normal row -->
-                <tr v-else :class="getRowClass(record)">
-                <!-- Date -->
-                <td class="px-4 py-3 whitespace-nowrap">
-                  <div :class="[
-                    'text-sm font-medium',
-                    (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
-                  ]">{{ getDayName(record.date) }}</div>
-                </td>
-                <td class="px-4 py-3 whitespace-nowrap">
-                  <div :class="[
-                    'text-sm font-medium',
-                    (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
-                  ]">{{ formatDate(record.date) }}</div>
-                </td>
-
-                <!-- Check In -->
-                <td class="px-4 py-3 whitespace-nowrap text-center text-sm">
-                  <div v-if="record.inTime" :class="record.correctedIn ? 'text-amber-700' : ''">
-                    {{ record.inTime }}
-                    <div v-if="record.lateMinutes > 0" class="text-xs text-red-500">
-                      +{{ record.lateMinutes }}m late
-                    </div>
-                  </div>
-                </td>
-
-                <!-- Break Times -->
-                <td class="px-4 py-3 text-center text-sm">
-                  <div v-if="record.breaks && record.breaks.length > 0" class="text-sm">
-                    <template v-for="(breakTime, i) in record.breaks" :key="breakTime.time + i">
-                      <span :class="breakTime.corrected
-                        ? 'text-amber-700'
-                        : (breakTime.type==='IN' ? 'text-green-700' : 'text-blue-700')
-                      ">{{ breakTime.time }}</span>
-                      <span v-if="i < record.breaks.length - 1" class="text-gray-400">, </span>
-                    </template>
-                  </div>
-                </td>
-
-                <!-- Check Out -->
-                <td class="px-4 py-3 whitespace-nowrap text-center text-sm">
-                  <div v-if="record.outTime" :class="record.correctedOut ? 'text-amber-700' : ''">
-                    {{ record.outTime }}
-                    <div v-if="record.earlyMinutes > 0" class="text-xs text-orange-500">
-                      -{{ record.earlyMinutes }}m early
-                    </div>
-                  </div>
-                </td>
-
-                <!-- Remarks column removed for normal rows -->
-                </tr>
-              </template>
-            </tbody>
-          </table>
-        </div>
+          <!-- Mobile and Desktop Views -->
+          <AttendanceMobileView v-else :attendance-records="attendanceRecords" />
+          <AttendanceDesktopView :attendance-records="attendanceRecords" />
 
         <!-- Footer -->
         <div v-if="attendanceRecords.length > 0" class="px-4 py-3 border-t border-gray-200 bg-gray-50">
@@ -319,14 +151,16 @@ import { useAttendanceCorrectionsStore } from '@/stores/data/attendanceCorrectio
 import { storeToRefs } from 'pinia'
 import { getLeavesForStaffByField } from '@/composables/useLeaveMapping'
 // (imports already present above)
-import { useDateRange, formatDateLocal, formatDateDDMMYYYY, getCurrentMonth, getCurrentYear, getPayablePeriod } from '@/utils'
+import { useDateRange, formatDateLocal, getCurrentMonth, getCurrentYear, getPayablePeriod, formatTimeHHMMSS } from '@/utils'
 import { getScheduledInTime, getScheduledOutTime, calculateLateMinutes, isHoliday } from '@/utils/attendanceHelpers'
 import {
   CalendarDaysIcon,
   ArrowPathIcon
 } from '@heroicons/vue/24/outline'
-import AttendanceStaffSelector from './AttendanceStaffSelector.vue'
-import AttendancePeriodSummary from './AttendancePeriodSummary.vue'
+import AttendanceStaffSelector from '@/tools/components/AttendanceStaffSelector.vue'
+import AttendancePeriodSummary from '@/tools/components/AttendancePeriodSummary.vue'
+import AttendanceMobileView from '@/tools/components/AttendanceMobileView.vue'
+import AttendanceDesktopView from '@/tools/components/AttendanceDesktopView.vue'
 import type { AttendanceCorrectionLog } from '@/types'
 // import type { AppSheetLeaveRecord } from '@/types/moeAppSheet' // unused
 
@@ -361,7 +195,7 @@ interface BreakTime {
 
 interface EnhancedAttendanceRecord {
   date: string
-  status: 'present' | 'absent' | 'leave' | 'holiday' | 'late' | 'weekend' | 'future'
+  status: 'present' | 'absent' | 'leave' | 'holiday' | 'late' | 'weekend' | 'future' | 'no_record'
   inTime?: string
   outTime?: string
   workingHours?: string
@@ -379,6 +213,7 @@ interface EnhancedAttendanceRecord {
     reason?: string
   }
   corrections?: AttendanceCorrectionLog[]
+  correctionMessages?: string[]
   attendanceLog?: {
     id?: string
     user_id: string
@@ -387,7 +222,7 @@ interface EnhancedAttendanceRecord {
     status: string
   }
   rowMessage?: string
-  rowMessageType?: 'leave' | 'absent' | 'holiday'
+  rowMessageType?: 'leave' | 'absent' | 'holiday' | 'no_record'
 }
 
 // Computed properties
@@ -549,7 +384,7 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
     const corrections = attendanceCorrections.value.filter(correction =>
       correction.staffId === props.selectedUserId && correction.date === date
     )
-    const approvedCorrections = corrections.filter(c => c.status === 'approved')
+
 
     // Process attendance logs to extract check-in/out times and breaks
     const checkInLog = attendanceLogsForDate.find(log =>
@@ -563,18 +398,19 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
     let breaks: BreakTime[] = attendanceLogsForDate
       .filter(log => log.status === 'BREAK IN' || log.status === 'BREAK OUT')
       .map(log => ({
-        time: log.time,
-        type: log.status === 'BREAK IN' ? 'IN' as const : 'OUT' as const
+        time: formatTimeHHMMSS(log.time),
+        type: log.status === 'BREAK IN' ? 'IN' as const : 'OUT' as const,
+        corrected: false
       }))
       .sort((a, b) => a.time.localeCompare(b.time))
 
-    // Overlay break corrections (approved)
-    approvedCorrections.forEach(c => {
+    // Overlay break corrections (both approved and pending)
+    corrections.forEach(c => {
       if (c.correctionType === 'breakIn' || c.correctionType === 'breakOut') {
         breaks.push({
-          time: c.requestedTime,
+          time: formatTimeHHMMSS(c.requestedTime),
           type: c.correctionType === 'breakIn' ? 'IN' : 'OUT',
-          corrected: true,
+          corrected: c.status !== 'approved', // Only show color if not approved
         })
       }
     })
@@ -584,21 +420,21 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
     let workingHours = '--:--'
     let lateMinutes = 0
     let earlyMinutes = 0
-    let inTimeStr: string | undefined = checkInLog?.time
-    let outTimeStr: string | undefined = checkOutLog?.time
+    let inTimeStr: string | undefined = checkInLog?.time ? formatTimeHHMMSS(checkInLog.time) : undefined
+    let outTimeStr: string | undefined = checkOutLog?.time ? formatTimeHHMMSS(checkOutLog.time) : undefined
     let correctedIn = false
     let correctedOut = false
 
-    // Overlay check-in/out corrections (approved)
-    const checkInCorrection = approvedCorrections.find(c => c.correctionType === 'checkIn')
+    // Overlay check-in/out corrections (both approved and pending)
+    const checkInCorrection = corrections.find(c => c.correctionType === 'checkIn')
     if (checkInCorrection) {
-      inTimeStr = checkInCorrection.requestedTime
-      correctedIn = true
+      inTimeStr = formatTimeHHMMSS(checkInCorrection.requestedTime)
+      correctedIn = checkInCorrection.status !== 'approved' // Only show color if not approved
     }
-    const checkOutCorrection = approvedCorrections.find(c => c.correctionType === 'checkOut')
+    const checkOutCorrection = corrections.find(c => c.correctionType === 'checkOut')
     if (checkOutCorrection) {
-      outTimeStr = checkOutCorrection.requestedTime
-      correctedOut = true
+      outTimeStr = formatTimeHHMMSS(checkOutCorrection.requestedTime)
+      correctedOut = checkOutCorrection.status !== 'approved' // Only show color if not approved
     }
 
     if (inTimeStr && outTimeStr) {
@@ -644,7 +480,7 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
     }
 
   // Determine status
-  let status: EnhancedAttendanceRecord['status'] = 'absent'
+  let status: EnhancedAttendanceRecord['status'] = 'no_record'
     if (leaveLabel && !inTimeStr && !outTimeStr) {
       status = 'leave'
     } else if (inTimeStr) {
@@ -680,7 +516,7 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
 
     // Row message (merged cell UI)
     let rowMessage: string | undefined
-    let rowMessageType: 'leave' | 'absent' | 'holiday' | undefined
+    let rowMessageType: 'leave' | 'absent' | 'holiday' | 'no_record' | undefined
     if (leaveLabel && !inTimeStr && !outTimeStr) {
       rowMessage = formatLeaveMessage({ type: leaveLabel.toLowerCase().replace(/\s+/g, '_'), label: leaveLabel, reason: leaveReason })
       rowMessageType = 'leave'
@@ -688,13 +524,33 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
       rowMessage = 'Holiday'
       rowMessageType = 'holiday'
     } else if (!checkInLog && !checkOutLog && !weekend) {
-      // Only show 'Absent' for today or past dates
+      // Only show status for today or past dates - use neutral language
       const today = formatDateLocal(new Date())
       if (date <= today) {
-        rowMessage = 'Absent'
-        rowMessageType = 'absent'
+        rowMessage = 'No Attendance Record'
+        rowMessageType = 'no_record' // More neutral than 'absent'
       }
     }
+
+    // Generate correction messages
+    const correctionMessages: string[] = []
+    corrections.forEach(correction => {
+      const timeFormatted = formatTimeHHMMSS(correction.requestedTime)
+      const statusText = correction.status === 'approved' ? 'Approved' :
+                        correction.status === 'pending' ? 'Pending approval' :
+                        correction.status === 'rejected' ? 'Rejected' : correction.status
+
+      let correctionType = ''
+      switch (correction.correctionType) {
+        case 'checkIn': correctionType = 'Check-in'; break
+        case 'checkOut': correctionType = 'Check-out'; break
+        case 'breakIn': correctionType = 'Break-in'; break
+        case 'breakOut': correctionType = 'Break-out'; break
+        default: correctionType = correction.correctionType
+      }
+
+      correctionMessages.push(`${correctionType} correction to ${timeFormatted} (${statusText})`)
+    })
 
     return {
       date,
@@ -716,6 +572,7 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
         reason: leaveReason
       } : undefined,
       corrections: corrections.length > 0 ? corrections : undefined,
+      correctionMessages: correctionMessages.length > 0 ? correctionMessages : undefined,
       attendanceLog: checkInLog || checkOutLog ? {
         id: checkInLog?.id || checkOutLog?.id,
         user_id: props.selectedUserId!,
@@ -734,6 +591,7 @@ const attendanceSummaryWithWorkingDays = computed(() => {
   const summary = {
     present: 0,
     absent: 0,
+    noRecord: 0,
     leaves: 0,
     late: 0,
     total: attendanceRecords.value.length,
@@ -756,6 +614,9 @@ const attendanceSummaryWithWorkingDays = computed(() => {
         break
       case 'absent':
         summary.absent++
+        break
+      case 'no_record':
+        summary.noRecord++
         break
       case 'leave':
         summary.leaves++
@@ -788,64 +649,8 @@ const updateUser = (userId: string) => {
 }
 
 const formatDate = (dateStr: string): string => {
-  try {
-    return formatDateDDMMYYYY(dateStr)
-  } catch {
-    return dateStr
-  }
+  return new Date(dateStr).toLocaleDateString()
 }
-
-const getDayName = (dateStr: string): string => {
-  const date = new Date(dateStr)
-  return date.toLocaleDateString('en-US', { weekday: 'long' })
-}
-
-const getRowClass = (record: EnhancedAttendanceRecord): string => {
-  switch (record.status) {
-    case 'leave':
-      return 'bg-yellow-50 border-l-4 border-yellow-400'
-    case 'absent':
-      return 'bg-orange-50 border-l-4 border-orange-400'
-    case 'late':
-      return 'bg-orange-100 border-l-4 border-orange-300'
-    case 'holiday':
-      return 'bg-red-100/60 border-l-4 border-red-300'
-    case 'weekend':
-      return 'bg-red-100/60 border-l-4 border-red-300'
-    case 'future':
-      return 'hover:bg-gray-50'
-    default:
-      return 'hover:bg-gray-50'
-  }
-}
-
-const getStatusBadgeClass = (status: string): string => {
-  const classes = {
-    present: 'bg-green-100 text-green-800',
-    late: 'bg-orange-100 text-orange-800',
-    absent: 'bg-red-100 text-red-800',
-    leave: 'bg-yellow-100 text-yellow-800',
-    holiday: 'bg-purple-100 text-purple-800 opacity-80',
-    weekend: 'bg-indigo-100 text-indigo-800 opacity-80',
-    future: 'bg-gray-100 text-gray-800'
-  }
-  return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800'
-}
-
-const getStatusLabel = (status: string): string => {
-  const labels = {
-    present: 'Present',
-    late: 'Late',
-    absent: 'Absent',
-    leave: 'On Leave',
-    holiday: 'Holiday',
-    weekend: 'Weekend',
-    future: ''
-  }
-  return labels[status as keyof typeof labels] || status
-}
-
-// no badge classes needed; we use natural language message for leave in Remarks
 
 const refreshData = async (forceAll = false) => {
   if (!props.selectedUserId) return

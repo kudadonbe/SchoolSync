@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="bg-white border-b border-gray-200 px-4 py-4">
       <div class="flex justify-between items-center">
-        <h1 class="text-xl font-semibold text-gray-900">Attendance Records</h1>
+  <h1 class="text-xl font-semibold text-green-800">Attendance Records</h1>
         <div class="flex gap-2">
           <button
             @click="() => refreshData(false)"
@@ -43,7 +43,7 @@
 
       <!-- Date Range Controls -->
       <div class="bg-white rounded-lg shadow-md p-4">
-        <h3 class="text-lg font-semibold text-gray-800 mb-4">Date Range</h3>
+  <h3 class="text-lg font-semibold text-green-700 mb-4">Date Range</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
@@ -63,21 +63,51 @@
             />
           </div>
 
-          <div class="flex items-end gap-2">
-            <button
-              @click="goToPreviousPeriod"
-              class="px-3 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition-colors text-sm"
-            >
-              <ChevronLeftIcon class="w-4 h-4 inline mr-1" />
-              Previous
-            </button>
-            <button
-              @click="goToNextPeriod"
-              class="px-3 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition-colors text-sm"
-            >
-              Next
-              <ChevronRightIcon class="w-4 h-4 inline ml-1" />
-            </button>
+          <div class="flex flex-col md:flex-row gap-2 w-full">
+            <div class="flex-1">
+              <div class="flex items-center mb-2 md:mb-1">
+                <label class="block text-sm font-medium text-gray-700">Current</label>
+                <div class="flex-1 border-b border-gray-300 ml-2"></div>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  @click="setCurrentMonth"
+                  class="w-full px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-100 hover:bg-green-100 transition-colors font-semibold"
+                  title="Current month"
+                >
+                  Month
+                </button>
+                <button
+                  @click="setNormalYear"
+                  class="w-full px-3 py-2 text-sm rounded-md bg-blue-50 text-blue-800 border border-blue-100 hover:bg-blue-100 transition-colors font-semibold"
+                  title="Calendar year (Jan-Dec)"
+                >
+                  Year
+                </button>
+              </div>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center mb-2 md:mb-1">
+                <label class="block text-sm font-medium text-gray-700">Payable</label>
+                <div class="flex-1 border-b border-gray-300 ml-2"></div>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  @click="setPayablePeriod"
+                  class="w-full px-3 py-2 text-sm rounded-md bg-yellow-50 text-yellow-800 border border-yellow-100 hover:bg-yellow-100 transition-colors font-semibold"
+                  title="Payable period (last month 16th to this month 15th)"
+                >
+                  Month
+                </button>
+                <button
+                  @click="setServedYear"
+                  class="w-full px-3 py-2 text-sm rounded-md bg-purple-50 text-purple-800 border border-purple-100 hover:bg-purple-100 transition-colors font-semibold"
+                  title="Served year (from leave count date)"
+                >
+                  Year
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -85,7 +115,7 @@
       <!-- Attendance Records -->
       <div class="bg-white rounded-lg shadow-md overflow-hidden">
         <div class="px-4 py-3 bg-green-50 border-b border-green-200">
-          <h3 class="text-lg font-semibold text-green-800">Attendance Records</h3>
+          <h3 class="text-lg font-semibold text-green-700">Attendance Records</h3>
         </div>
 
         <div v-if="!selectedUserId" class="text-center py-12">
@@ -102,7 +132,7 @@
 
         <!-- Mobile View -->
         <div v-else class="md:hidden">
-          <div v-for="record in attendanceRecords" :key="record.date" class="border-b border-gray-100 p-4">
+          <div v-for="record in attendanceRecords" :key="record.date" class="border-b border-gray-100 p-4" :class="getRowClass(record)">
             <div class="flex justify-between items-start mb-3">
               <div>
                 <div :class="[
@@ -114,7 +144,7 @@
                   (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-500'
                 ]">{{ getDayName(record.date) }}</div>
               </div>
-              <span :class="getStatusBadgeClass(record.status)" class="px-2 py-1 text-xs font-medium rounded-full">
+              <span :class="getStatusBadgeClass(record.status)" class="px-2 py-1 text-xs font-medium rounded-md">
                 {{ getStatusLabel(record.status) }}
               </span>
             </div>
@@ -158,7 +188,7 @@
             <!-- Leave/Remarks (no correction badge, we color corrected times instead) -->
             <div v-if="record.leaveInfo || record.isHoliday || record.rowMessageType === 'absent'">
               <div v-if="record.leaveInfo" class="mb-2 text-green-700 text-sm">
-                {{ formatLeaveMessage(record.leaveInfo) }}
+                <span v-for="line in formatLeaveMessage(record.leaveInfo, true).split('\n')" :key="line">{{ line }}<br v-if="line !== ''"/></span>
               </div>
               <div v-if="record.isHoliday" class="mb-2">
                 <span class="px-2 py-1 text-xs bg-purple-100 text-purple-800 rounded-full">
@@ -173,13 +203,13 @@
         <!-- Desktop Table View -->
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-gray-50 border-b border-gray-200">
+            <thead class="bg-green-50 border-b border-green-200">
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Day</th>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Check In</th>
-                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Break Times</th>
-                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Check Out</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-green-700 uppercase">Day</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-green-700 uppercase">Date</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-green-700 uppercase">Check In</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-green-700 uppercase">Break Times</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-green-700 uppercase">Check Out</th>
               </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -203,12 +233,14 @@
                     <div class="text-sm font-medium text-gray-900">{{ formatDate(record.date) }}</div>
                   </td>
                   <!-- Merged message cell (Check In + Check Out + Break Times + Remarks) -->
-                  <td class="px-4 py-3 text-center text-sm" :colspan="3">
+                  <td class="px-4 py-3 text-right text-sm" :colspan="3">
                     <div class="font-medium"
                          :class="{
-                           'text-yellow-700': record.rowMessageType==='leave',
-                           'text-orange-700': record.rowMessageType==='absent'
-                         }">
+                           'text-green-700': record.rowMessageType==='leave',
+                           'text-orange-700': record.rowMessageType==='absent',
+                           'bg-yellow-50': record.rowMessageType==='leave',
+                         }"
+                         style="border-radius:0.375rem; padding:0.25rem 0.5rem; display:inline-block;">
                       {{ record.rowMessage }}
                     </div>
                   </td>
@@ -272,7 +304,7 @@
 
         <!-- Footer -->
         <div v-if="attendanceRecords.length > 0" class="px-4 py-3 border-t border-gray-200 bg-gray-50">
-          <div class="text-sm text-gray-600 text-center">
+          <div class="text-sm text-green-700 text-center font-medium">
             Showing {{ attendanceDaysWithRecordsCount }} records from {{ formatDate(startDate) }} to {{ formatDate(endDate) }}
           </div>
         </div>
@@ -287,13 +319,11 @@ import { useAttendanceCorrectionsStore } from '@/stores/data/attendanceCorrectio
 import { storeToRefs } from 'pinia'
 import { getLeavesForStaffByField } from '@/composables/useLeaveMapping'
 // (imports already present above)
-import { useDateRange, formatDateLocal, formatDateDDMMYYYY } from '@/utils'
+import { useDateRange, formatDateLocal, formatDateDDMMYYYY, getCurrentMonth, getCurrentYear, getPayablePeriod } from '@/utils'
 import { getScheduledInTime, getScheduledOutTime, calculateLateMinutes, isHoliday } from '@/utils/attendanceHelpers'
 import {
   CalendarDaysIcon,
-  ArrowPathIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon
+  ArrowPathIcon
 } from '@heroicons/vue/24/outline'
 import AttendanceStaffSelector from './AttendanceStaffSelector.vue'
 import AttendancePeriodSummary from './AttendancePeriodSummary.vue'
@@ -460,37 +490,44 @@ const dateRange = computed(() => {
 })
 
 // Build a natural-language leave message from leave type/label and optional reason
-const formatLeaveMessage = (info?: { type?: string; label?: string; reason?: string }): string => {
+const formatLeaveMessage = (info?: { type?: string; label?: string; reason?: string }, splitLines = false): string => {
   const raw = (info?.label || info?.type || '').toLowerCase()
-  if (!raw) return 'On leave'
+  if (!raw) return splitLines ? 'On leave' : 'On leave'
 
   const has = (s: string) => raw.includes(s)
 
+  let main = ''
   // Professional/natural phrasing for common leave types
   if (has('salaam') && has('mc')) {
-    return `On medical sick leave (with medical certificate)${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
+    main = 'On medical sick leave (with medical certificate)'
+  } else if (has('salaam')) {
+    main = 'On medical sick leave'
+  } else if (has('sick')) {
+    if (has('mc') || has('medical certificate')) main = 'On sick leave (with medical certificate)'
+    else if (has('form')) main = 'On sick leave (with form)'
+    else main = 'On sick leave'
+  } else if (has('family') && has('responsibility')) main = 'On family responsibility leave'
+  else if (has('annual')) main = 'On annual leave'
+  else if (has('maternity')) main = 'On maternity leave'
+  else if (has('paternity')) main = 'On paternity leave'
+  else if (has('bereave')) main = 'On bereavement leave'
+  else if (has('special') && has('family')) main = 'On special family health leave'
+  else if (has('suspension')) main = 'On suspension'
+  else if (has('unpaid')) main = 'On unpaid leave'
+  else {
+    const label = info?.label || info?.type || 'leave'
+    main = `On ${label.charAt(0).toUpperCase() + label.slice(1).toLowerCase()} leave`
   }
-  if (has('salaam')) {
-    return `On medical sick leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
+  const reason = info?.reason && info.reason.trim().length > 0 ? info.reason.trim() : ''
+  if (splitLines && reason) {
+    return `${main}.\n${reason}`
+  } else if (splitLines) {
+    return main
+  } else if (reason) {
+    return `${main}, ${reason}`
+  } else {
+    return main
   }
-  if (has('sick')) {
-    if (has('mc') || has('medical certificate')) return `On sick leave (with medical certificate)${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-    if (has('form')) return `On sick leave (with form)${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-    return `On sick leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-  }
-  if (has('family') && has('responsibility')) return `On family responsibility leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-  if (has('annual')) return `On annual leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-  if (has('maternity')) return `On maternity leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-  if (has('paternity')) return `On paternity leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-  if (has('bereave')) return `On bereavement leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-  if (has('special') && has('family')) return `On special family health leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-  if (has('suspension')) return `On suspension${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-  if (has('unpaid')) return `On unpaid leave${info?.reason && info.reason.trim() ? ': ' + info.reason.trim() : ''}`
-
-  // Fallback: keep it natural but include original label capitalized
-  const label = info?.label || info?.type || 'leave'
-  const base = `On ${label.charAt(0).toUpperCase() + label.slice(1).toLowerCase()} leave`
-  return info?.reason && info.reason.trim().length > 0 ? `${base}: ${info.reason.trim()}` : base
 }
 
 // Enhanced attendance records with leave integration
@@ -863,31 +900,51 @@ const refreshData = async (forceAll = false) => {
 
 
 
-const goToPreviousPeriod = () => {
-  const start = new Date(startDate.value)
-  const end = new Date(endDate.value)
-  const diff = end.getTime() - start.getTime()
 
-  start.setTime(start.getTime() - diff - 24 * 60 * 60 * 1000)
-  end.setTime(end.getTime() - diff - 24 * 60 * 60 * 1000)
+
+// Quick date filter methods
+const setPayablePeriod = () => {
+  const { start, end } = getPayablePeriod()
+  startDate.value = formatDateLocal(start)
+  endDate.value = formatDateLocal(end)
+}
+
+const setCurrentMonth = () => {
+  const { start, end } = getCurrentMonth()
+  startDate.value = formatDateLocal(start)
+  endDate.value = formatDateLocal(end)
+}
+
+const setServedYear = () => {
+  // For served year, we'll use the staff's leave count date if available
+  // Otherwise, default to 12 months from today's date
+  const today = new Date()
+
+  // Try to get leave count date from staff record (if available)
+  let leaveCountDate = today
+  if (selectedStaff.value?.leave_count_date) {
+    leaveCountDate = new Date(selectedStaff.value.leave_count_date)
+  }
+
+  // If leave count date is in the future, use previous year's date
+  if (leaveCountDate > today) {
+    leaveCountDate.setFullYear(leaveCountDate.getFullYear() - 1)
+  }
+
+  const start = new Date(leaveCountDate)
+  const end = new Date(leaveCountDate)
+  end.setFullYear(end.getFullYear() + 1)
+  end.setDate(end.getDate() - 1) // 12 months minus 1 day
 
   startDate.value = formatDateLocal(start)
   endDate.value = formatDateLocal(end)
 }
 
-const goToNextPeriod = () => {
-  const start = new Date(startDate.value)
-  const end = new Date(endDate.value)
-  const diff = end.getTime() - start.getTime()
-
-  start.setTime(start.getTime() + diff + 24 * 60 * 60 * 1000)
-  end.setTime(end.getTime() + diff + 24 * 60 * 60 * 1000)
-
+const setNormalYear = () => {
+  const { start, end } = getCurrentYear()
   startDate.value = formatDateLocal(start)
   endDate.value = formatDateLocal(end)
-}
-
-// Watch for staff changes
+}// Watch for staff changes
 watch(() => props.selectedUserId, async () => {
   if (props.selectedUserId) {
     await refreshData(false)

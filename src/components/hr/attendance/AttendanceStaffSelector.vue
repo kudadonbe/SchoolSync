@@ -2,18 +2,10 @@
   <div class="bg-white rounded-lg shadow-md p-4">
     <div class="flex justify-between items-center mb-4">
       <h3 class="text-lg font-semibold text-gray-800">Staff Information</h3>
-      <div v-if="selectedStaff" class="text-sm text-gray-500">
-        ID: {{ selectedStaff.user_id }}
-      </div>
     </div>
 
-    <div v-if="!selectedStaff" class="text-center py-8 text-gray-500">
-      <UserIcon class="w-16 h-16 mx-auto mb-4 text-gray-300" />
-      <p>Select a staff member to view attendance</p>
-    </div>
-
-    <div v-else class="space-y-4">
-      <!-- Staff Search (mobile-first) -->
+    <!-- Staff Search (only for authorized roles) -->
+    <div v-if="canSearchStaff" class="space-y-4">
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">Search Staff</label>
         <div class="relative">
@@ -35,13 +27,28 @@
               class="p-2 hover:bg-green-50 cursor-pointer border-b border-gray-100 last:border-b-0"
             >
               <div class="font-medium">{{ s.name }}</div>
-              <div class="text-xs text-gray-500">{{ s.position }} • ID: {{ s.user_id }}</div>
+              <div class="text-xs text-gray-500">{{ s.position }}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Selected Staff Details -->
+      <!-- Show message when no staff selected -->
+      <div v-if="!selectedStaff" class="text-center py-4 text-gray-500">
+        <UserIcon class="w-12 h-12 mx-auto mb-2 text-gray-300" />
+        <p class="text-sm">Search and select a staff member to view their attendance</p>
+      </div>
+    </div>
+
+    <!-- For users without search permission and no staff selected -->
+    <div v-else-if="!selectedStaff" class="text-center py-8 text-gray-500">
+      <UserIcon class="w-16 h-16 mx-auto mb-4 text-gray-300" />
+      <p>No staff member selected</p>
+    </div>
+
+    <!-- Selected Staff Details -->
+    <div v-if="selectedStaff" class="mt-6">
+      <!-- Staff Details Card -->
       <div class="bg-green-50 p-4 rounded-lg border border-green-200">
         <div class="grid grid-cols-1 gap-2 text-sm">
           <div class="flex justify-between">
@@ -67,8 +74,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useDataStore } from '@/stores/dataStore'
+import { useAuthStore } from '@/stores/authStore'
 import { storeToRefs } from 'pinia'
 import { UserIcon } from '@heroicons/vue/24/outline'
 import { formatDateDDMMYYYY } from '@/utils'
@@ -84,12 +92,40 @@ const emit = defineEmits<{
   (e: 'updateUser', userId: string): void
 }>()
 
-// Store
+// Stores
 const dataStore = useDataStore()
+const authStore = useAuthStore()
 const { staffList } = storeToRefs(dataStore)
 
 // Local state
 const searchQuery = ref('')
+
+// Check if user has permission to search staff
+const canSearchStaff = computed(() => {
+  const role = authStore.currentUser?.role
+  return ['hr', 'administrator', 'developer', 'principal'].includes(role || '')
+})
+
+// Auto-select current user's staff ID if not already selected and they have one
+const currentUserStaffId = computed(() => authStore.currentUser?.staffId)
+
+// Load staff list and handle auto-selection
+onMounted(async () => {
+  // Load staff list first
+  await dataStore.loadStaffList()
+
+  // Then auto-select current user's staff ID if they have one and no staff is selected
+  if (currentUserStaffId.value && !props.selectedUserId) {
+    emit('updateUser', currentUserStaffId.value)
+  }
+})
+
+// Watch for current user staff ID changes after initial load
+watch(currentUserStaffId, (newStaffId) => {
+  if (newStaffId && !props.selectedUserId && staffList.value.length > 0) {
+    emit('updateUser', newStaffId)
+  }
+})
 
 // Computed
 const selectedStaff = computed((): Staff | null => {

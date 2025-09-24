@@ -4,7 +4,6 @@
 import AttendanceSummary from "@/components/hr/attendance/AttendanceSummary.vue";
 import StaffInfo from "@/components/StaffInfo.vue";
 import AttendanceSheet from "@/components/hr/attendance/AttendanceSheet.vue";
-import EnhancedAttendanceSheet from "@/components/hr/attendance/EnhancedAttendanceSheet.vue";
 import { ref, computed, onMounted, onUnmounted } from "vue";
 
 
@@ -34,9 +33,6 @@ const staffId = computed(() => authStore.currentUser?.staffId ?? null)
 // ✅ Track the selected user across components
 const selectedUserId = ref(staffId.value); // Default to the first user
 
-// ✅ Toggle between original and enhanced attendance sheet
-const useEnhanced = ref(false); // Start with original for comparison
-
 // ✅ Update selected user when changed in StaffInfo
 const updateUser = (userId: string) => {
   selectedUserId.value = userId;
@@ -63,41 +59,7 @@ const updateUser = (userId: string) => {
 
     <!-- Full width: Attendance Sheet -->
     <div class="mt-6">
-      <!-- Toggle between Original and Enhanced Attendance Sheet -->
-      <div class="mb-4 flex gap-2">
-        <button
-          @click="useEnhanced = false"
-          :class="[
-            'px-4 py-2 rounded-md text-sm font-medium transition-colors',
-            !useEnhanced
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-          ]"
-        >
-          Original AttendanceSheet
-        </button>
-        <button
-          @click="useEnhanced = true"
-          :class="[
-            'px-4 py-2 rounded-md text-sm font-medium transition-colors',
-            useEnhanced
-              ? 'bg-green-600 text-white'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-          ]"
-        >
-          Enhanced AttendanceSheet
-        </button>
-      </div>
-
-      <!-- Original AttendanceSheet -->
-      <AttendanceSheet v-if="!useEnhanced" :selectedUserId="selectedUserId" />
-
-      <!-- Enhanced AttendanceSheet -->
-      <EnhancedAttendanceSheet
-        v-if="useEnhanced"
-        :selectedUserId="selectedUserId"
-        @updateUser="updateUser"
-      />
+      <AttendanceSheet :selectedUserId="selectedUserId" />
     </div>
   </div>
 </template>

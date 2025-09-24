@@ -3,47 +3,47 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { watch } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { getPrivilegeRoles } from '@/utils/roleHelpers'
 
-import HomeView from '@/views/public/HomeView.vue'
-import NoticeBoardView from '@/views/public/NoticeBoardView.vue'
-import LoginView from '@/views/public/LoginView.vue'
-
-import AdminDashboardView from '@/views/admin/AdminDashboardView.vue'
-import StaffEditView from '@/views/admin/StaffEditView.vue'
-
-import StockManagementView from '@/views/admin/StockManagementView.vue'
-import AttendanceView from '@/views/admin/AttendanceView.vue'
-import HrManagmentView from '@/views/admin/HrManagmentView.vue'
-import AttendanceIssuesView from '@/views/admin/AttendanceIssuesView.vue'
-import AttendanceDayView from '@/views/admin/AttendanceDayView.vue'
+// All component imports are lazy-loaded for better performance and code splitting
 
 const routes: RouteRecordRaw[] = [
-  // Public Routes
-  { path: '/', name: 'home', component: HomeView },
-  { path: '/about', name: 'about', component: () => import('@/views/public/AboutView.vue') },
-  { path: '/notice-board', name: 'notice-board', component: NoticeBoardView },
-  { path: '/login', name: 'login', component: LoginView },
+  // ============================================================================
+  // PUBLIC ROUTES
+  // ============================================================================
+  // These routes are accessible to all users without authentication
+
   {
-    path: '/dev/test',
-    name: 'DevTest',
-    component: () => import('@/dev/view/DevTestView.vue'),
-    meta: { requiresAuth: true, roles: ['developer'] },
+    path: '/',
+    name: 'home',
+    component: () => import('@/views/public/HomeView.vue')
+  },
+  {
+    path: '/about',
+    name: 'about',
+    component: () => import('@/views/public/AboutView.vue')
+  },
+  {
+    path: '/notice-board',
+    name: 'notice-board',
+    component: () => import('@/views/public/NoticeBoardView.vue')
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/public/LoginView.vue')
   },
 
-  // Admin Routes (No authentication for now)
-  {
-    path: '/admin',
-    name: 'admin-dashboard',
-    component: AdminDashboardView,
-    meta: {
-      requiresAuth: true,
-      roles: ['developer', 'administrator', 'administrative_officer'],
-    },
-  },
+
+  // ============================================================================
+  // HR & STAFF MANAGEMENT ROUTES
+  // ============================================================================
+  // Routes for human resources and staff management features
+
   {
     path: '/hr',
     name: 'HR-dashboard',
-    component: HrManagmentView,
+    component: () => import('@/views/admin/HrManagmentView.vue'),
     meta: {
       requiresAuth: true,
       roles: ['developer', 'administrator', 'administrative_officer', 'hr'],
@@ -52,7 +52,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/hr/staff/new',
     name: 'hr-staff-new',
-    component: StaffEditView,
+    component: () => import('@/views/admin/StaffEditView.vue'),
     meta: {
       requiresAuth: true,
       roles: ['developer', 'administrator', 'administrative_officer', 'hr'],
@@ -61,17 +61,23 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/hr/staff/:id/edit',
     name: 'hr-staff-edit',
-    component: StaffEditView,
+    component: () => import('@/views/admin/StaffEditView.vue'),
     props: true,
     meta: {
       requiresAuth: true,
       roles: ['developer', 'administrator', 'administrative_officer', 'hr'],
     },
   },
+
+  // ============================================================================
+  // ADMIN & MANAGEMENT ROUTES
+  // ============================================================================
+  // Administrative features and management dashboards
+
   {
     path: '/dashboard',
     name: 'academic-dashboard',
-    component: AdminDashboardView,
+    component: () => import('@/views/admin/AdminDashboardView.vue'),
     meta: {
       requiresAuth: true,
       roles: ['developer', 'administrator', 'principal', 'leading_teacher'],
@@ -80,7 +86,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/admin/stock',
     name: 'admin-stock',
-    component: StockManagementView,
+    component: () => import('@/views/admin/StockManagementView.vue'),
     meta: {
       requiresAuth: true,
       roles: ['administrative_officer', 'administrator', 'principal', 'developer'],
@@ -101,10 +107,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/admin/SettingsView.vue'),
     meta: { requiresAuth: true, roles: ['administrator', 'developer'] },
   },
+
+  // ============================================================================
+  // ATTENDANCE & TIME TRACKING ROUTES
+  // ============================================================================
+  // Staff attendance management and time tracking features
+
   {
     path: '/attendance',
     name: 'staff-attendance',
-    component: AttendanceView,
+    component: () => import('@/views/admin/AttendanceView.vue'),
     meta: {
       requiresAuth: true,
       roles: [
@@ -121,7 +133,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/missing',
     name: 'staff-attendance-issues',
-    component: AttendanceIssuesView,
+    component: () => import('@/views/admin/AttendanceIssuesView.vue'),
     meta: {
       requiresAuth: true,
       roles: [
@@ -138,7 +150,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/dayrecords',
     name: 'staff-attendance-dayrecords',
-    component: AttendanceDayView,
+    component: () => import('@/views/admin/AttendanceDayView.vue'),
     meta: {
       requiresAuth: true,
       roles: [
@@ -152,6 +164,63 @@ const routes: RouteRecordRaw[] = [
       ],
     },
   },
+
+
+  // ============================================================================
+  // TOOLS & INTERNAL DEVELOPMENT ROUTES
+  // ============================================================================
+  // These routes provide access to internal tools, testing utilities, and
+  // development features. Access is restricted to developers and authorized personnel.
+
+  {
+    path: '/tools',
+    name: 'tools-dashboard',
+    component: () => import('@/tools/views/DeveloperDashboard.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: getPrivilegeRoles('DEVELOPMENT_ACCESS'),
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      description: 'Developer dashboard with system info and available tools'
+    },
+  },
+
+  {
+    path: '/tools/development',
+    name: 'tools-development',
+    component: () => import('@/tools/views/DevTestView.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: getPrivilegeRoles('DEVELOPMENT_ACCESS'),
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      description: 'General development utilities and system testing'
+    },
+  },
+
+  {
+    path: '/tools/attendance-preview',
+    name: 'tools-attendance-preview',
+    component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: getPrivilegeRoles('DEVELOPMENT_ACCESS'),
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      description: 'Enhanced attendance sheet preview and testing'
+    },
+  },
+
+  {
+    path: '/tools/theme-style',
+    name: 'tools-theme-style',
+    component: () => import('@/tools/views/ThemeStyleView.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: getPrivilegeRoles('DEVELOPMENT_ACCESS'),
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      description: 'Theme customization and style system preview'
+    },
+  },
+
+  // End Tools & Internal Testing Routes
 
   // 404 Page
   {

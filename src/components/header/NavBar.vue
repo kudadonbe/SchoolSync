@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // src/views/admin/StaffView.vue
-import { computed, ref } from 'vue';
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { Bars3Icon, XMarkIcon, UserIcon } from '@heroicons/vue/24/outline'
 
 
 import { useAuthStore } from "@/stores/authStore";
+import { hasPrivilege } from '@/utils/roleHelpers';
 
 import logo from '@/assets/logo.png';
 
@@ -14,7 +15,28 @@ const logoUrl = logo;
 
 
 const route = useRoute();
+const router = useRouter();
 const authStore = useAuthStore()  // Initialize auth store
+
+// Global keyboard shortcut for developer tools
+const handleKeydown = (event: KeyboardEvent) => {
+  // Ctrl+Shift+D (Windows/Linux) or Cmd+Shift+D (Mac)
+  if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key === 'D') {
+    event.preventDefault()
+    if (hasPrivilege(userRole.value, 'DEVELOPMENT_ACCESS')) {
+      router.push('/tools')
+    }
+  }
+}
+
+// Add/remove keyboard listener
+onMounted(() => {
+  document.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeydown)
+})
 
 const userName = computed(() => authStore.currentUser?.displayName ?? 'User')
 const userPhoto = computed(() => authStore.currentUser?.photoURL ?? null)
@@ -131,6 +153,14 @@ const navigation = computed(() => {
                   :class="[active ? 'bg-green-100 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700']">
                   Settings</RouterLink>
                 </MenuItem>
+
+                <!-- Developer Tools (show for users with development access) -->
+                <MenuItem v-if="hasPrivilege(userRole, 'DEVELOPMENT_ACCESS')" v-slot="{ active }">
+                <RouterLink to="/tools"
+                  :class="[active ? 'bg-green-100 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 font-medium']">
+                  Developer Tools</RouterLink>
+                </MenuItem>
+
                 <MenuItem v-slot="{ active }">
                 <div @click="authStore.logout"
                   :class="[active ? 'bg-green-100 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700']">Sign
@@ -148,6 +178,11 @@ const navigation = computed(() => {
         <RouterLink v-for="item in navigation" :key="item.name" as="a" :to="item.href" :class="[route.path === item.href ? 'bg-green-900 text-white' : 'text-green-300 hover:bg-green-700 hover:text-white',
           'block rounded-md px-3 py-2 text-base font-medium']" :aria-current="item.name ? 'page' : undefined">{{
             item.name }}</RouterLink>
+
+        <!-- Developer Tools for mobile -->
+        <RouterLink v-if="hasPrivilege(userRole, 'DEVELOPMENT_ACCESS')" to="/tools"
+          :class="[route.path === '/tools' ? 'bg-green-900 text-white' : 'text-green-300 hover:bg-green-700 hover:text-white',
+            'block rounded-md px-3 py-2 text-base font-medium']">Developer Tools</RouterLink>
       </div>
     </DisclosurePanel>
   </Disclosure>

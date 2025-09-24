@@ -7,14 +7,14 @@ SchoolSync is a Vue 3 + TypeScript school management system with Firebase backen
 
 ### Essential First Steps
 1. **ALWAYS read `.ai-instructions` and `PROJECT_STYLE_GUIDE.md`** - These contain critical project rules
-2. **Run development server**: `npm run dev` 
-3. **Build for production**: `npm run build`
-4. **Deploy to Firebase**: `npm run fire` (builds + deploys)
-5. **Type checking**: `npm run type-check` (uses vue-tsc)
+2. **Run development server**: `pnpm dev` 
+3. **Build for production**: `pnpm build`
+4. **Deploy to Firebase**: `pnpm fire` (builds + deploys)
+5. **Type checking**: `pnpm type-check` (uses vue-tsc)
 
 ### Project Commands
-- `npm run format` - Format code with Prettier
-- `npm run lint` - ESLint with auto-fix
+- `pnpm format` - Format code with Prettier
+- `pnpm lint` - ESLint with auto-fix
 
 ## Architecture Patterns
 

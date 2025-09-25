@@ -8,7 +8,7 @@
           <button
             @click="confirmForceFetch"
             :disabled="!selectedUserId"
-            class="p-2 bg-emerald-700 text-white rounded-full hover:bg-emerald-800 disabled:bg-gray-400 transition-colors"
+            class="p-2 bg-emerald-200 text-emerald-800 rounded-full hover:bg-emerald-300 disabled:bg-gray-300 transition-colors cursor-pointer"
             title="Force fetch full range (bypass cache)"
           >
             <ArrowPathIcon class="w-5 h-5" />
@@ -700,7 +700,9 @@ const confirmForceFetch = () => {
   const start = new Date(startDate.value);
   const end = new Date(endDate.value);
   const days = Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-  const msg = `You are about to fetch attendance data for ${days} day${days > 1 ? 's' : ''}.\nAre you sure you want to proceed?`;
+  // Estimate: 4 records per day (check-in, check-out, break-in, break-out)
+  const approxRecords = days * 4;
+  const msg = `You are about to fetch attendance data for ${days} day${days > 1 ? 's' : ''} (approx. ${approxRecords} records).\nAre you sure you want to proceed?`;
   if (window.confirm(msg)) {
     refreshData(true);
   }
@@ -752,8 +754,17 @@ const setNormalYear = () => {
   const { start, end } = getCurrentYear()
   startDate.value = formatDateLocal(start)
   endDate.value = formatDateLocal(end)
-}// Watch for staff changes
+}
+
+// Watch for staff changes
 watch(() => props.selectedUserId, async () => {
+  if (props.selectedUserId) {
+    await refreshData(false)
+  }
+})
+
+// Watch for date range changes
+watch([startDate, endDate], async () => {
   if (props.selectedUserId) {
     await refreshData(false)
   }

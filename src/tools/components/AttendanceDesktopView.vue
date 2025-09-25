@@ -3,10 +3,10 @@
     <table class="w-full">
       <thead class="bg-green-600 text-white">
         <tr>
-          <th class="px-4 py-3 text-left text-sm font-bold uppercase tracking-wider" style="width: 6rem;">Day</th>
-          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="width: 7rem;">Date</th>
-          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="width: 8.5rem;">Check In</th>
-          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="width: 8.5rem;">Check Out</th>
+          <th class="px-4 py-3 text-left text-sm font-bold uppercase tracking-wider" style="min-width: 6rem;">Day</th>
+          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="min-width: 7rem;">Date</th>
+          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="min-width: 8.5rem;">Check In</th>
+          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="min-width: 8.5rem;">Check Out</th>
           <th class="px-4 py-3 text-left text-sm font-bold uppercase tracking-wider">Break Times</th>
         </tr>
       </thead>
@@ -27,7 +27,7 @@
               ]">{{ getDayName(record.date) }}</div>
             </td>
             <!-- Date -->
-            <td class="px-4 py-3 whitespace-nowrap text-center" style="width: 7rem;">
+            <td class="px-4 py-3 whitespace-nowrap text-center" style="min-width: 7rem;">
               <div class="text-sm font-medium text-gray-900">{{ formatDate(record.date) }}</div>
             </td>
             <!-- Merged message cell (Check In + Check Out + Break Times + Remarks) -->
@@ -55,7 +55,7 @@
               ]">{{ getDayName(record.date) }}</div>
             </td>
             <!-- Date -->
-            <td class="px-4 py-3 whitespace-nowrap text-center" style="width: 7rem;">
+            <td class="px-4 py-3 whitespace-nowrap text-center" style="min-width: 7rem;">
               <div :class="[
                 'text-sm font-medium',
                 (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
@@ -63,7 +63,7 @@
             </td>
 
             <!-- Check In -->
-            <td class="px-4 py-3 whitespace-nowrap text-center text-sm" style="width: 8.5rem;">
+            <td class="px-4 py-3 whitespace-nowrap text-center text-sm" style="min-width: 8.5rem;">
               <div v-if="record.inTime" :class="record.correctedIn ? 'text-amber-700' : ''">
                 {{ record.inTime }}
                 <div v-if="record.lateMinutes > 0" class="text-xs text-red-500">
@@ -73,7 +73,7 @@
             </td>
 
             <!-- Check Out -->
-            <td class="px-4 py-3 whitespace-nowrap text-center text-sm" style="width: 8.5rem;">
+            <td class="px-4 py-3 whitespace-nowrap text-center text-sm" style="min-width: 8.5rem;">
               <div v-if="record.outTime" :class="record.correctedOut ? 'text-amber-700' : ''">
                 {{ record.outTime }}
                 <div v-if="record.earlyMinutes > 0" class="text-xs text-orange-500">

@@ -21,30 +21,56 @@
   ],
   "publicHolidays": [
     { "name": "New Year's Day", "date": "2025-01-01" },
-    { "name": "Eid al-Fitr – Day 1", "date": "2025-03-31" },
-    { "name": "Eid al-Fitr – Day 2", "date": "2025-04-01" },
-    { "name": "Eid al-Fitr – Day 3", "date": "2025-04-02" },
-    { "name": "May Day", "date": "2025-05-01" },
+    { "name": "Last 23 Days of Ramadan", "date": "2025-03-23" },
+    { "name": "Last 24 Days of Ramadan", "date": "2025-03-24" },
+    { "name": "Last 25 Days of Ramadan", "date": "2025-03-25" },
+    { "name": "Last 26 Days of Ramadan", "date": "2025-03-26" },
+    { "name": "Last 27 Days of Ramadan", "date": "2025-03-27" },
+    { "name": "Last 28 Days of Ramadan", "date": "2025-03-28" },
+    { "name": "Last 29 Days of Ramadan", "date": "2025-03-29" },
+    { "name": "Eid-ul Fithr", "date": "2025-03-30" },
+    { "name": "On the Occasion of Eid-ul Fithr", "date": "2025-03-31" },
+    { "name": "On the Occasion of Eid-ul Fithr", "date": "2025-04-01" },
+    { "name": "Labour Day", "date": "2025-05-01" },
     { "name": "Yaum al-Arafah", "date": "2025-06-05" },
-    { "name": "Eid al-Adha - Day 1", "date": "2025-06-06" },
-    { "name": "Eid al-Adha - Day 2", "date": "2025-06-07" },
-    { "name": "Eid al-Adha - Day 3", "date": "2025-06-08" },
-    { "name": "Eid al-Adha - Day 4", "date": "2025-06-09" },
+    { "name": "Eid-ul Al’haa - Day 1", "date": "2025-06-06" },
+    { "name": "On the Occasion of Eid-ul Al’haa", "date": "2025-06-07" },
+    { "name": "On the Occasion of Eid-ul Al’haa", "date": "2025-06-08" },
+    { "name": "On the Occasion of Eid-ul Al’haa", "date": "2025-06-09" },
+    { "name": "Hijri New Year", "date": "2025-06-26" },
     { "name": "Independence Day", "date": "2025-07-26" },
-    { "name": "On the Ocation of Independence Day", "date": "2025-07-27" }
+    { "name": "On the Occasion of Independence Day", "date": "2025-07-27" },
+    { "name": "National Day", "date": "2025-08-24" },
+    { "name": "Milad un Nabi", "date": "2025-09-04" },
+    { "name": "The Day Maldives Embraced Islam", "date": "2025-09-24" },
+    { "name": "Victory Day", "date": "2025-11-03" },
+    { "name": "Republic Day", "date": "2025-11-11" }
   ],
   "specialHolidays": [
-    { "name": "School Anniversary", "date": "2025-01-01" },
-    { "name": "Presidents Special Offer", "date": "2025-01-02" },
-    { "name": "Presidents Special Offer", "date": "2025-03-02" },
-    { "name": "Last 20 Days of Ramadhaan", "date": "2025-03-20" },
-    { "name": "Last 23 Days of Ramadhaan", "date": "2025-03-23" },
-    { "name": "Last 24 Days of Ramadhaan", "date": "2025-03-24" },
-    { "name": "Last 25 Days of Ramadhaan", "date": "2025-03-25" },
-    { "name": "Last 26 Days of Ramadhaan", "date": "2025-03-26" },
-    { "name": "Last 27 Days of Ramadhaan", "date": "2025-03-27" },
-    { "name": "Last 30 Days of Ramadhaan", "date": "2025-03-30" },
-    { "name": "Presidents Special Offer after Eid", "date": "2025-04-03" }
+    { "name": "President's Special Offer", "date": "2025-01-02" },
+    { "name": "President's Special Offer", "date": "2025-02-06" },
+    { "name": "President's Special Offer", "date": "2025-03-02" },
+    { "name": "President's Special Offer", "date": "2025-03-20" },
+    { "name": "President's Special Offer after Eid al-Fitr", "date": "2025-04-02" },
+    { "name": "President's Special Offer after Eid al-Fitr", "date": "2025-04-03" },
+    { "name": "President's Special Offer after Independence Day Occasion", "date": "2025-07-28" }
+  ],
+  "academicBreaks": [
+    {
+      "name": "Term 1 – Holidays",
+      "from": "2025-07-28",
+      "to": "2025-08-07"
+    },
+    {
+      "name": "Term 2 –  Mid-Break",
+      "from": "2025-09-21",
+      "to": "2025-09-25"
+    },
+    {
+      "name": "Annual Holidays",
+      "from": "2025-12-28",
+      "to": "2026-01-22"
+    }
   ],
   "dailyOverrides": [
     {

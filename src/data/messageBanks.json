@@ -61,11 +61,14 @@
         "Your service on {holiday} reflects the spirit of our proud nation!"
       ],
       "resting": [
-        "{holiday} - Celebrating our beautiful nation with pride and gratitude!",
-        "{holiday} - Honoring our beloved Maldives and its rich heritage!",
+        "Happy {holiday}! Celebrating our beautiful nation with pride and gratitude!",
+        "Happy {holiday}! Honoring our beloved Maldives and its rich heritage!",
         "{holiday} - May our nation continue to prosper and thrive!",
-        "{holiday} - Proud to be Maldivian on this special day!",
-        "{holiday} - Our islands, our pride, our beautiful home!"
+        "Happy {holiday}! Proud to be Maldivian on this special day!",
+        "{holiday} - Our islands, our pride, our beautiful home!",
+        "Wishing everyone a Happy {holiday}! Let's celebrate our nation together!",
+        "Happy {holiday} to all Maldivians! Today we honor our great nation!",
+        "{holiday} Greetings! May our country continue to shine bright!"
       ]
     },
     "presidential": {
@@ -91,11 +94,13 @@
         "Thank you for keeping our school running on {holiday}!"
       ],
       "resting": [
-        "{holiday} - Enjoy your well-deserved rest and celebration!",
+        "Happy {holiday}! Enjoy your well-deserved rest and celebration!",
         "{holiday} - Wishing you a wonderful day of relaxation!",
-        "{holiday} - Time to recharge and enjoy this special day!",
+        "Happy {holiday}! Time to recharge and enjoy this special day!",
         "{holiday} - Hope you have a fantastic and restful day!",
-        "{holiday} - Perfect day for family time and personal reflection!"
+        "Happy {holiday}! Perfect day for family time and personal reflection!",
+        "Wishing you a very Happy {holiday} filled with joy and peace!",
+        "{holiday} Greetings! May this special day bring you happiness!"
       ]
     },
     "weekend": {

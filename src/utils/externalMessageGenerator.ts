@@ -71,11 +71,11 @@ function getRandomMessage(messages: string[]): string {
 const FALLBACK_MESSAGES = {
   holiday: {
     working: 'Working on {holiday} - Thank you for your dedication!',
-    resting: '{holiday} - Enjoy your well-deserved rest!'
+    resting: 'Happy {holiday}! Enjoy your well-deserved rest!'
   },
   weekend: {
     working: '{day} overtime - Thank you for your commitment!',
-    resting: '{day} - Enjoy your time off!'
+    resting: 'Happy {day}! Enjoy your time off!'
   },
   academic: {
     working: 'Working during {break} - Your dedication is appreciated!',

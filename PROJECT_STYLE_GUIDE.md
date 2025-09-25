@@ -77,6 +77,16 @@ meta: {
 - Dark mode: Always include dark mode variants
 - Responsive design: Use responsive breakpoints (`sm:`, `lg:`, etc.)
 
+
+### Button Interactivity
+- **Always add `cursor-pointer` to all buttons for clear interactivity.**
+- Example:
+  ```vue
+  <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors cursor-pointer">
+    Button Text
+  </button>
+  ```
+
 ### Component Styling Patterns
 ```vue
 <!-- Card Pattern -->
@@ -85,7 +95,7 @@ meta: {
 </div>
 
 <!-- Button Pattern -->
-<button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+<button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors cursor-pointer">
   Button Text
 </button>
 

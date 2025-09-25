@@ -134,7 +134,9 @@
       </div>
     </div>
   </div>
-</template><script setup lang="ts">
+</template>
+
+<script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useDataStore } from '@/stores/dataStore'
 import { useAttendanceStore } from '@/stores/data/attendance'
@@ -142,7 +144,7 @@ import { useAttendanceCorrectionsStore } from '@/stores/data/attendanceCorrectio
 import { storeToRefs } from 'pinia'
 import { getLeavesForStaffByField } from '@/composables/useLeaveMapping'
 // (imports already present above)
-import { useDateRange, formatDateLocal, getCurrentMonth, getCurrentYear, getPayablePeriod, formatTimeHHMMSS } from '@/utils'
+import { useDateRange, formatDateLocal, getCurrentMonth, getCurrentYear, getPayablePeriod, formatTimeHHMMSS, formatLeaveMessage } from '@/utils'
 import { getScheduledInTime, getScheduledOutTime, calculateLateMinutes, isHoliday } from '@/utils/attendanceHelpers'
 import {
   CalendarDaysIcon,
@@ -314,47 +316,6 @@ const dateRange = computed(() => {
 
   return dates
 })
-
-// Build a natural-language leave message from leave type/label and optional reason
-const formatLeaveMessage = (info?: { type?: string; label?: string; reason?: string }, splitLines = false): string => {
-  const raw = (info?.label || info?.type || '').toLowerCase()
-  if (!raw) return splitLines ? 'On leave' : 'On leave'
-
-  const has = (s: string) => raw.includes(s)
-
-  let main = ''
-  // Professional/natural phrasing for common leave types
-  if (has('salaam') && has('mc')) {
-    main = 'On medical sick leave (with medical certificate)'
-  } else if (has('salaam')) {
-    main = 'On medical sick leave'
-  } else if (has('sick')) {
-    if (has('mc') || has('medical certificate')) main = 'On sick leave (with medical certificate)'
-    else if (has('form')) main = 'On sick leave (with form)'
-    else main = 'On sick leave'
-  } else if (has('family') && has('responsibility')) main = 'On family responsibility leave'
-  else if (has('annual')) main = 'On annual leave'
-  else if (has('maternity')) main = 'On maternity leave'
-  else if (has('paternity')) main = 'On paternity leave'
-  else if (has('bereave')) main = 'On bereavement leave'
-  else if (has('special') && has('family')) main = 'On special family health leave'
-  else if (has('suspension')) main = 'On suspension'
-  else if (has('unpaid')) main = 'On unpaid leave'
-  else {
-    const label = info?.label || info?.type || 'leave'
-    main = `On ${label.charAt(0).toUpperCase() + label.slice(1).toLowerCase()} leave`
-  }
-  const reason = info?.reason && info.reason.trim().length > 0 ? info.reason.trim() : ''
-  if (splitLines && reason) {
-    return `${main}.\n${reason}`
-  } else if (splitLines) {
-    return main
-  } else if (reason) {
-    return `${main}, ${reason}`
-  } else {
-    return main
-  }
-}
 
 // Enhanced attendance records with leave integration
 const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {

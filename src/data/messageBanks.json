@@ -1,0 +1,134 @@
+{
+  "version": "1.0",
+  "lastUpdated": "2025-09-25",
+  "categories": {
+    "eid": {
+      "working": [
+        "Working on {holiday} - Your dedication during this blessed celebration is truly appreciated!",
+        "Thank you for your service during {holiday} - May Allah bless your commitment!",
+        "Working during {holiday} - Your efforts bring blessings to our school community!",
+        "Your service on {holiday} shows exceptional dedication - Barakallahu feeki!",
+        "May Allah reward your dedication on {holiday} - Your service is a blessing!",
+        "Working during {holiday} - Your commitment honors this sacred celebration!"
+      ],
+      "resting": [
+        "{holiday} - Eid Mubarak! May this blessed celebration bring joy to your family!",
+        "{holiday} - Wishing you and your loved ones a joyful and blessed Eid!",
+        "{holiday} - May this Eid bring peace, happiness, and prosperity to your home!",
+        "{holiday} - Eid Mubarak! Enjoy this blessed time with family and friends!",
+        "{holiday} - Eid celebrations bring families together - enjoy every moment!",
+        "{holiday} - May this blessed Eid fill your heart with joy and gratitude!"
+      ]
+    },
+    "ramadan": {
+      "working": [
+        "Working during {holiday} - Your dedication in this sacred month is commendable!",
+        "Thank you for your service during {holiday} - May this blessed time bring you peace!",
+        "Your commitment during {holiday} reflects the true spirit of Ramadan!",
+        "Working on {holiday} - May your efforts be rewarded in this holy month!",
+        "Your service during {holiday} shows the beauty of dedication in sacred times!"
+      ],
+      "resting": [
+        "{holiday} - Ramadan Kareem! May this sacred time bring spiritual growth!",
+        "{holiday} - Wishing you a peaceful and blessed Ramadan period!",
+        "{holiday} - May this holy time bring reflection and tranquility!",
+        "{holiday} - Ramadan Mubarak! Enjoy this blessed spiritual journey!",
+        "{holiday} - May these sacred days bring you closer to Allah!"
+      ]
+    },
+    "islamic": {
+      "working": [
+        "Working on {holiday} - Your service during this blessed day is appreciated!",
+        "Thank you for your dedication on {holiday} - May Allah reward your efforts!",
+        "Your commitment on {holiday} brings blessings to our community!",
+        "Working during {holiday} - Your devotion is truly commendable!",
+        "May Allah bless your service on this sacred day of {holiday}!"
+      ],
+      "resting": [
+        "{holiday} - May this blessed day bring spiritual reflection and peace!",
+        "{holiday} - Remembering this sacred moment in our Islamic heritage!",
+        "{holiday} - Wishing you blessings on this holy day!",
+        "{holiday} - May this sacred day bring you closer to Allah!",
+        "{holiday} - A blessed day for spiritual growth and reflection!"
+      ]
+    },
+    "national": {
+      "working": [
+        "Working on {holiday} - Thank you for your patriotic service to our nation!",
+        "Your dedication on {holiday} shows true love for our beloved Maldives!",
+        "Working during {holiday} - Your commitment honors our national heritage!",
+        "Thank you for serving on {holiday} - True patriotism in action!",
+        "Your service on {holiday} reflects the spirit of our proud nation!"
+      ],
+      "resting": [
+        "{holiday} - Celebrating our beautiful nation with pride and gratitude!",
+        "{holiday} - Honoring our beloved Maldives and its rich heritage!",
+        "{holiday} - May our nation continue to prosper and thrive!",
+        "{holiday} - Proud to be Maldivian on this special day!",
+        "{holiday} - Our islands, our pride, our beautiful home!"
+      ]
+    },
+    "presidential": {
+      "working": [
+        "Working on {holiday} - Your dedication even during special occasions is appreciated!",
+        "Thank you for your service on {holiday} - Your commitment is valued!",
+        "Working during {holiday} - Your efforts keep our school running smoothly!",
+        "Your dedication on {holiday} shows exceptional professionalism!"
+      ],
+      "resting": [
+        "{holiday} - Enjoy this special day granted by our leadership!",
+        "{holiday} - A wonderful opportunity to rest and recharge!",
+        "{holiday} - Making the most of this special break!",
+        "{holiday} - Grateful for this extra time to spend with family!"
+      ]
+    },
+    "general": {
+      "working": [
+        "Working on {holiday} - Your dedication to education never stops!",
+        "Thank you for your service on {holiday} - Your commitment is inspiring!",
+        "Working during {holiday} - Your efforts are truly appreciated!",
+        "Your dedication on {holiday} shows exceptional professionalism!",
+        "Thank you for keeping our school running on {holiday}!"
+      ],
+      "resting": [
+        "{holiday} - Enjoy your well-deserved rest and celebration!",
+        "{holiday} - Wishing you a wonderful day of relaxation!",
+        "{holiday} - Time to recharge and enjoy this special day!",
+        "{holiday} - Hope you have a fantastic and restful day!",
+        "{holiday} - Perfect day for family time and personal reflection!"
+      ]
+    },
+    "weekend": {
+      "working": [
+        "{day} overtime - Thank you for your exceptional commitment to education!",
+        "Working on {day} - Your dedication goes above and beyond expectations!",
+        "{day} service - Your commitment to our students is truly admirable!",
+        "Thank you for your {day} dedication - You're making a real difference!",
+        "{day} work - Your extra effort is noticed and appreciated!"
+      ],
+      "resting": [
+        "{day} rest day - Enjoy your peaceful time off and family moments!",
+        "{day} - Perfect time to relax and recharge for the week ahead!",
+        "Happy {day}! Wishing you a restful and enjoyable day!",
+        "{day} vibes - Time to unwind and enjoy your well-deserved break!",
+        "{day} relaxation - Hope you find peace and joy in your time off!"
+      ]
+    },
+    "academic": {
+      "working": [
+        "Working during {break} - Your dedication to education continues even in break time!",
+        "Thank you for your service during {break} - Your commitment is exceptional!",
+        "Working in {break} - Your efforts keep our school prepared and ready!",
+        "Your dedication during {break} ensures smooth operations year-round!",
+        "Thank you for your continued service during {break} period!"
+      ],
+      "resting": [
+        "{break} - Enjoy your well-earned rest after a successful academic period!",
+        "{break} - Time to recharge and prepare for exciting times ahead!",
+        "{break} - Perfect opportunity for family time and personal reflection!",
+        "{break} - Wishing you a restful and rejuvenating break period!",
+        "{break} - Well-deserved time off after your hard work!"
+      ]
+    }
+  }
+}

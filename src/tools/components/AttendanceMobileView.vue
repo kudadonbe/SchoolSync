@@ -140,14 +140,12 @@
 
         <!-- Holiday Message (styled like leave) -->
         <div v-else-if="record.isHoliday" class="mb-2 text-red-700 text-sm">
-          <span v-if="record.inTime || record.outTime">Working on holiday - Thank you for your dedication!</span>
-          <span v-else>Public holiday - Enjoy your well-deserved rest!</span>
+          <span>{{ getSpecialDayMessage(record) || 'Public holiday - Enjoy your well-deserved rest!' }}</span>
         </div>
 
         <!-- Weekend Message (styled like leave) -->
         <div v-else-if="record.isWeekend" class="mb-2 text-red-700 text-sm">
-          <span v-if="record.inTime || record.outTime">Weekend overtime - Thank you for your commitment!</span>
-          <span v-else>Weekend rest day - Enjoy your time off!</span>
+          <span>{{ getSpecialDayMessage(record) || 'Weekend rest day - Enjoy your time off!' }}</span>
         </div>
 
         <!-- Status Messages -->
@@ -167,9 +165,21 @@
 </template>
 
 <script setup lang="ts">
-import { formatDateDDMMYYYY } from '@/utils'
-import type { EnhancedAttendanceRecord, BreakTime } from './types'
-import { getAttendanceRowClass } from '@/utils/styleHelpers'
+import { formatDateDDMMYYYY, formatLeaveMessage } from '@/utils'
+import type { EnhancedAttendanceRecord } from './types'
+import {
+  getAttendanceRowClass,
+  getAttendanceStatusBadgeClass,
+  getAttendanceStatusLabel,
+  getRandomPerfectIcon,
+  hasBreakIn,
+  hasBreakOut
+} from '@/utils/styleHelpers'
+import {
+  generateSpecialDayMessageSync,
+  createAttendanceContext,
+  createDateInfo
+} from '@/utils/externalMessageGenerator'
 
 // Props
 defineProps<{
@@ -191,94 +201,30 @@ const getDayName = (dateStr: string): string => {
 }
 
 const getRowClass = getAttendanceRowClass
+const getStatusBadgeClass = getAttendanceStatusBadgeClass
+const getStatusLabel = getAttendanceStatusLabel
 
-const getStatusBadgeClass = (status: string): string => {
-  const classes = {
-    present: 'bg-green-100 text-green-800',
-    late: 'bg-amber-100 text-amber-800',
-    absent: 'bg-red-100 text-red-800',
-    no_record: 'bg-gray-100 text-gray-800',
-    leave: 'bg-yellow-100 text-yellow-800',
-    holiday: 'bg-purple-100 text-purple-800 opacity-80',
-    weekend: 'bg-red-100 text-red-800 opacity-80',
-    future: 'bg-gray-100 text-gray-800'
-  }
-  return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800'
-}
+// Generate special day messages using helpers
+const getSpecialDayMessage = (record: EnhancedAttendanceRecord): string | null => {
+  const attendanceContext = createAttendanceContext({
+    inTime: record.inTime,
+    outTime: record.outTime,
+    status: record.status
+  })
 
-const getStatusLabel = (status: string): string => {
-  const labels = {
-    present: 'Present',
-    late: 'Late',
-    absent: 'Absent',
-    no_record: 'No Record',
-    leave: 'On Leave',
-    holiday: 'Holiday',
-    weekend: 'Weekend',
-    future: 'Future'
-  }
-  return labels[status as keyof typeof labels] || status
-}
+  // For now, use simple date info - in future this will come from backend collections
+  const dateInfo = createDateInfo(record.date, [], [])
 
-const getRandomPerfectIcon = (dateStr: string): string => {
-  const icons = ['star', 'trophy', 'badge', 'heart', 'fire', 'sparkles']
-
-  let hash = 0
-  for (let i = 0; i < dateStr.length; i++) {
-    const char = dateStr.charCodeAt(i)
-    hash = ((hash << 5) - hash) + char
-    hash = hash & hash
+  // Override with record's holiday/weekend status since we have that data
+  if (record.isHoliday) {
+    dateInfo.isHoliday = true
+    dateInfo.holidayName = 'Holiday' // Generic name until we have specific holiday data
   }
 
-  const index = Math.abs(hash) % icons.length
-  return icons[index]
-}
-
-const hasBreakIn = (breaks: BreakTime[]): boolean => {
-  return breaks.some(b => b.type === 'IN')
-}
-
-const hasBreakOut = (breaks: BreakTime[]): boolean => {
-  return breaks.some(b => b.type === 'OUT')
-}
-
-const formatLeaveMessage = (info?: { type?: string; label?: string; reason?: string }, splitLines = false): string => {
-  const raw = (info?.label || info?.type || '').toLowerCase()
-  if (!raw) return splitLines ? 'On leave' : 'On leave'
-
-  const has = (s: string) => raw.includes(s)
-
-  let main = ''
-  if (has('salaam') && has('mc')) {
-    main = 'On medical sick leave (with medical certificate)'
-  } else if (has('salaam')) {
-    main = 'On medical sick leave'
-  } else if (has('sick')) {
-    if (has('mc') || has('medical certificate')) main = 'On sick leave (with medical certificate)'
-    else if (has('form')) main = 'On sick leave (with form)'
-    else main = 'On sick leave'
-  } else if (has('family') && has('responsibility')) main = 'On family responsibility leave'
-  else if (has('annual')) main = 'On annual leave'
-  else if (has('maternity')) main = 'On maternity leave'
-  else if (has('paternity')) main = 'On paternity leave'
-  else if (has('bereave')) main = 'On bereavement leave'
-  else if (has('special') && has('family')) main = 'On special family health leave'
-  else if (has('suspension')) main = 'On suspension'
-  else if (has('unpaid')) main = 'On unpaid leave'
-  else {
-    const label = info?.label || info?.type || 'leave'
-    main = `On ${label.charAt(0).toUpperCase() + label.slice(1).toLowerCase()} leave`
+  if (record.isWeekend) {
+    dateInfo.isWeekend = true
   }
 
-  const reason = info?.reason && info.reason.trim().length > 0 ? info.reason.trim() : ''
-  if (splitLines && reason) {
-    return `${main}.\n${reason}`
-  } else if (splitLines) {
-    return main
-  } else if (reason) {
-    return `${main}, ${reason}`
-  } else {
-    return main
-  }
+  return generateSpecialDayMessageSync(dateInfo, attendanceContext)
 }
 </script>

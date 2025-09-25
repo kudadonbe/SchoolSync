@@ -12,7 +12,7 @@
 
       <!-- Comparison Note -->
       <div class="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-        <h3 class="text-lg font-semibold text-yellow-800 mb-2">📝 Testing Notes</h3>
+        <h3 class="text-lg font-semibold text-yellow-800 mb-2">Testing Notes</h3>
         <div class="text-yellow-700 space-y-2">
           <p><strong>New Features in Enhanced Attendance Sheet:</strong></p>
           <ul class="list-disc list-inside space-y-1 ml-4">

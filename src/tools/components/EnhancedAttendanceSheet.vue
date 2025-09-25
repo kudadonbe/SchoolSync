@@ -6,21 +6,12 @@
   <h1 class="text-xl font-semibold text-green-800">Attendance Records</h1>
         <div class="flex gap-2">
           <button
-            @click="() => refreshData(false)"
+            @click="confirmForceFetch"
             :disabled="!selectedUserId"
-            class="px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400 transition-colors text-sm font-medium"
-          >
-            <ArrowPathIcon class="w-4 h-4 inline mr-1" />
-            Refresh
-          </button>
-          <button
-            @click="() => refreshData(true)"
-            :disabled="!selectedUserId"
-            class="px-3 py-2 bg-emerald-700 text-white rounded-md hover:bg-emerald-800 disabled:bg-gray-400 transition-colors text-sm font-medium"
+            class="p-2 bg-emerald-700 text-white rounded-full hover:bg-emerald-800 disabled:bg-gray-400 transition-colors"
             title="Force fetch full range (bypass cache)"
           >
-            <ArrowPathIcon class="w-4 h-4 inline mr-1" />
-            Force Fetch Range
+            <ArrowPathIcon class="w-5 h-5" />
           </button>
         </div>
       </div>
@@ -700,6 +691,18 @@ const refreshData = async (forceAll = false) => {
         true,
       )
     }
+  }
+}
+
+// Confirm before force fetch
+const confirmForceFetch = () => {
+  if (!props.selectedUserId) return;
+  const start = new Date(startDate.value);
+  const end = new Date(endDate.value);
+  const days = Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  const msg = `You are about to fetch attendance data for ${days} day${days > 1 ? 's' : ''}.\nAre you sure you want to proceed?`;
+  if (window.confirm(msg)) {
+    refreshData(true);
   }
 }
 

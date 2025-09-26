@@ -170,3 +170,14 @@ export function useDateRange(daysBack = 6) {
 
   return { from, to }
 }
+
+/**
+ * Check if a date is a weekend (Friday or Saturday in UAE/Middle East)
+ * @param date - Date string in YYYY-MM-DD format or Date object
+ * @returns True if the date falls on Friday (5) or Saturday (6)
+ */
+export function isWeekend(date: string | Date): boolean {
+  const d = typeof date === 'string' ? new Date(date) : date
+  const day = d.getDay() // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+  return day === 5 || day === 6 // Friday, Saturday
+}

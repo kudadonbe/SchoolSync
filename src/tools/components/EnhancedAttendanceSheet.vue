@@ -144,8 +144,8 @@ import { useAttendanceCorrectionsStore } from '@/stores/data/attendanceCorrectio
 import { storeToRefs } from 'pinia'
 import { getLeavesForStaffByField } from '@/composables/useLeaveMapping'
 // (imports already present above)
-import { useDateRange, formatDateLocal, getCurrentMonth, getCurrentYear, getPayablePeriod, formatTimeHHMMSS, formatLeaveMessage } from '@/utils'
-import { getScheduledInTime, getScheduledOutTime, calculateLateMinutes, isHoliday } from '@/utils/attendanceHelpers'
+import { useDateRange, formatDateLocal, getCurrentMonth, getCurrentYear, getPayablePeriod, formatTimeHHMMSS, calculateWorkingHours, calculateEarlyMinutes } from '@/utils'
+import { getScheduledInTime, getScheduledOutTime, calculateLateMinutes, getHolidayName, isHoliday, isAcademicBreak, getAcademicBreakName, isWeekend, determineAttendanceStatus } from '@/utils'
 import {
   CalendarDaysIcon,
   ArrowPathIcon
@@ -154,7 +154,7 @@ import AttendanceStaffSelector from '@/tools/components/AttendanceStaffSelector.
 import AttendancePeriodSummary from '@/tools/components/AttendancePeriodSummary.vue'
 import AttendanceMobileView from '@/tools/components/AttendanceMobileView.vue'
 import AttendanceDesktopView from '@/tools/components/AttendanceDesktopView.vue'
-import type { AttendanceCorrectionLog } from '@/types'
+import type { DailyContextualRecord, BreakTime } from './types'
 // import type { AppSheetLeaveRecord } from '@/types/moeAppSheet' // unused
 
 // Props
@@ -179,44 +179,8 @@ const { from, to } = useDateRange()
 const startDate = ref(from)
 const endDate = ref(to)
 
-// Interface for break times and enhanced attendance record
-interface BreakTime {
-  time: string
-  type: 'OUT' | 'IN'
-  corrected?: boolean
-}
 
-interface EnhancedAttendanceRecord {
-  date: string
-  status: 'present' | 'absent' | 'leave' | 'holiday' | 'late' | 'weekend' | 'future' | 'no_record'
-  inTime?: string
-  outTime?: string
-  workingHours?: string
-  lateMinutes: number
-  earlyMinutes: number
-  isHoliday: boolean
-  isWeekend?: boolean
-  breaks: BreakTime[]
-  correctedIn?: boolean
-  correctedOut?: boolean
-  leaveInfo?: {
-    type: string
-    label: string
-    duration?: number
-    reason?: string
-  }
-  corrections?: AttendanceCorrectionLog[]
-  correctionMessages?: string[]
-  attendanceLog?: {
-    id?: string
-    user_id: string
-    date: string
-    time: string
-    status: string
-  }
-  rowMessage?: string
-  rowMessageType?: 'leave' | 'absent' | 'holiday' | 'no_record'
-}
+// Using DailyContextualRecord interface from types.ts
 
 // Computed properties
 
@@ -318,7 +282,7 @@ const dateRange = computed(() => {
 })
 
 // Enhanced attendance records with leave integration
-const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
+const attendanceRecords = computed((): DailyContextualRecord[] => {
   if (!props.selectedUserId) return []
 
   return dateRange.value.map(date => {
@@ -390,23 +354,7 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
     }
 
     if (inTimeStr && outTimeStr) {
-      const inTime = new Date(`${date}T${inTimeStr}`)
-      const outTime = new Date(`${date}T${outTimeStr}`)
-      let diffMs = outTime.getTime() - inTime.getTime()
-
-      // Subtract break time if any
-      for (let i = 0; i < breaks.length - 1; i += 2) {
-        if (breaks[i].type === 'OUT' && breaks[i + 1]?.type === 'IN') {
-          const breakOut = new Date(`${date}T${breaks[i].time}`)
-          const breakIn = new Date(`${date}T${breaks[i + 1].time}`)
-          diffMs -= (breakIn.getTime() - breakOut.getTime())
-        }
-      }
-
-      const hours = Math.floor(diffMs / (1000 * 60 * 60))
-      const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
-      workingHours = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`
-
+      workingHours = calculateWorkingHours(inTimeStr, outTimeStr, breaks, date)
       // Calculate late/early using roster + policy
       const scheduledIn = getScheduledInTime(
         props.selectedUserId!,
@@ -425,64 +373,57 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
       )
 
       // Early minutes (before scheduled out)
-      const expectedEnd = new Date(`${date}T${scheduledOut}:00`)
-      if (outTime < expectedEnd) {
-        earlyMinutes = Math.floor((expectedEnd.getTime() - outTime.getTime()) / (1000 * 60))
-      }
-    }
-
-  // Determine status
-  let status: EnhancedAttendanceRecord['status'] = 'no_record'
-    if (leaveLabel && !inTimeStr && !outTimeStr) {
-      status = 'leave'
-    } else if (inTimeStr) {
-      status = lateMinutes > 0 ? 'late' : 'present'
+      earlyMinutes = calculateEarlyMinutes(scheduledOut, outTimeStr.substring(0, 5))
     }
 
     // Check if it's a holiday or weekend (Fri/Sat)
-    const holiday = isHoliday(
+    // Check for regular holidays and academic breaks separately
+    const regularHoliday = isHoliday(
       date,
       dutyRoster.value.publicHolidays,
       dutyRoster.value.specialHolidays,
     )
-    const weekend = (() => {
-      const d = new Date(date)
-      const day = d.getDay() // 0=Sun,1=Mon,...,5=Fri,6=Sat
-      return day === 5 || day === 6
-    })()
 
-    if (holiday && !inTimeStr && !leaveLabel) {
-      status = 'holiday'
-    } else if (weekend && !inTimeStr && !leaveLabel) {
-      // Do not mark as absent on weekend with no punches
-      status = 'weekend'
-    }
+    // Check for academic breaks (display for everyone)
+    const isAcademicBreakPeriod = isAcademicBreak(
+      date,
+      dutyRoster.value.academicBreaks || []
+    )
 
-    // For future dates (no data and no issues), keep row clean (no absent styling)
-    const todayISO = formatDateLocal(new Date())
-    if (!inTimeStr && !outTimeStr && !leaveLabel && !holiday && !weekend) {
-      if (date > todayISO) {
-        status = 'future'
-      }
-    }
+    const regularHolidayName = getHolidayName(
+      date,
+      dutyRoster.value.publicHolidays,
+      dutyRoster.value.specialHolidays,
+    )
+
+    const academicBreakName = getAcademicBreakName(
+      date,
+      dutyRoster.value.academicBreaks || []
+    )
+
+    // Combined holiday status and name
+    const holiday = regularHoliday || isAcademicBreakPeriod
+    const holidayName = regularHolidayName || academicBreakName
+    const weekend = isWeekend(date)
+
+  // Determine status using helper function
+  const todayISO = formatDateLocal(new Date())
+  const status = determineAttendanceStatus({
+    leaveLabel,
+    inTimeStr,
+    outTimeStr,
+    lateMinutes,
+    regularHoliday,
+    isAcademicBreakPeriod,
+    isWeekend: weekend,
+    staffType: selectedStaff.value?.staff_type,
+    date,
+    todayISO
+  })
 
     // Row message (merged cell UI)
     let rowMessage: string | undefined
-    let rowMessageType: 'leave' | 'absent' | 'holiday' | 'no_record' | undefined
-    if (leaveLabel && !inTimeStr && !outTimeStr) {
-      rowMessage = formatLeaveMessage({ type: leaveLabel.toLowerCase().replace(/\s+/g, '_'), label: leaveLabel, reason: leaveReason })
-      rowMessageType = 'leave'
-    } else if (holiday) {
-      rowMessage = 'Holiday'
-      rowMessageType = 'holiday'
-    } else if (!checkInLog && !checkOutLog && !weekend) {
-      // Only show status for today or past dates - use neutral language
-      const today = formatDateLocal(new Date())
-      if (date <= today) {
-        rowMessage = 'No Attendance Record'
-        rowMessageType = 'no_record' // More neutral than 'absent'
-      }
-    }
+    let rowMessageType: 'leave' | 'absent' | 'holiday' | 'no_record' | 'academic_break' | undefined
 
     // Generate correction messages
     const correctionMessages: string[] = []
@@ -533,7 +474,42 @@ const attendanceRecords = computed((): EnhancedAttendanceRecord[] => {
         status: (checkInLog?.status || checkOutLog?.status || '') as string
       } : undefined,
       rowMessage,
-      rowMessageType
+      rowMessageType,
+
+      // NEW: Required fields for DailyContextualRecord
+      staffContext: {
+        type: selectedStaff.value?.staff_type || 'Unknown',
+        userId: props.selectedUserId!,
+        name: selectedStaff.value?.name,
+        department: selectedStaff.value?.department,
+        position: selectedStaff.value?.position,
+        // TODO: Add these fields when available in Staff interface
+        // isLeadingStaff: selectedStaff.value?.isLeading || false,
+        // yearsOfService: selectedStaff.value?.yearsOfService
+      },
+
+      attendanceContext: {
+        hasCheckIn: Boolean(inTimeStr),
+        hasCheckOut: Boolean(outTimeStr),
+        isPresent: Boolean(inTimeStr || outTimeStr),
+        isWorking: Boolean(inTimeStr || outTimeStr),
+        workDuration: workingHours !== '--:--' ? workingHours : undefined,
+        isOvertime: lateMinutes < 0, // Negative late means early, could indicate overtime
+        isEarlyStart: lateMinutes < 0,
+        hasBreaks: breaks.length > 0,
+        workPattern: !inTimeStr && !outTimeStr ? undefined :
+                    workingHours === '--:--' ? 'partial' :
+                    lateMinutes < 0 ? 'overtime' : 'full_day'
+      },
+
+      // NEW: Enhanced holiday information
+      holidayInfo: holiday ? {
+        name: holidayName || 'Holiday',
+        type: isAcademicBreakPeriod ? 'academic_break' as const : 'public' as const,
+        category: isAcademicBreakPeriod ? 'academic' : 'general',
+        isAcademicBreak: isAcademicBreakPeriod,
+        academicBreakName: isAcademicBreakPeriod ? (academicBreakName || undefined) : undefined
+      } : undefined
     }
   })
 })

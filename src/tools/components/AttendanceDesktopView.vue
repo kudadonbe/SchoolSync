@@ -3,97 +3,80 @@
     <table class="w-full">
       <thead class="bg-green-600 text-white">
         <tr>
-          <th class="px-4 py-3 text-left text-sm font-bold uppercase tracking-wider" style="min-width: 6rem;">Day</th>
-          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="min-width: 7rem;">Date</th>
-          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="min-width: 8.5rem;">Check In</th>
-          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider" style="min-width: 8.5rem;">Check Out</th>
+          <th class="px-4 py-3 text-left text-sm font-bold uppercase tracking-wider min-w-24">Day</th>
+          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider min-w-32">Date</th>
+          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider min-w-34">Check In</th>
+          <th class="px-4 py-3 text-center text-sm font-bold uppercase tracking-wider min-w-34">Check Out</th>
           <th class="px-4 py-3 text-left text-sm font-bold uppercase tracking-wider">Break Times</th>
         </tr>
       </thead>
       <tbody class="bg-white divide-y divide-gray-200">
-        <template v-for="record in attendanceRecords" :key="record.date">
-          <!-- Merge across Check In/Out/Breaks/Remarks for Absent, No Record, and Leave when no punches (not for holiday/weekend) -->
-          <tr
-            v-if="(record.rowMessageType === 'leave' || record.rowMessageType === 'absent' || record.rowMessageType === 'no_record')
-                  && !record.inTime && !record.outTime
-                  && (!record.breaks || record.breaks.length === 0)"
-            :class="getRowClass(record)"
-          >
-            <!-- Day -->
-            <td class="px-4 py-3 whitespace-nowrap" style="width: 6rem;">
-              <div :class="[
-                'text-sm font-medium',
-                (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
-              ]">{{ getDayName(record.date) }}</div>
-            </td>
-            <!-- Date -->
-            <td class="px-4 py-3 whitespace-nowrap text-center" style="min-width: 7rem;">
-              <div class="text-sm font-medium text-gray-900">{{ formatDate(record.date) }}</div>
-            </td>
-            <!-- Merged message cell (Check In + Check Out + Break Times + Remarks) -->
-            <td class="px-4 py-3 text-left text-sm" :colspan="3">
-              <div class="font-medium"
-                   :class="{
-                     'text-green-700': record.rowMessageType==='leave',
-                     'text-orange-700': record.rowMessageType==='absent',
-                     'text-gray-600': record.rowMessageType==='no_record',
-                     'bg-yellow-50': record.rowMessageType==='leave',
-                   }"
-                   style="border-radius:0.375rem; padding:0.25rem 0.5rem; display:inline-block;">
-                {{ record.rowMessage }}
+        <template v-for="({ record, message }) in recordsWithMessages" :key="record.date">
+          <tr :class="getRowClass(record)">
+            <!-- Day column -->
+            <td class="px-4 py-3 text-left min-w-24">
+              <div class="text-sm font-medium" :class="getDateTextClass(record)">
+                {{ getDayName(record.date) }}
               </div>
             </td>
-          </tr>
-
-          <!-- Normal row -->
-          <tr v-else :class="getRowClass(record)">
-            <!-- Day -->
-            <td class="px-4 py-3 whitespace-nowrap" style="width: 6rem;">
-              <div :class="[
-                'text-sm font-medium',
-                (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
-              ]">{{ getDayName(record.date) }}</div>
+            <!-- Date column -->
+            <td class="px-4 py-3 text-center min-w-32">
+              <div class="text-sm font-medium" :class="getDateTextClass(record)">
+                {{ formatDate(record.date) }}
+              </div>
             </td>
-            <!-- Date -->
-            <td class="px-4 py-3 whitespace-nowrap text-center" style="min-width: 7rem;">
-              <div :class="[
-                'text-sm font-medium',
-                (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
-              ]">{{ formatDate(record.date) }}</div>
-            </td>
-
-            <!-- Check In -->
-            <td class="px-4 py-3 whitespace-nowrap text-center text-sm" style="min-width: 8.5rem;">
-              <div v-if="record.inTime" :class="record.correctedIn ? 'text-amber-700' : ''">
-                {{ record.inTime }}
-                <div v-if="record.lateMinutes > 0" class="text-xs text-red-500">
-                  +{{ record.lateMinutes }}m late
+            <!-- Conditional: Show either individual data columns OR merged message area -->
+            <template v-if="record.inTime || record.outTime || (record.breaks && record.breaks.length > 0)">
+              <!-- Check In -->
+              <td class="px-4 py-3 whitespace-nowrap text-center text-sm min-w-34">
+                <div v-if="record.inTime" :class="record.correctedIn ? 'text-amber-700' : ''">
+                  {{ record.inTime }}
+                  <div v-if="record.lateMinutes > 0" class="text-xs text-red-500">
+                    +{{ record.lateMinutes }}m late
+                  </div>
                 </div>
-              </div>
-            </td>
+              </td>
 
-            <!-- Check Out -->
-            <td class="px-4 py-3 whitespace-nowrap text-center text-sm" style="min-width: 8.5rem;">
-              <div v-if="record.outTime" :class="record.correctedOut ? 'text-amber-700' : ''">
-                {{ record.outTime }}
-                <div v-if="record.earlyMinutes > 0" class="text-xs text-orange-500">
-                  -{{ record.earlyMinutes }}m early
+              <!-- Check Out -->
+              <td class="px-4 py-3 whitespace-nowrap text-center text-sm min-w-34">
+                <div v-if="record.outTime" :class="record.correctedOut ? 'text-amber-700' : ''">
+                  {{ record.outTime }}
+                  <div v-if="record.earlyMinutes > 0" class="text-xs text-orange-500">
+                    -{{ record.earlyMinutes }}m early
+                  </div>
                 </div>
-              </div>
-            </td>
+              </td>
 
-            <!-- Break Times -->
-            <td class="px-4 py-3 text-left text-sm">
-              <div v-if="record.breaks && record.breaks.length > 0" class="text-sm">
-                <template v-for="(breakTime, i) in record.breaks" :key="breakTime.time + i">
-                  <span :class="breakTime.corrected
-                    ? 'text-amber-700'
-                    : (breakTime.type==='IN' ? 'text-green-700' : 'text-blue-700')
-                  ">{{ breakTime.time }}</span>
-                  <span v-if="i < record.breaks.length - 1" class="text-gray-400">, </span>
-                </template>
-              </div>
-            </td>
+              <!-- Break Times -->
+              <td class="px-4 py-3 text-left text-sm">
+                <div v-if="record.breaks && record.breaks.length > 0" class="text-sm">
+                  <template v-for="(breakTime, i) in record.breaks" :key="breakTime.time + i">
+                    <span :class="breakTime.corrected
+                      ? 'text-amber-700'
+                      : (breakTime.type==='IN' ? 'text-green-700' : 'text-blue-700')
+                    ">{{ breakTime.time }}</span>
+                    <span v-if="i < record.breaks.length - 1" class="text-gray-400">, </span>
+                  </template>
+                </div>
+                <div v-else-if="record.inTime && record.outTime && record.workingHours" class="text-green-600 text-xs">
+                  {{ record.workingHours }} hours
+                </div>
+              </td>
+            </template>
+
+            <!-- No data: Merged message area -->
+            <template v-else>
+              <td colspan="3" class="px-4 py-3 text-left text-sm">
+                <MessageWithLinks
+                  v-if="message.processedMessage?.parts"
+                  :message-parts="message.processedMessage.parts"
+                  :class-name="message.className"
+                />
+                <div v-else :class="message.className">
+                  {{ message.text }}
+                </div>
+              </td>
+            </template>
           </tr>
         </template>
       </tbody>
@@ -102,13 +85,15 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { formatDateDDMMYYYY } from '@/utils'
-import type { EnhancedAttendanceRecord } from './types'
-import { getAttendanceRowClass } from '@/utils/styleHelpers'
+import type { DailyContextualRecord } from './types'
+import { getAttendanceTableRowClass, getAttendanceDateTextClass, getAttendanceMessage } from '@/utils/styleHelpers'
+import MessageWithLinks from '@/components/shared/MessageWithLinks.vue'
 
 // Props
-defineProps<{
-  attendanceRecords: EnhancedAttendanceRecord[]
+const props = defineProps<{
+  attendanceRecords: DailyContextualRecord[]
 }>()
 
 // Helper functions
@@ -125,5 +110,95 @@ const getDayName = (dateStr: string): string => {
   return date.toLocaleDateString('en-US', { weekday: 'long' })
 }
 
-const getRowClass = getAttendanceRowClass
+const getRowClass = getAttendanceTableRowClass
+const getDateTextClass = getAttendanceDateTextClass
+const getMessage = getAttendanceMessage
+
+const messageCache = new Map<string, ReturnType<typeof getMessage>>()
+
+const getCacheKey = (record: DailyContextualRecord): string => {
+  const holidayKey = record.holidayInfo
+    ? [
+        record.holidayInfo.name,
+        record.holidayInfo.type,
+        record.holidayInfo.category,
+        record.holidayInfo.isAcademicBreak ? 'academic' : 'regular'
+      ].join(':')
+    : ''
+
+  const leaveKey = record.leaveInfo
+    ? [
+        record.leaveInfo.type,
+        record.leaveInfo.label,
+        record.leaveInfo.duration ?? '',
+        record.leaveInfo.reason ?? ''
+      ].join(':')
+    : ''
+
+  const attendanceKey = record.attendanceContext
+    ? [
+        record.attendanceContext.hasCheckIn ? '1' : '0',
+        record.attendanceContext.hasCheckOut ? '1' : '0',
+        record.attendanceContext.isPresent ? '1' : '0',
+        record.attendanceContext.isWorking ? '1' : '0',
+        record.attendanceContext.workDuration || '',
+        record.attendanceContext.workPattern || '',
+        record.attendanceContext.isOvertime ? '1' : '0',
+        record.attendanceContext.isEarlyStart ? '1' : '0',
+        record.attendanceContext.hasBreaks ? '1' : '0'
+      ].join(':')
+    : ''
+
+  return [
+    record.date || '',
+    record.status || '',
+    record.rowMessageType || '',
+    record.inTime || '',
+    record.outTime || '',
+    record.workingHours || '',
+    record.lateMinutes,
+    record.earlyMinutes,
+    record.isHoliday ? '1' : '0',
+    record.isWeekend ? '1' : '0',
+    holidayKey,
+    leaveKey,
+    attendanceKey
+  ].join('|')
+}
+
+const getMessageForRecord = (record: DailyContextualRecord, activeKeys?: Set<string>) => {
+  const cacheKey = getCacheKey(record)
+  if (activeKeys) {
+    activeKeys.add(cacheKey)
+  }
+
+  if (messageCache.has(cacheKey)) {
+    return messageCache.get(cacheKey)!
+  }
+
+  const message = getMessage(record)
+  messageCache.set(cacheKey, message)
+  return message
+}
+
+const recordsWithMessages = computed(() => {
+  const activeKeys = new Set<string>()
+  const records = props.attendanceRecords.map((record: DailyContextualRecord) => ({
+    record,
+    message: getMessageForRecord(record, activeKeys)
+  }))
+
+  if (messageCache.size > activeKeys.size) {
+    for (const key of messageCache.keys()) {
+      if (!activeKeys.has(key)) {
+        messageCache.delete(key)
+      }
+    }
+  }
+
+  return records
+})
 </script>
+
+
+

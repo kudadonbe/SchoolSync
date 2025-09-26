@@ -1,15 +1,15 @@
 <template>
   <div class="md:hidden">
-    <div v-for="record in attendanceRecords" :key="record.date" class="border-b border-gray-100 p-4" :class="getRowClass(record)">
+    <div v-for="({ record, message }) in recordsWithMessages" :key="record.date" class="border-b border-gray-100 p-4" :class="getRowClass(record)">
       <div class="flex justify-between items-start mb-3">
         <div>
           <div :class="[
             'font-medium',
-            (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-900'
+            getDateTextClass(record)
           ]">{{ formatDate(record.date) }}</div>
           <div :class="[
             'text-sm',
-            (record.isHoliday || record.isWeekend) ? 'text-red-600' : 'text-gray-500'
+            getDateTextClass(record)
           ]">{{ getDayName(record.date) }}</div>
         </div>
         <span :class="getStatusBadgeClass(record.status)" class="px-3 py-2 text-xs font-medium rounded-md w-28 text-center inline-block">
@@ -126,38 +126,65 @@
       </div>
 
       <!-- Working Hours Summary (Bottom) -->
-      <div v-if="record.inTime && record.outTime" class="mt-3 bg-green-50 p-3 rounded text-center text-green-800">
-        <div class="text-xs text-green-600 mb-1">Total Working Hours</div>
-        <div class="font-semibold text-lg">{{ record.workingHours || 'Calculated' }}</div>
+      <div v-if="record.inTime && record.outTime" class="mt-3 bg-green-50 p-3 rounded text-green-800">
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Break Time -->
+          <div class="text-center">
+            <div class="text-xs text-green-600 mb-1">Break Time</div>
+            <div class="font-semibold text-lg">
+              <template v-if="record.breaks && record.breaks.length > 0">
+                {{ calculateBreakTime(record.breaks) }}
+                <div class="text-xs text-green-600 mt-1">({{ Math.floor(record.breaks.length / 2) }} breaks)</div>
+              </template>
+              <template v-else>
+                0m
+                <div class="text-xs text-green-600 mt-1">(0 breaks)</div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Worked Hours -->
+          <div class="text-center border-l border-green-200 pl-4">
+            <div class="text-xs text-green-600 mb-1">Worked Hours</div>
+            <div class="font-semibold text-lg">{{ record.workingHours || 'Calculated' }}</div>
+          </div>
+        </div>
       </div>
 
       <!-- Leave/Holiday/Weekend/Status Messages (consistent styling) -->
-      <div v-if="record.leaveInfo || record.isHoliday || record.isWeekend || record.rowMessageType === 'absent' || record.rowMessageType === 'no_record'" class="mt-2">
-        <!-- Leave Message -->
-        <div v-if="record.leaveInfo" class="mb-2 text-green-700 text-sm">
-          <span v-for="line in formatLeaveMessage(record.leaveInfo, true).split('\n')" :key="line">{{ line }}<br v-if="line !== ''"/></span>
-        </div>
+      <div v-if="message" class="mt-2">
+        <div :class="message.className">
+          <!-- Primary message with link support -->
+          <MessageWithLinks
+            v-if="message.processedMessage?.parts"
+            :message-parts="message.processedMessage.parts"
+            class-name=""
+          />
+          <span v-else>
+            {{ message.primary }}
+          </span>
 
-        <!-- Holiday Message (styled like leave) -->
-        <div v-else-if="record.isHoliday" class="mb-2 text-red-700 text-sm">
-          <span>{{ getSpecialDayMessage(record) || 'Public holiday - Enjoy your well-deserved rest!' }}</span>
-        </div>
+          <!-- Secondary message for Academic Break -->
+          <div v-if="message.secondary"
+               class="text-xs text-blue-600 mt-1">
+            {{ message.secondary }}
+          </div>
 
-        <!-- Weekend Message (styled like leave) -->
-        <div v-else-if="record.isWeekend" class="mb-2 text-red-700 text-sm">
-          <span>{{ getSpecialDayMessage(record) || 'Weekend rest day - Enjoy your time off!' }}</span>
+          <!-- Additional lines for Leave messages -->
+          <div v-if="message.lines">
+            <div v-for="(line, index) in message.lines"
+                 :key="index">
+              {{ line }}
+            </div>
+          </div>
         </div>
-
-        <!-- Status Messages -->
-        <div v-else-if="record.rowMessageType === 'absent'" class="text-center text-sm text-red-700">Absent</div>
-        <div v-else-if="record.rowMessageType === 'no_record'" class="text-center text-sm text-gray-600">No Attendance Record</div>
       </div>
 
       <!-- Correction Messages -->
       <div v-if="record.correctionMessages && record.correctionMessages.length > 0" class="mt-2 bg-amber-50 p-2 rounded">
         <div class="text-xs font-medium text-amber-800 mb-1">Applied Corrections:</div>
-        <div v-for="message in record.correctionMessages" :key="message" class="text-xs text-amber-700 mb-1">
-          • {{ message }}
+        <div v-for="correctionMessage in record.correctionMessages" :key="correctionMessage" class="text-xs text-amber-700 mb-1">
+          • {{ correctionMessage }}
         </div>
       </div>
     </div>
@@ -165,25 +192,24 @@
 </template>
 
 <script setup lang="ts">
-import { formatDateDDMMYYYY, formatLeaveMessage } from '@/utils'
-import type { EnhancedAttendanceRecord } from './types'
+import { computed } from 'vue'
+import { formatDateDDMMYYYY, calculateBreakTime,
+  hasBreakIn,
+  hasBreakOut } from '@/utils'
+import type { DailyContextualRecord } from './types'
 import {
   getAttendanceRowClass,
   getAttendanceStatusBadgeClass,
   getAttendanceStatusLabel,
-  getRandomPerfectIcon,
-  hasBreakIn,
-  hasBreakOut
+  getAttendanceDateTextClass,
+  getAttendanceMobileMessage,
+  getRandomPerfectIcon
 } from '@/utils/styleHelpers'
-import {
-  generateSpecialDayMessageSync,
-  createAttendanceContext,
-  createDateInfo
-} from '@/utils/externalMessageGenerator'
+import MessageWithLinks from '@/components/shared/MessageWithLinks.vue'
 
 // Props
-defineProps<{
-  attendanceRecords: EnhancedAttendanceRecord[]
+const props = defineProps<{
+  attendanceRecords: DailyContextualRecord[]
 }>()
 
 // Helper functions
@@ -203,28 +229,14 @@ const getDayName = (dateStr: string): string => {
 const getRowClass = getAttendanceRowClass
 const getStatusBadgeClass = getAttendanceStatusBadgeClass
 const getStatusLabel = getAttendanceStatusLabel
+const getDateTextClass = getAttendanceDateTextClass
+const getMobileMessage = getAttendanceMobileMessage
 
-// Generate special day messages using helpers
-const getSpecialDayMessage = (record: EnhancedAttendanceRecord): string | null => {
-  const attendanceContext = createAttendanceContext({
-    inTime: record.inTime,
-    outTime: record.outTime,
-    status: record.status
-  })
+const recordsWithMessages = computed(() => {
+  return props.attendanceRecords.map((record: DailyContextualRecord) => ({
+    record,
+    message: getMobileMessage(record)
+  }))
+})
 
-  // For now, use simple date info - in future this will come from backend collections
-  const dateInfo = createDateInfo(record.date, [], [])
-
-  // Override with record's holiday/weekend status since we have that data
-  if (record.isHoliday) {
-    dateInfo.isHoliday = true
-    dateInfo.holidayName = 'Holiday' // Generic name until we have specific holiday data
-  }
-
-  if (record.isWeekend) {
-    dateInfo.isWeekend = true
-  }
-
-  return generateSpecialDayMessageSync(dateInfo, attendanceContext)
-}
 </script>

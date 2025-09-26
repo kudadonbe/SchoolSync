@@ -109,41 +109,6 @@ export function getLeaveTypeClasses(): string {
 }
 
 /**
- * Calculate total break time from break records
- * @param breaks - Array of break time records with type and time
- * @param date - Date string for break calculation (YYYY-MM-DD format)
- * @returns Object with total break minutes and formatted time string
- */
-export function calculateBreakTime(breaks: Array<{time: string, type: 'OUT' | 'IN'}>, date: string): {
-  totalMinutes: number
-  formattedTime: string
-} {
-  let totalBreakMs = 0
-
-  // Process breaks in pairs (OUT -> IN)
-  for (let i = 0; i < breaks.length - 1; i += 2) {
-    if (breaks[i].type === 'OUT' && breaks[i + 1]?.type === 'IN') {
-      const breakOut = new Date(`${date}T${breaks[i].time}`)
-      const breakIn = new Date(`${date}T${breaks[i + 1].time}`)
-      totalBreakMs += (breakIn.getTime() - breakOut.getTime())
-    }
-  }
-
-  const totalMinutes = Math.floor(totalBreakMs / (1000 * 60))
-  const hours = Math.floor(totalMinutes / 60)
-  const minutes = totalMinutes % 60
-
-  const formattedTime = hours > 0
-    ? `${hours}h ${minutes}m`
-    : `${minutes}m`
-
-  return {
-    totalMinutes,
-    formattedTime
-  }
-}
-
-/**
  * Format break times as readable time ranges
  * @param breaks - Array of break time records
  * @returns Array of break time pairs as strings

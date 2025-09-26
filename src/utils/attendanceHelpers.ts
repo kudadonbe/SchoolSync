@@ -14,6 +14,7 @@ import type {
   AttendanceCorrectionLog,
   RemovedPunchLog,
   BreakPunch,
+  BreakTime,
 } from '@/types'
 
 import type { Timestamp } from 'firebase/firestore'
@@ -126,6 +127,115 @@ export function isHoliday(
   const isPublicHoliday = publicHolidays.some((holiday) => holiday.date === date)
   const isSpecialHoliday = specialHolidays.some((holiday) => holiday.date === date)
   return isPublicHoliday || isSpecialHoliday
+}
+
+/**
+ * Get the name of a holiday for a specific date
+ * Returns the holiday name if found, null if not a holiday
+ */
+export function getHolidayName(
+  date: string,
+  publicHolidays: Holidays[],
+  specialHolidays: Holidays[],
+): string | null {
+  const publicHoliday = publicHolidays.find((holiday) => holiday.date === date)
+  if (publicHoliday) {
+    return publicHoliday.name
+  }
+
+  const specialHoliday = specialHolidays.find((holiday) => holiday.date === date)
+  if (specialHoliday) {
+    return specialHoliday.name
+  }
+
+  return null
+}
+
+/**
+ * Check if a date falls within an academic break period
+ * @param date - Date string in YYYY-MM-DD format
+ * @param academicBreaks - Array of academic break periods
+ * @returns true if date is within any academic break
+ */
+export function isAcademicBreak(
+  date: string,
+  academicBreaks: { name: string; from: string; to: string }[],
+): boolean {
+  return academicBreaks.some(breakPeriod => {
+    return date >= breakPeriod.from && date <= breakPeriod.to
+  })
+}
+
+/**
+ * Get the name of academic break for a specific date
+ * @param date - Date string in YYYY-MM-DD format
+ * @param academicBreaks - Array of academic break periods
+ * @returns Academic break name if found, null otherwise
+ */
+export function getAcademicBreakName(
+  date: string,
+  academicBreaks: { name: string; from: string; to: string }[],
+): string | null {
+  const breakPeriod = academicBreaks.find(breakPeriod => {
+    return date >= breakPeriod.from && date <= breakPeriod.to
+  })
+
+  return breakPeriod ? breakPeriod.name : null
+}
+
+/**
+ * Enhanced holiday detection that includes academic breaks for admin staff
+ * @param date - Date string in YYYY-MM-DD format
+ * @param publicHolidays - Array of public holidays
+ * @param specialHolidays - Array of special holidays
+ * @param academicBreaks - Array of academic break periods
+ * @param includeAcademicBreaks - Whether to include academic breaks (true for admin staff)
+ * @returns true if date is a holiday (including academic breaks if specified)
+ */
+export function isHolidayWithAcademicBreaks(
+  date: string,
+  publicHolidays: Holidays[],
+  specialHolidays: Holidays[],
+  academicBreaks: { name: string; from: string; to: string }[],
+  includeAcademicBreaks: boolean = false,
+): boolean {
+  const isRegularHoliday = isHoliday(date, publicHolidays, specialHolidays)
+
+  if (includeAcademicBreaks) {
+    return isRegularHoliday || isAcademicBreak(date, academicBreaks)
+  }
+
+  return isRegularHoliday
+}
+
+/**
+ * Get comprehensive holiday name including academic breaks
+ * @param date - Date string in YYYY-MM-DD format
+ * @param publicHolidays - Array of public holidays
+ * @param specialHolidays - Array of special holidays
+ * @param academicBreaks - Array of academic break periods
+ * @param includeAcademicBreaks - Whether to include academic breaks
+ * @returns Holiday or academic break name if found, null otherwise
+ */
+export function getComprehensiveHolidayName(
+  date: string,
+  publicHolidays: Holidays[],
+  specialHolidays: Holidays[],
+  academicBreaks: { name: string; from: string; to: string }[],
+  includeAcademicBreaks: boolean = false,
+): string | null {
+  // First check regular holidays
+  const regularHolidayName = getHolidayName(date, publicHolidays, specialHolidays)
+  if (regularHolidayName) {
+    return regularHolidayName
+  }
+
+  // Then check academic breaks if enabled
+  if (includeAcademicBreaks) {
+    return getAcademicBreakName(date, academicBreaks)
+  }
+
+  return null
 }
 
 export function getDailyOverrideForDate(
@@ -631,4 +741,260 @@ export function mergeAttendanceCorrections(
 
   // 3. Merge → keep all outside-range records + overwrite in-range ones
   return [...keepOld, ...incomingMap.values()]
+}
+
+
+
+
+// ----- new functions added below -----
+
+/**
+ * Calculate working hours between check-in and check-out times, accounting for break periods
+ * @param inTimeStr - Check-in time in HH:mm:ss format
+ * @param outTimeStr - Check-out time in HH:mm:ss format
+ * @param breaks - Array of break time records sorted by time
+ * @param date - Date string in YYYY-MM-DD format (for proper time calculation)
+ * @returns Working hours in HH:mm format or '--:--' if invalid
+ */
+export function calculateWorkingHours(
+  inTimeStr: string,
+  outTimeStr: string,
+  breaks: BreakTime[],
+  date: string
+): string {
+  if (!inTimeStr || !outTimeStr) {
+    return '--:--'
+  }
+
+  const inTime = new Date(`${date}T${inTimeStr}`)
+  const outTime = new Date(`${date}T${outTimeStr}`)
+  let diffMs = outTime.getTime() - inTime.getTime()
+
+  // If check-out is before check-in, assume next day checkout
+  if (diffMs < 0) {
+    diffMs += 24 * 60 * 60 * 1000 // Add 24 hours
+  }
+
+  // Subtract break time if any (process paired breaks: OUT -> IN)
+  for (let i = 0; i < breaks.length - 1; i += 2) {
+    if (breaks[i].type === 'OUT' && breaks[i + 1]?.type === 'IN') {
+      const breakOut = new Date(`${date}T${breaks[i].time}`)
+      const breakIn = new Date(`${date}T${breaks[i + 1].time}`)
+      const breakDuration = breakIn.getTime() - breakOut.getTime()
+
+      // Only subtract positive break durations
+      if (breakDuration > 0) {
+        diffMs -= breakDuration
+      }
+    }
+  }
+
+  // Ensure we don't have negative working hours
+  if (diffMs < 0) {
+    diffMs = 0
+  }
+
+  const hours = Math.floor(diffMs / (1000 * 60 * 60))
+  const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
+
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`
+}
+
+
+// ----- form tools/utils/attendanceHelpers.ts -----
+/**
+ * Tools-specific attendance calculation helpers
+ * These will be moved to main utils when finalized
+ */
+
+
+/**
+ * Calculate total break time from breaks array
+ * @param breaks - Array of break time records
+ * @returns Formatted break time string or 'Incomplete' if breaks aren't paired
+ */
+export function calculateBreakTime(breaks: BreakTime[]): string {
+  if (!breaks || breaks.length === 0 || breaks.length % 2 !== 0) {
+    return 'Incomplete'
+  }
+
+  let totalMinutes = 0
+  for (let i = 0; i < breaks.length; i += 2) {
+    const outTime = breaks[i]
+    const inTime = breaks[i + 1]
+
+    if (outTime.type === 'OUT' && inTime.type === 'IN') {
+      const outMinutes = parseTimeToMinutes(outTime.time)
+      const inMinutes = parseTimeToMinutes(inTime.time)
+      totalMinutes += inMinutes - outMinutes
+    }
+  }
+
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`
+}
+
+/**
+ * Calculate early departure minutes
+ * @param scheduledOutTime - Expected out time in HH:mm format
+ * @param actualOutTime - Actual out time in HH:mm format
+ * @returns Number of minutes departed early (0 if on time or late)
+ */
+export function calculateEarlyMinutes(scheduledOutTime: string, actualOutTime: string): number {
+  const scheduled = parseTimeToMinutes(scheduledOutTime)
+  const actual = parseTimeToMinutes(actualOutTime)
+
+  if (actual >= scheduled) {
+    return 0 // On time or overtime
+  }
+
+  const diffMinutes = scheduled - actual
+  return Math.max(0, diffMinutes)
+}
+
+/**
+ * Parse time string to minutes for calculations
+ * @param timeStr - Time string in HH:MM format
+ * @returns Total minutes since midnight
+ */
+export function parseTimeToMinutes(timeStr: string): number {
+  const [hours, minutes] = timeStr.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
+/**
+ * Format minutes to hours and minutes string
+ * @param totalMinutes - Total minutes
+ * @returns Formatted string like "2h 30m" or "45m"
+ */
+export function formatMinutesToHours(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`
+}
+
+/**
+ * Check if breaks array contains any break-in records
+ * @param breaks - Array of break time records
+ * @returns True if any break-in records exist
+ */
+export function hasBreakIn(breaks: BreakTime[]): boolean {
+  return breaks.some(b => b.type === 'IN')
+}
+
+/**
+ * Check if breaks array contains any break-out records
+ * @param breaks - Array of break time records
+ * @returns True if any break-out records exist
+ */
+export function hasBreakOut(breaks: BreakTime[]): boolean {
+  return breaks.some(b => b.type === 'OUT')
+}
+
+/**
+ * Check if breaks are properly paired (each OUT has a matching IN)
+ * @param breaks - Array of break time records sorted by time
+ * @returns True if all breaks are properly paired
+ */
+export function areBreaksPaired(breaks: BreakTime[]): boolean {
+  if (breaks.length === 0) return true
+  if (breaks.length % 2 !== 0) return false
+
+  for (let i = 0; i < breaks.length - 1; i += 2) {
+    if (breaks[i].type !== 'OUT' || breaks[i + 1].type !== 'IN') {
+      return false
+    }
+  }
+  return true
+}
+
+/**
+ * Get missing break actions for UI suggestions
+ * @param breaks - Array of break time records
+ * @returns Array of suggested actions
+ */
+export function getMissingBreakActions(breaks: BreakTime[]): string[] {
+  const actions: string[] = []
+
+  if (hasBreakOut(breaks) && !hasBreakIn(breaks)) {
+    actions.push('Add Break-in')
+  }
+
+  if (hasBreakIn(breaks) && !hasBreakOut(breaks)) {
+    actions.push('Add Break-out')
+  }
+
+  return actions
+}
+
+
+
+/**
+ * Determine attendance status based on various conditions
+ * @param params - Status determination parameters
+ * @returns Attendance status
+ */
+export function determineAttendanceStatus(params: {
+  leaveLabel?: string
+  inTimeStr?: string
+  outTimeStr?: string
+  lateMinutes: number
+  regularHoliday: boolean
+  isAcademicBreakPeriod: boolean
+  isWeekend: boolean
+  staffType?: string
+  date: string
+  todayISO: string
+}): 'present' | 'absent' | 'leave' | 'holiday' | 'late' | 'weekend' | 'future' | 'no_record' | 'academic_break' {
+  const {
+    leaveLabel,
+    inTimeStr,
+    outTimeStr,
+    lateMinutes,
+    regularHoliday,
+    isAcademicBreakPeriod,
+    isWeekend: weekend,
+    staffType,
+    date,
+    todayISO
+  } = params
+
+  // Priority 1: Leave status (has leave and no attendance)
+  if (leaveLabel && !inTimeStr && !outTimeStr) {
+    return 'leave'
+  }
+
+  // Priority 2: Present/Late status (has check-in)
+  if (inTimeStr) {
+    return lateMinutes > 0 ? 'late' : 'present'
+  }
+
+  // Priority 3: Holiday status
+  if (regularHoliday && !inTimeStr && !leaveLabel) {
+    return 'holiday'
+  }
+
+  // Priority 4: Academic break status (only for Academic staff)
+  if (isAcademicBreakPeriod && !inTimeStr && !leaveLabel) {
+    if (staffType === 'Academic') {
+      return 'academic_break' // Academic staff expected not to work
+    }
+    // Non-academic staff during academic break - continue to other checks
+  }
+
+  // Priority 5: Weekend status
+  if (weekend && !inTimeStr && !leaveLabel) {
+    return 'weekend'
+  }
+
+  // Priority 6: Future dates (no data and no issues)
+  if (!inTimeStr && !outTimeStr && !leaveLabel && !regularHoliday && !weekend) {
+    if (date > todayISO) {
+      return 'future'
+    }
+  }
+
+  // Default: No record
+  return 'no_record'
 }

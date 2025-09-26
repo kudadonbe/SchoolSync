@@ -7,61 +7,191 @@ import { messageBankManager } from '@/services/messageBankService'
 import type { AttendanceContext, DateInfo, Holiday, AcademicBreak } from '@/types/dutyRoster'
 
 // =============================================================================
+// STREAMLINED INTERFACES FOR MINIMAL DATA INPUT
+// =============================================================================
+
+/**
+ * Minimal input interface for streamlined message generation
+ * No large arrays needed - just the essential pre-processed data
+ */
+export interface MinimalMessageInput {
+  displayName: string              // "Independence Day", "Summer Break"
+  messageType: 'holiday' | 'academic_break'
+  category?: string               // 'eid', 'national', 'academic', etc.
+  attendanceContext: AttendanceContext
+}
+
+/**
+ * Enhanced record interface for generateRowMessage function
+ * Contains all data needed for contextual message generation
+ */
+export interface MessageGenerationRecord {
+  date: string
+  inTime?: string
+  outTime?: string
+  leaveInfo?: {
+    type: string
+    label: string
+    reason?: string
+  }
+  holidayInfo?: {
+    name: string
+    type: 'public' | 'special' | 'academic_break'
+    category: string
+  }
+  isWeekend?: boolean
+  attendanceContext: AttendanceContext
+}
+
+// =============================================================================
 // HOLIDAY CLASSIFICATIONS - Maps actual holiday names to categories
 // =============================================================================
 
-const HOLIDAY_CLASSIFICATIONS: Record<string, string> = {
-  // Eid celebrations
-  'eid-ul fithr': 'eid',
-  'eid-ul al\'haa': 'eid',
-  'eid-ul al\'haa - day 1': 'eid',
-  'on the occasion of eid-ul fithr': 'eid',
-  'on the occasion of eid-ul al\'haa': 'eid',
+const HOLIDAY_CLASSIFICATIONS: Record<string, { category: string; type: 'public' | 'special' }> = {
+  // Public Islamic holidays (Eid celebrations)
+  'eid-ul fithr': { category: 'eid', type: 'public' },
+  'eid-ul al\'haa': { category: 'eid', type: 'public' },
+  'eid-ul al\'haa - day 1': { category: 'eid', type: 'public' },
+  'on the occasion of eid-ul fithr': { category: 'eid', type: 'public' },
+  'on the occasion of eid-ul al\'haa': { category: 'eid', type: 'public' },
 
-  // Ramadan period
-  'last 23 days of ramadan': 'ramadan',
-  'last 24 days of ramadan': 'ramadan',
-  'last 25 days of ramadan': 'ramadan',
-  'last 26 days of ramadan': 'ramadan',
-  'last 27 days of ramadan': 'ramadan',
-  'last 28 days of ramadan': 'ramadan',
-  'last 29 days of ramadan': 'ramadan',
+  // Public Ramadan period
+  'last 23 days of ramadan': { category: 'ramadan', type: 'public' },
+  'last 24 days of ramadan': { category: 'ramadan', type: 'public' },
+  'last 25 days of ramadan': { category: 'ramadan', type: 'public' },
+  'last 26 days of ramadan': { category: 'ramadan', type: 'public' },
+  'last 27 days of ramadan': { category: 'ramadan', type: 'public' },
+  'last 28 days of ramadan': { category: 'ramadan', type: 'public' },
+  'last 29 days of ramadan': { category: 'ramadan', type: 'public' },
 
-  // Other Islamic holidays
-  'yaum al-arafah': 'islamic',
-  'milad un nabi': 'islamic',
-  'hijri new year': 'islamic',
-  'the day maldives embraced islam': 'islamic',
+  // Public Islamic holidays
+  'yaum al-arafah': { category: 'islamic', type: 'public' },
+  'milad un nabi': { category: 'islamic', type: 'public' },
+  'hijri new year': { category: 'islamic', type: 'public' },
+  'the day maldives embraced islam': { category: 'islamic', type: 'public' },
 
-  // National holidays
-  'independence day': 'national',
-  'on the occasion of independence day': 'national',
-  'national day': 'national',
-  'republic day': 'national',
-  'victory day': 'national',
+  // Public National holidays
+  'independence day': { category: 'national', type: 'public' },
+  'on the occasion of independence day': { category: 'national', type: 'public' },
+  'national day': { category: 'national', type: 'public' },
+  'republic day': { category: 'national', type: 'public' },
+  'victory day': { category: 'national', type: 'public' },
 
-  // Presidential special offers
-  'president\'s special offer': 'presidential',
-  'president\'s special offer after eid al-fitr': 'presidential',
-  'president\'s special offer after independence day occasion': 'presidential',
+  // Special holidays (Presidential declarations/additional days off)
+  'president\'s special offer': { category: 'special', type: 'special' },
+  'president\'s special offer after eid al-fitr': { category: 'special', type: 'special' },
+  'president\'s special offer after independence day occasion': { category: 'special', type: 'special' },
+  'additional holiday': { category: 'special', type: 'special' },
+  'special declaration': { category: 'special', type: 'special' },
+  'presidential declaration': { category: 'special', type: 'special' },
 
-  // General holidays
-  'new year\'s day': 'general',
-  'labour day': 'general'
+  // Public general holidays
+  'new year\'s day': { category: 'general', type: 'public' },
+  'labour day': { category: 'general', type: 'public' }
 }
 
 // =============================================================================
 // HELPER FUNCTIONS
 // =============================================================================
 
-function classifyHoliday(holidayName: string): string {
+/**
+ * Classify holiday by name to determine message category and type
+ * Now exported for use by other components and distinguishes public vs special
+ */
+export function classifyHoliday(holidayName: string): { category: string; type: 'public' | 'special' } {
   const normalized = holidayName.toLowerCase()
-  return HOLIDAY_CLASSIFICATIONS[normalized] || 'general'
+  return HOLIDAY_CLASSIFICATIONS[normalized] || { category: 'general', type: 'public' }
 }
 
 function getRandomMessage(messages: string[]): string {
   if (messages.length === 0) return ''
   return messages[Math.floor(Math.random() * messages.length)]
+}
+
+/**
+ * Get deterministic message based on date to prevent duplicates from multiple calls
+ */
+function getDeterministicMessage(messages: string[], seed: string): string {
+  if (messages.length === 0) return ''
+
+  // Create a simple hash from the seed string
+  let hash = 0
+  for (let i = 0; i < seed.length; i++) {
+    const char = seed.charCodeAt(i)
+    hash = ((hash << 5) - hash) + char
+    hash = hash & hash // Convert to 32-bit integer
+  }
+
+  // Use the hash to select a message deterministically
+  const index = Math.abs(hash) % messages.length
+  return messages[index]
+}
+
+/**
+ * Check if a given date or day name is Friday
+ * This ensures ALL Fridays get Friday-specific messages regardless of status
+ */
+function isFriday(dateOrDay: string): boolean {
+  if (dateOrDay.toLowerCase() === 'friday') {
+    return true
+  }
+
+  // Check if it's a date string and extract day of week
+  try {
+    const date = new Date(dateOrDay)
+    if (!isNaN(date.getTime())) {
+      const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'long' })
+      return dayOfWeek.toLowerCase() === 'friday'
+    }
+  } catch {
+    // If it's not a valid date, treat as day name
+  }
+
+  return false
+}
+
+/**
+ * Generate Friday-specific message for any Friday (weekend, holiday, work day)
+ * This ensures ALL Fridays get Jummah messages regardless of their status
+ * Uses deterministic selection to prevent duplicates from multiple calls
+ */
+export function generateFridayMessage(attendanceContext: AttendanceContext, dateSeed?: string): string {
+  try {
+    const messageBank = messageBankManager.getMessages('friday')
+
+    if (messageBank) {
+      const messageType = (
+        attendanceContext.isPresent ||
+        attendanceContext.hasCheckIn ||
+        attendanceContext.hasCheckOut
+      ) ? 'working' : 'resting'
+
+      // Use deterministic selection if dateSeed is provided
+      const selectedMessage = dateSeed
+        ? getDeterministicMessage(messageBank[messageType], dateSeed)
+        : getRandomMessage(messageBank[messageType])
+
+      if (selectedMessage) {
+        return selectedMessage // Friday messages don't need placeholder replacement
+      }
+    }
+
+    // Fallback to hardcoded Friday messages
+    const messageType = (
+      attendanceContext.isPresent ||
+      attendanceContext.hasCheckIn ||
+      attendanceContext.hasCheckOut
+    ) ? 'working' : 'resting'
+
+    return FALLBACK_MESSAGES.friday[messageType]
+
+  } catch (error) {
+    console.error('❌ Error generating Friday message:', error)
+    const isWorking = attendanceContext.isPresent || attendanceContext.hasCheckIn || attendanceContext.hasCheckOut
+    return isWorking ?
+      'Jummah Mubarak! Working on this blessed Friday - Thank you for your service!' :
+      'Jummah Mubarak! May this blessed Friday bring you peace and spiritual growth!'
+  }
 }
 
 // =============================================================================
@@ -70,17 +200,134 @@ function getRandomMessage(messages: string[]): string {
 
 const FALLBACK_MESSAGES = {
   holiday: {
-    working: 'Working on {holiday} - Thank you for your dedication!',
-    resting: 'Happy {holiday}! Enjoy your well-deserved rest!'
+    working: 'Working on {name} - Thank you for your dedication!',
+    resting: 'Happy {name}! Enjoy your well-deserved rest!'
   },
   weekend: {
-    working: '{day} overtime - Thank you for your commitment!',
-    resting: 'Happy {day}! Enjoy your time off!'
+    working: '{name} overtime - Thank you for your commitment!',
+    resting: 'Happy {name}! Enjoy your time off!'
+  },
+  friday: {
+    working: 'Jummah Mubarak! Working on this blessed Friday - Thank you for your service!',
+    resting: 'Jummah Mubarak! May this blessed Friday bring you peace and spiritual growth!'
   },
   academic: {
-    working: 'Working during {break} - Your dedication is appreciated!',
-    resting: '{break} - Enjoy your break!'
+    working: 'Working during {name} - Your dedication is appreciated!',
+    resting: '{name} - Enjoy your break!'
   }
+}
+
+// =============================================================================
+// NEW STREAMLINED MESSAGE GENERATORS
+// =============================================================================
+
+/**
+ * Generate message using minimal pre-processed data
+ * This is the new preferred method - no large arrays needed!
+ */
+export function generateMessageFromMinimalData(input: MinimalMessageInput): string {
+  const { displayName, messageType, category, attendanceContext } = input
+
+  try {
+    // PRIORITY 1: Check if it's Friday - ALL Fridays get Friday messages
+    if (isFriday(displayName)) {
+      return generateFridayMessage(attendanceContext)
+    }
+
+    // Determine working vs resting
+    const workingType = (
+      attendanceContext.isPresent ||
+      attendanceContext.hasCheckIn ||
+      attendanceContext.hasCheckOut
+    ) ? 'working' : 'resting'
+
+    // Determine message category
+    let messageCategory: string
+    if (category) {
+      messageCategory = category
+    } else if (messageType === 'holiday') {
+      const holidayClassification = classifyHoliday(displayName)
+      messageCategory = holidayClassification.category
+    } else if (messageType === 'academic_break') {
+      messageCategory = 'academic'
+    } else {
+      // Fallback for any unexpected messageType
+      messageCategory = 'general'
+    }
+
+    // Try to get message from external bank
+    const messageBank = messageBankManager.getMessages(messageCategory)
+    if (messageBank) {
+      const randomMessage = getRandomMessage(messageBank[workingType])
+      if (randomMessage) {
+        // Special cases: Some categories don't need placeholder replacement
+        if (messageCategory === 'friday' || messageCategory === 'special') {
+          return randomMessage
+        }
+
+        // Replace placeholder with display name for other categories
+        const placeholder = messageType === 'academic_break' ? '{break}' : '{name}'
+        return randomMessage.replace(placeholder, displayName)
+      }
+    }
+
+    // Fallback to hardcoded messages
+    const fallbackCategory = messageType === 'academic_break' ? 'academic' : 'holiday'
+    const fallbackMessage = FALLBACK_MESSAGES[fallbackCategory][workingType]
+    return fallbackMessage.replace('{name}', displayName)
+
+  } catch (error) {
+    console.error('Error generating message from minimal data:', error)
+    // Ultimate fallback
+    const isWorking = attendanceContext.isPresent || attendanceContext.hasCheckIn || attendanceContext.hasCheckOut
+    return isWorking ?
+      `Working on ${displayName} - Thank you for your dedication!` :
+      `Happy ${displayName}! Enjoy your time off!`
+  }
+}
+
+/**
+ * Generate message for enhanced attendance record
+ * Uses rich data already collected in the record
+ */
+export function generateRowMessage(record: MessageGenerationRecord): string | null {
+  // PRIORITY 0: Check if it's Friday - ALL Fridays get Friday messages
+  if (isFriday(record.date)) {
+    return generateFridayMessage(record.attendanceContext, record.date)
+  }
+
+  // Priority: Leave > Holiday/Academic Break > Weekend > No Record
+
+  // 1. Leave message
+  if (record.leaveInfo && !record.inTime && !record.outTime) {
+    return `${record.leaveInfo.label}${record.leaveInfo.reason ? ` - ${record.leaveInfo.reason}` : ''}`
+  }
+
+  // 2. Holiday/Academic break message
+  if (record.holidayInfo && !record.inTime && !record.leaveInfo) {
+    return generateMessageFromMinimalData({
+      displayName: record.holidayInfo.name,
+      messageType: record.holidayInfo.type === 'academic_break' ? 'academic_break' : 'holiday',
+      category: record.holidayInfo.category,
+      attendanceContext: record.attendanceContext
+    })
+  }
+
+  // 3. Weekend message
+  if (record.isWeekend && !record.inTime && !record.leaveInfo && !record.holidayInfo) {
+    const dayOfWeek = new Date(record.date).toLocaleDateString('en-US', { weekday: 'long' })
+    return generateWeekendMessageSync(dayOfWeek, record.attendanceContext)
+  }
+
+  // 4. No record message
+  if (!record.inTime && !record.outTime && !record.isWeekend && !record.holidayInfo && !record.leaveInfo) {
+    const today = new Date().toISOString().split('T')[0]
+    if (record.date <= today) {
+      return 'No Attendance Record'
+    }
+  }
+
+  return null
 }
 
 // =============================================================================
@@ -96,7 +343,8 @@ export async function generateHolidayMessage(
   attendanceContext: AttendanceContext
 ): Promise<string> {
   try {
-    const category = classifyHoliday(holidayName)
+    const holidayClassification = classifyHoliday(holidayName)
+    const category = holidayClassification.category
     const messageBank = messageBankManager.getMessages(category)
 
     if (messageBank) {
@@ -104,6 +352,11 @@ export async function generateHolidayMessage(
       const randomMessage = getRandomMessage(messageBank[messageType])
 
       if (randomMessage) {
+        // Special holidays don't use placeholder replacement
+        if (category === 'special') {
+          return randomMessage
+        }
+        // Other holidays use {holiday} placeholder (should be {name} but keeping for compatibility)
         return randomMessage.replace('{holiday}', holidayName)
       }
     }
@@ -128,13 +381,20 @@ export async function generateWeekendMessage(
   attendanceContext: AttendanceContext
 ): Promise<string> {
   try {
-    const messageBank = messageBankManager.getMessages('weekend')
+    // Special case: Use Friday-specific messages for Friday
+    const messageCategory = dayOfWeek.toLowerCase() === 'friday' ? 'friday' : 'weekend'
+    const messageBank = messageBankManager.getMessages(messageCategory)
 
     if (messageBank) {
       const messageType = (attendanceContext.isPresent || attendanceContext.hasCheckIn || attendanceContext.hasCheckOut) ? 'working' : 'resting'
       const randomMessage = getRandomMessage(messageBank[messageType])
 
       if (randomMessage) {
+        // Friday messages don't need placeholder replacement
+        if (messageCategory === 'friday') {
+          return randomMessage
+        }
+        // Other weekend days use {day} placeholder
         return randomMessage.replace('{day}', dayOfWeek)
       }
     }
@@ -223,7 +483,8 @@ export function generateHolidayMessageSync(
   attendanceContext: AttendanceContext
 ): string {
   try {
-    const category = classifyHoliday(holidayName)
+    const holidayClassification = classifyHoliday(holidayName)
+    const category = holidayClassification.category
     const messageBank = messageBankManager.getMessages(category)
 
     if (messageBank) {
@@ -231,6 +492,11 @@ export function generateHolidayMessageSync(
       const randomMessage = getRandomMessage(messageBank[messageType])
 
       if (randomMessage) {
+        // Special holidays don't use placeholder replacement
+        if (category === 'special') {
+          return randomMessage
+        }
+        // Other holidays use {holiday} placeholder (should be {name} but keeping for compatibility)
         return randomMessage.replace('{holiday}', holidayName)
       }
     }
@@ -254,13 +520,20 @@ export function generateWeekendMessageSync(
   attendanceContext: AttendanceContext
 ): string {
   try {
-    const messageBank = messageBankManager.getMessages('weekend')
+    // Special case: Use Friday-specific messages for Friday
+    const messageCategory = dayOfWeek.toLowerCase() === 'friday' ? 'friday' : 'weekend'
+    const messageBank = messageBankManager.getMessages(messageCategory)
 
     if (messageBank) {
       const messageType = (attendanceContext.isPresent || attendanceContext.hasCheckIn || attendanceContext.hasCheckOut) ? 'working' : 'resting'
       const randomMessage = getRandomMessage(messageBank[messageType])
 
       if (randomMessage) {
+        // Friday messages don't need placeholder replacement
+        if (messageCategory === 'friday') {
+          return randomMessage
+        }
+        // Other weekend days use {day} placeholder
         return randomMessage.replace('{day}', dayOfWeek)
       }
     }
@@ -274,6 +547,21 @@ export function generateWeekendMessageSync(
     const messageType = (attendanceContext.isPresent || attendanceContext.hasCheckIn || attendanceContext.hasCheckOut) ? 'working' : 'resting'
     return FALLBACK_MESSAGES.weekend[messageType].replace('{day}', dayOfWeek)
   }
+}
+
+/**
+ * Synchronous academic break message generator (was missing!)
+ */
+export function generateAcademicBreakMessageSync(
+  breakName: string,
+  attendanceContext: AttendanceContext
+): string {
+  return generateMessageFromMinimalData({
+    displayName: breakName,
+    messageType: 'academic_break',
+    category: 'academic',
+    attendanceContext
+  })
 }
 
 /**

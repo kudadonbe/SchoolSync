@@ -5,20 +5,20 @@ export * from './leaveHelpers'
 export * from './styleHelpers'
 // Skip holidayHelpers to avoid conflicts with externalMessageGenerator
 // Main message generator with external message bank support (consolidated)
-export { 
+export {
   // Async versions (external message bank)
   generateHolidayMessage,
-  generateWeekendMessage, 
+  generateWeekendMessage,
   generateAcademicBreakMessage,
   generateSpecialDayMessage,
   // Sync versions (cached messages)
   generateHolidayMessageSync,
-  generateWeekendMessageSync, 
+  generateWeekendMessageSync,
   generateSpecialDayMessageSync,
   // Utility functions
   createAttendanceContext,
   createDateInfo,
-  refreshMessageBank, 
+  refreshMessageBank,
   addMessage,
   getAvailableMessageCategories
 } from './externalMessageGenerator'

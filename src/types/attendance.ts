@@ -70,3 +70,11 @@ export type BreakPunch = {
   type: BreakType
   missing: boolean
 }
+
+
+
+export interface BreakTime {
+  time: string
+  type: 'OUT' | 'IN'
+  corrected?: boolean
+}

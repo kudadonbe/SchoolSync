@@ -4,103 +4,121 @@
   "categories": {
     "eid": {
       "working": [
-        "Working on {holiday} - Your dedication during this blessed celebration is truly appreciated!",
-        "Thank you for your service during {holiday} - May Allah bless your commitment!",
-        "Working during {holiday} - Your efforts bring blessings to our school community!",
-        "Your service on {holiday} shows exceptional dedication - Barakallahu feeki!",
-        "May Allah reward your dedication on {holiday} - Your service is a blessing!",
-        "Working during {holiday} - Your commitment honors this sacred celebration!"
+        "Working on {name} - Your dedication during this blessed celebration is truly appreciated!",
+        "Thank you for your service during {name} - May Allah bless your commitment!",
+        "Working during {name} - Your efforts bring blessings to our school community!",
+        "Your service on {name} shows exceptional dedication - Barakallahu feeki!",
+        "May Allah reward your dedication on {name} - Your service is a blessing!",
+        "Working during {name} - Your commitment honors this sacred celebration!"
       ],
       "resting": [
-        "{holiday} - Eid Mubarak! May this blessed celebration bring joy to your family!",
-        "{holiday} - Wishing you and your loved ones a joyful and blessed Eid!",
-        "{holiday} - May this Eid bring peace, happiness, and prosperity to your home!",
-        "{holiday} - Eid Mubarak! Enjoy this blessed time with family and friends!",
-        "{holiday} - Eid celebrations bring families together - enjoy every moment!",
-        "{holiday} - May this blessed Eid fill your heart with joy and gratitude!"
+        "{name} - Eid Mubarak! May this blessed celebration bring joy to your family!",
+        "{name} - Wishing you and your loved ones a joyful and blessed Eid!",
+        "{name} - May this Eid bring peace, happiness, and prosperity to your home!",
+        "{name} - Eid Mubarak! Enjoy this blessed time with family and friends!",
+        "{name} - Eid celebrations bring families together - enjoy every moment!",
+        "{name} - May this blessed Eid fill your heart with joy and gratitude!"
       ]
     },
     "ramadan": {
       "working": [
-        "Working during {holiday} - Your dedication in this sacred month is commendable!",
-        "Thank you for your service during {holiday} - May this blessed time bring you peace!",
-        "Your commitment during {holiday} reflects the true spirit of Ramadan!",
-        "Working on {holiday} - May your efforts be rewarded in this holy month!",
-        "Your service during {holiday} shows the beauty of dedication in sacred times!"
+        "Working during Ramadan - Your dedication in this sacred month is commendable!",
+        "Thank you for your service during Ramadan - May this blessed time bring you peace!",
+        "Your commitment during Ramadan reflects the true spirit of Ramadan!",
+        "Working on Ramadan - May your efforts be rewarded in this holy month!",
+        "Your service during Ramadan shows the beauty of dedication in sacred times!"
       ],
       "resting": [
-        "{holiday} - Ramadan Kareem! May this sacred time bring spiritual growth!",
-        "{holiday} - Wishing you a peaceful and blessed Ramadan period!",
-        "{holiday} - May this holy time bring reflection and tranquility!",
-        "{holiday} - Ramadan Mubarak! Enjoy this blessed spiritual journey!",
-        "{holiday} - May these sacred days bring you closer to Allah!"
+        "Ramadan Kareem! May this sacred time bring spiritual growth!",
+        "Wishing you a peaceful and blessed Ramadan period!",
+        "May this holy time bring reflection and tranquility!",
+        "Ramadan Mubarak! Enjoy this blessed spiritual journey!",
+        "May these sacred days bring you closer to Allah!"
       ]
     },
     "islamic": {
       "working": [
-        "Working on {holiday} - Your service during this blessed day is appreciated!",
-        "Thank you for your dedication on {holiday} - May Allah reward your efforts!",
-        "Your commitment on {holiday} brings blessings to our community!",
-        "Working during {holiday} - Your devotion is truly commendable!",
-        "May Allah bless your service on this sacred day of {holiday}!"
+        "Working on {name} - Your service during this blessed day is appreciated!",
+        "Thank you for your dedication on {name} - May Allah reward your efforts!",
+        "Your commitment on {name} brings blessings to our community!",
+        "Working during {name} - Your devotion is truly commendable!",
+        "May Allah bless your service on this sacred day of {name}!"
       ],
       "resting": [
-        "{holiday} - May this blessed day bring spiritual reflection and peace!",
-        "{holiday} - Remembering this sacred moment in our Islamic heritage!",
-        "{holiday} - Wishing you blessings on this holy day!",
-        "{holiday} - May this sacred day bring you closer to Allah!",
-        "{holiday} - A blessed day for spiritual growth and reflection!"
+        "{name} - May this blessed day bring spiritual reflection and peace!",
+        "{name} - Remembering this sacred moment in our Islamic heritage!",
+        "{name} - Wishing you blessings on this holy day!",
+        "{name} - May this sacred day bring you closer to Allah!",
+        "{name} - A blessed day for spiritual growth and reflection!"
       ]
     },
     "national": {
       "working": [
-        "Working on {holiday} - Thank you for your patriotic service to our nation!",
-        "Your dedication on {holiday} shows true love for our beloved Maldives!",
-        "Working during {holiday} - Your commitment honors our national heritage!",
-        "Thank you for serving on {holiday} - True patriotism in action!",
-        "Your service on {holiday} reflects the spirit of our proud nation!"
+        "Working on {name} - Thank you for your patriotic service to our nation!",
+        "Your dedication on {name} shows true love for our beloved Maldives!",
+        "Working during {name} - Your commitment honors our national heritage!",
+        "Thank you for serving on {name} - True patriotism in action!",
+        "Your service on {name} reflects the spirit of our proud nation!"
       ],
       "resting": [
-        "Happy {holiday}! Celebrating our beautiful nation with pride and gratitude!",
-        "Happy {holiday}! Honoring our beloved Maldives and its rich heritage!",
-        "{holiday} - May our nation continue to prosper and thrive!",
-        "Happy {holiday}! Proud to be Maldivian on this special day!",
-        "{holiday} - Our islands, our pride, our beautiful home!",
-        "Wishing everyone a Happy {holiday}! Let's celebrate our nation together!",
-        "Happy {holiday} to all Maldivians! Today we honor our great nation!",
-        "{holiday} Greetings! May our country continue to shine bright!"
+        "Happy {name}! Celebrating our beautiful nation with pride and gratitude!",
+        "Happy {name}! Honoring our beloved Maldives and its rich heritage!",
+        "{name} - May our nation continue to prosper and thrive!",
+        "Happy {name}! Proud to be Maldivian on this special day!",
+        "{name} - Our islands, our pride, our beautiful home!",
+        "Wishing everyone a Happy {name}! Let's celebrate our nation together!",
+        "Happy {name} to all Maldivians! Today we honor our great nation!",
+        "{name} Greetings! May our country continue to shine bright!"
       ]
     },
     "presidential": {
       "working": [
-        "Working on {holiday} - Your dedication even during special occasions is appreciated!",
-        "Thank you for your service on {holiday} - Your commitment is valued!",
-        "Working during {holiday} - Your efforts keep our school running smoothly!",
-        "Your dedication on {holiday} shows exceptional professionalism!"
+        "Working on {name} - Your dedication even during special occasions is appreciated!",
+        "Thank you for your service on {name} - Your commitment is valued!",
+        "Working during {name} - Your efforts keep our school running smoothly!",
+        "Your dedication on {name} shows exceptional professionalism!"
       ],
       "resting": [
-        "{holiday} - Enjoy this special day granted by our leadership!",
-        "{holiday} - A wonderful opportunity to rest and recharge!",
-        "{holiday} - Making the most of this special break!",
-        "{holiday} - Grateful for this extra time to spend with family!"
+        "Enjoy this special day granted by our leadership!",
+        "A wonderful opportunity to rest and recharge!",
+        "Making the most of this special break!",
+        "Grateful for this extra time to spend with family!"
+      ]
+    },
+    "special": {
+      "working": [
+        "Working today - Your dedication during this additional holiday is commendable!",
+        "Thank you for your service - Your commitment goes beyond expectations!",
+        "Working during this special day - Your professionalism is truly valued!",
+        "Your service today demonstrates exceptional dedication to our institution!",
+        "Working this additional holiday - Your commitment is truly appreciated!",
+        "Thank you for your continued service - Your reliability is outstanding!"
+      ],
+      "resting": [
+        "Additional Holiday - Enjoy this extra time off granted through special declaration!",
+        "Special Day Off - A wonderful opportunity for extra rest and family time!",
+        "Bonus Holiday - Making the most of this special additional day!",
+        "Extra Holiday - Grateful for this extra day to recharge and reflect!",
+        "Special Break - Perfect time for personal activities and relaxation!",
+        "Additional Rest Day - Enjoy this bonus day off with your loved ones!"
       ]
     },
     "general": {
       "working": [
-        "Working on {holiday} - Your dedication to education never stops!",
-        "Thank you for your service on {holiday} - Your commitment is inspiring!",
-        "Working during {holiday} - Your efforts are truly appreciated!",
-        "Your dedication on {holiday} shows exceptional professionalism!",
-        "Thank you for keeping our school running on {holiday}!"
+        "Working on {name} - Your dedication to education never stops!",
+        "Thank you for your service on {name} - Your commitment is inspiring!",
+        "Working during {name} - Your efforts are truly appreciated!",
+        "Your dedication on {name} shows exceptional professionalism!",
+        "Thank you for keeping our school running on {name}!"
       ],
       "resting": [
-        "Happy {holiday}! Enjoy your well-deserved rest and celebration!",
-        "{holiday} - Wishing you a wonderful day of relaxation!",
-        "Happy {holiday}! Time to recharge and enjoy this special day!",
-        "{holiday} - Hope you have a fantastic and restful day!",
-        "Happy {holiday}! Perfect day for family time and personal reflection!",
-        "Wishing you a very Happy {holiday} filled with joy and peace!",
-        "{holiday} Greetings! May this special day bring you happiness!"
+        "Happy {name}! Enjoy your well-deserved rest and celebration!",
+        "{name} - Wishing you a wonderful day of relaxation!",
+        "Happy {name}! Time to recharge and enjoy this special day!",
+        "{name} - Hope you have a fantastic and restful day!",
+        "Happy {name}! Perfect day for family time and personal reflection!",
+        "Wishing you a very Happy {name} filled with joy and peace!",
+        "{name} Greetings! May this special day bring you happiness!"
       ]
     },
     "weekend": {
@@ -109,14 +127,77 @@
         "Working on {day} - Your dedication goes above and beyond expectations!",
         "{day} service - Your commitment to our students is truly admirable!",
         "Thank you for your {day} dedication - You're making a real difference!",
-        "{day} work - Your extra effort is noticed and appreciated!"
+        "{day} work - Your extra effort is noticed and appreciated!",
+        "Amazing {day} dedication - Your hard work inspires everyone around you!",
+        "{day} commitment - Going the extra mile shows your passion for education!",
+        "Working this {day} - Your sacrifice for our school community is valued!",
+        "{day} excellence - Your weekend service sets a wonderful example!",
+        "Thank you for your {day} contribution - True professionalism at work!",
+        "{day} hero - Your dedication beyond regular hours is truly inspiring!",
+        "Weekend warrior - Your {day} commitment makes our school stronger!"
       ],
       "resting": [
         "{day} rest day - Enjoy your peaceful time off and family moments!",
         "{day} - Perfect time to relax and recharge for the week ahead!",
         "Happy {day}! Wishing you a restful and enjoyable day!",
         "{day} vibes - Time to unwind and enjoy your well-deserved break!",
-        "{day} relaxation - Hope you find peace and joy in your time off!"
+        "{day} relaxation - Hope you find peace and joy in your time off!",
+        "Blessed {day} - May this day bring you tranquility and happiness!",
+        "{day} serenity - Perfect time for self-care and family bonding!",
+        "Peaceful {day} - Enjoy this beautiful day of rest and reflection!",
+        "{day} bliss - Time to slow down and appreciate life's simple joys!",
+        "Wonderful {day} - Make the most of this precious time with loved ones!",
+        "{day} freedom - Embrace the joy of having time just for yourself!",
+        "Sweet {day} - May your day be filled with laughter and good memories!",
+        "{day} therapy - Let this restful day heal your mind and spirit!",
+        "Golden {day} - Treasure these moments of peace and contentment!",
+        "{day} sanctuary - Your home awaits you for comfort and relaxation!"
+      ]
+    },
+    "friday": {
+      "working": [
+        "Your service today is blessed. \"The best day on which the sun has risen is Friday\" (sunnah.com/muslim:854)",
+        "May Allah accept your work. \"There is a time on Friday at which no Muslim servant would pray and would ask Allah for a thing (that is good) but He would give it to him.\" (sunnah.com/muslim:852)",
+        "Your dedication brings barakah. \"The best day on which the sun has risen is Friday\" (sunnah.com/muslim:854)",
+        "Your sincere service brings great reward. \"The reward of deeds depends upon the intentions\" (sunnah.com/bukhari:1)",
+        "May your efforts be rewarded on this blessed day. \"Friday is the chief of days, the greatest day before Allah.\" (sunnah.com/ibnmajah:1084)",
+        "Jummah Mubarak! Your dedication is appreciated.",
+        "Working on Jummah day - May your service bring barakah.",
+        "Your Friday commitment shows dedication to work and faith.",
+        "Thank you for your Friday service.",
+        "Working on Jummah - May Allah bless your efforts.",
+        "Your Friday dedication is a blessing.",
+        "Serving on blessed Friday - your efforts are valued."
+      ],
+      "resting": [
+        "Jummah Mubarak! \"The best day on which the sun has risen is Friday\" (sunnah.com/muslim:854)",
+        "Make du'a during the blessed hour. \"There is a time on Friday at which no Muslim servant would pray and would ask Allah for a thing (that is good) but He would give it to him.\" (sunnah.com/muslim:852)",
+        "Send Salawat upon the Prophet ﷺ. \"(on Friday)... Your blessings will be submitted to me.\" (sunnah.com/abudawud:1047)",
+        "Remember this sacred day. \"The best day on which the sun has risen is Friday; on it Adam was created.\" (sunnah.com/muslim:854)",
+        "Attend Jummah for forgiveness. \"Sins between that time and the next Friday would be forgiven,\" (sunnah.com/muslim:857)",
+        "The master of all days. \"Friday is the chief of days, the greatest day before Allah.\" (sunnah.com/ibnmajah:1084)",
+        "Seek the blessed hour. \"There is an hour (opportune time) on Friday.\" (sunnah.com/bukhari:935)",
+        "Go to Allah's remembrance. \"When the call to prayer is made on Friday, then proceed\" (quran.com/62:9)",
+        "The best of all days. \"The best day on which the sun rises is Friday.\" (sunnah.com/nasai:1373)",
+        "Jummah Mubarak! Blessed Friday.",
+        "Happy Jummah! Spiritual tranquility and joy.",
+        "Blessed Friday! Prayer, reflection, and renewal.",
+        "Jummah Kareem! Sacred day of rest.",
+        "Friday blessings! Family gathering time.",
+        "Jummah Mubarak! May prayers be answered.",
+        "Holy Friday! Time for dhikr.",
+        "Blessed Jummah! Peace and barakah.",
+        "Friday serenity - worship, rest, gratitude.",
+        "Jummah Mubarak! Visit family, strengthen bonds.",
+        "Blessed Friday! Call or visit a friend.",
+        "Friday blessings! Check on elderly relatives.",
+        "Jummah Kareem! Visit family - beloved to Allah.",
+        "Holy Friday! Reconnect with love.",
+        "Blessed Jummah! Share a meal with family.",
+        "Friday is for family! Quality time together.",
+        "Jummah Mubarak! Call your relatives.",
+        "Sacred Friday! Visit sick friend or neighbor.",
+        "Blessed day for kindness! Care for others."
       ]
     },
     "academic": {

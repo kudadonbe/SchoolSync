@@ -4,7 +4,7 @@
     "grace_period_minutes": 0
   },
   "break": {
-    "max_minutes": 45,
+    "max_minutes": 40,
     "apply_fine_for_excess": true
   },
   "punch": {
@@ -16,7 +16,7 @@
     "sl_mc": 30,
     "frl": 10,
     "annual_leave": 30,
-  "hajj_leave": 40,
+    "hajj_leave": 40,
     "umra_leave": 40,
     "nopay_leave": null,
     "special_leave": null,

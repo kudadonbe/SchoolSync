@@ -1,0 +1,95 @@
+{
+  "cscRegulation": {
+    "code": "CSC-2025-01",
+    "description": "Maldives Civil Service Commission Attendance Policy, effective 2025.",
+    "effectiveFrom": "2025-01-01",
+    "referenceUrl": "https://csc.gov.mv/Legislation/Gavaaidhu"
+  },
+  "breakPolicy": {
+    "maxMinutes": 60,
+    "applyFineForExcess": true,
+    "finePerMinute": 5,
+    "allowedBreaksPerDay": 2
+  },
+  "dutySchedule": {
+    "regularDuty": {
+      "start": "08:00",
+      "end": "16:00"
+    },
+    "overrides": [
+      {
+        "date": "2025-09-27",
+        "start": "09:00",
+        "end": "15:00",
+        "reason": "Special event day"
+      }
+    ],
+    "specialDuties": [
+      {
+        "name": "Friday Prayer Duty",
+        "start": "11:00",
+        "end": "14:00",
+        "from": "2025-01-01",
+        "to": "2025-12-31"
+      }
+    ]
+  },
+  "attendanceRules": {
+    "late": {
+      "finePerMinute": 10,
+      "gracePeriodMinutes": 5
+    },
+    "punch": {
+      "duplicateThresholdMinutes": 2,
+      "missingPunchPolicy": "flag"
+    },
+    "absence": {
+      "maxAbsents": 3,
+      "notifyOnAbsence": true
+    }
+  },
+  "deductionPolicies": [
+    {
+      "type": "fine",
+      "amount": 10,
+      "reason": "Late arrival",
+      "appliesTo": "late"
+    },
+    {
+      "type": "salary",
+      "amount": 50,
+      "reason": "Excess break",
+      "appliesTo": "break"
+    }
+  ],
+  "exceptionPolicy": {
+    "holidays": [
+      { "name": "Independence Day", "date": "2025-07-26" },
+      { "name": "Republic Day", "date": "2025-11-11" }
+    ],
+    "academicBreaks": [
+      { "name": "Mid-Term Break", "from": "2025-06-01", "to": "2025-06-07" }
+    ],
+    "specialCases": [
+      { "name": "School Anniversary", "date": "2025-09-15", "description": "School closed for anniversary." }
+    ]
+  },
+  "departurePolicy": {
+    "earlyDepartureAllowed": true,
+    "lateDepartureAllowed": true,
+    "finePerMinuteEarly": 5,
+    "finePerMinuteLate": 10
+  },
+  "leaveLimits": {
+    "slForm": 10,
+    "slMc": 15,
+    "frl": 5,
+    "annualLeave": 20,
+    "hajjLeave": 30,
+    "umraLeave": 15,
+    "nopayLeave": null,
+    "specialLeave": null,
+    "absents": 3,
+    "daysAttended": null
+  }
+}

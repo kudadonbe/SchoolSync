@@ -1,0 +1,85 @@
+{
+  "cscRegulation": {
+    "code": "CSC-2025-02",
+    "description": "School-specific attendance policy for special events and flexible scheduling.",
+    "effectiveFrom": "2025-09-01"
+  },
+  "breakPolicy": {
+    "maxMinutes": 45,
+    "applyFineForExcess": false,
+    "allowedBreaksPerDay": 3
+  },
+  "dutySchedule": {
+    "regularDuty": {
+      "start": "07:30",
+      "end": "15:30"
+    },
+    "overrides": [
+      {
+        "date": "2025-09-27",
+        "start": "08:30",
+        "end": "14:30",
+        "reason": "Parent-Teacher Conference"
+      }
+    ],
+    "specialDuties": [
+      {
+        "name": "Exam Duty",
+        "start": "07:00",
+        "end": "16:00",
+        "from": "2025-10-01",
+        "to": "2025-10-10"
+      }
+    ]
+  },
+  "attendanceRules": {
+    "late": {
+      "finePerMinute": 5,
+      "gracePeriodMinutes": 10
+    },
+    "punch": {
+      "duplicateThresholdMinutes": 3,
+      "missingPunchPolicy": "auto-fill"
+    },
+    "absence": {
+      "maxAbsents": 5,
+      "notifyOnAbsence": false
+    }
+  },
+  "deductionPolicies": [
+    {
+      "type": "leave",
+      "amount": 1,
+      "reason": "Unexcused absence",
+      "appliesTo": "absence"
+    }
+  ],
+  "exceptionPolicy": {
+    "holidays": [
+      { "name": "School Founders Day", "date": "2025-09-20" }
+    ],
+    "academicBreaks": [
+      { "name": "End-of-Term Break", "from": "2025-12-15", "to": "2026-01-05" }
+    ],
+    "specialCases": [
+      { "name": "Flood Closure", "date": "2025-10-15", "description": "School closed due to flooding." }
+    ]
+  },
+  "departurePolicy": {
+    "earlyDepartureAllowed": false,
+    "lateDepartureAllowed": true,
+    "finePerMinuteLate": 8
+  },
+  "leaveLimits": {
+    "slForm": 8,
+    "slMc": 12,
+    "frl": 4,
+    "annualLeave": 18,
+    "hajjLeave": 25,
+    "umraLeave": 10,
+    "nopayLeave": null,
+    "specialLeave": 2,
+    "absents": 5,
+    "daysAttended": null
+  }
+}

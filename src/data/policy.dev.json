@@ -1,0 +1,53 @@
+{
+  "cscRegulation": {
+    "code": "CSC-2025-03",
+    "description": "Minimal attendance policy for development and testing.",
+    "effectiveFrom": "2025-09-01"
+  },
+  "breakPolicy": {
+    "maxMinutes": 30,
+    "applyFineForExcess": false
+  },
+  "dutySchedule": {
+    "regularDuty": {
+      "start": "09:00",
+      "end": "17:00"
+    }
+  },
+  "attendanceRules": {
+    "late": {
+      "finePerMinute": 0,
+      "gracePeriodMinutes": 15
+    },
+    "punch": {
+      "duplicateThresholdMinutes": 5,
+      "missingPunchPolicy": "ignore"
+    },
+    "absence": {
+      "maxAbsents": 10,
+      "notifyOnAbsence": false
+    }
+  },
+  "deductionPolicies": [],
+  "exceptionPolicy": {
+    "holidays": [],
+    "academicBreaks": [],
+    "specialCases": []
+  },
+  "departurePolicy": {
+    "earlyDepartureAllowed": true,
+    "lateDepartureAllowed": false
+  },
+  "leaveLimits": {
+    "slForm": 0,
+    "slMc": 0,
+    "frl": 0,
+    "annualLeave": 0,
+    "hajjLeave": 0,
+    "umraLeave": 0,
+    "nopayLeave": null,
+    "specialLeave": null,
+    "absents": 10,
+    "daysAttended": null
+  }
+}

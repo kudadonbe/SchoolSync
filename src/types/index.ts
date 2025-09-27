@@ -1,7 +1,7 @@
 export * from './staff'
 export * from './attendance'
 export * from './dutyRoster'
-export * from './policies'
+export * from './policies' // Now includes modular policy types: CSCRegulation, BreakPolicy, DutySchedule, AttendanceRules, DeductionPolicy, ExceptionPolicy, DeparturePolicy, ModularAttendancePolicy
 export * from './user'
 export * from './firebaseTypes'
 export * from './dateRanges'

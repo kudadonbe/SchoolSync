@@ -7,10 +7,18 @@
         <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
           View and manage finalized leave records that have been synced to the backend
         </p>
+        <div v-if="hasActiveFilters" class="mt-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd" />
+            </svg>
+            Filters Active
+          </span>
+        </div>
       </div>
       <div class="flex items-center space-x-3">
         <button
-          @click="refreshRecords"
+          @click="() => refreshRecords(true)"
           :disabled="loading"
           class="px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-300 hover:bg-green-100 transition-colors font-medium disabled:opacity-50"
         >
@@ -121,6 +129,54 @@
             <option value="Hajj">Hajj Leave</option>
             <option value="Umra">Umra Leave</option>
           </select>
+          <input
+            v-model="userFilter"
+            type="text"
+            placeholder="Filter by user..."
+            class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white"
+            @input="refreshRecords()"
+          />
+          <input
+            v-model="startDateFilter"
+            type="date"
+            class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white"
+            title="Filter from date"
+            @change="refreshRecords()"
+          />
+          <input
+            v-model="endDateFilter"
+            type="date"
+            class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white"
+            title="Filter to date"
+            @change="refreshRecords()"
+          />
+          <button
+            @click="refreshRecords(true)"
+            class="px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-300 hover:bg-green-100 transition-colors font-medium"
+          >
+            Apply Filters
+          </button>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs text-gray-500">Quick:</span>
+            <button
+              @click="filterLast7Days"
+              class="px-2 py-1 text-xs rounded bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 font-medium"
+            >
+              7d
+            </button>
+            <button
+              @click="filterLast30Days"
+              class="px-2 py-1 text-xs rounded bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 font-medium"
+            >
+              30d
+            </button>
+            <button
+              @click="filterThisMonth"
+              class="px-2 py-1 text-xs rounded bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 font-medium"
+            >
+              This Month
+            </button>
+          </div>
           <button
             @click="clearFilters"
             class="px-3 py-2 text-sm rounded-md bg-gray-50 text-gray-700 border border-gray-300 hover:bg-gray-100 transition-colors font-medium"
@@ -316,8 +372,12 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useLeaveRecordsStore } from '@/stores/data/leaveRecords'
 import RecordsTable from './RecordsTable.vue'
 import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
+
+// Store
+const leaveStore = useLeaveRecordsStore()
 
 // State
 const syncedRecords = ref<AppSheetLeaveRecord[]>([])
@@ -327,6 +387,9 @@ const pageSize = 20
 const searchQuery = ref('')
 const statusFilter = ref('')
 const leaveTypeFilter = ref('')
+const userFilter = ref('')
+const startDateFilter = ref('')
+const endDateFilter = ref('')
 const selectedRecords = ref<number[]>([])
 const viewingRecord = ref<AppSheetLeaveRecord | null>(null)
 const originalRecord = ref<AppSheetLeaveRecord | null>(null)
@@ -390,6 +453,10 @@ const paginatedRecords = computed(() => {
   return filteredRecords.value.slice(start, start + pageSize)
 })
 
+const hasActiveFilters = computed(() => {
+  return !!(userFilter.value || startDateFilter.value || endDateFilter.value)
+})
+
 const totalRecords = computed(() => syncedRecords.value.length)
 
 const monthlyCount = computed(() => {
@@ -427,32 +494,73 @@ const averageDuration = computed(() => {
 })
 
 // Methods
-const loadSyncedRecords = () => {
+const loadSyncedRecords = async () => {
+  // Use refreshRecords without force refresh for initial load
+  await refreshRecords(false)
+}
+
+const refreshRecords = async (forceRefresh = false) => {
   loading.value = true
   try {
-    const synced = localStorage.getItem('synced_leave_records')
-    if (synced) {
-      syncedRecords.value = JSON.parse(synced)
+    if (forceRefresh) {
+      console.log('🔄 Manual force refresh - fetching fresh data from Firebase')
     } else {
-      syncedRecords.value = []
+      console.log('📊 Loading records - will use IndexedDB cache if available')
     }
+
+    // Use smart filtering with store-level optimization
+    const userId = userFilter.value || undefined
+    const startDate = startDateFilter.value || undefined
+    const endDate = endDateFilter.value || undefined
+
+    // Load using the store: IndexedDB first, Firebase only if needed/forced
+    await leaveStore.loadSyncedLeaveRecords(userId, startDate, endDate, forceRefresh)
+    syncedRecords.value = leaveStore.syncedRecords
+
+    console.log('Synced records loaded:', syncedRecords.value.length, { userId, startDate, endDate })
   } catch (err) {
-    console.error('Failed to load synced records:', err)
+    console.error('Failed to refresh synced records:', err)
     syncedRecords.value = []
   } finally {
     loading.value = false
   }
 }
 
-const refreshRecords = () => {
-  loadSyncedRecords()
-}
-
 const clearFilters = () => {
   searchQuery.value = ''
   statusFilter.value = ''
   leaveTypeFilter.value = ''
+  userFilter.value = ''
+  startDateFilter.value = ''
+  endDateFilter.value = ''
   currentPage.value = 1
+  // Refresh with cleared filters
+  refreshRecords()
+}
+
+// Quick filter functions
+const filterLast7Days = () => {
+  const today = new Date()
+  const sevenDaysAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000)
+  startDateFilter.value = sevenDaysAgo.toISOString().split('T')[0]
+  endDateFilter.value = today.toISOString().split('T')[0]
+  refreshRecords(true)
+}
+
+const filterLast30Days = () => {
+  const today = new Date()
+  const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)
+  startDateFilter.value = thirtyDaysAgo.toISOString().split('T')[0]
+  endDateFilter.value = today.toISOString().split('T')[0]
+  refreshRecords(true)
+}
+
+const filterThisMonth = () => {
+  const today = new Date()
+  const firstDay = new Date(today.getFullYear(), today.getMonth(), 1)
+  startDateFilter.value = firstDay.toISOString().split('T')[0]
+  endDateFilter.value = today.toISOString().split('T')[0]
+  refreshRecords(true)
 }
 
 const handlePageChange = (page: number) => {
@@ -509,39 +617,30 @@ const cancelEdit = () => {
   isEditing.value = false
 }
 
-const saveEdit = () => {
+const saveEdit = async () => {
   if (!viewingRecord.value) return
 
   try {
-    // Find and update the record in synced records
-    const index = syncedRecords.value.findIndex(r => r.RequestId === viewingRecord.value?.RequestId)
-    if (index !== -1) {
-      syncedRecords.value[index] = { ...viewingRecord.value }
-      localStorage.setItem('synced_leave_records', JSON.stringify(syncedRecords.value))
-      isEditing.value = false
-      alert('Record updated successfully!')
-    }
+    // Update using the store
+    await leaveStore.updateSyncedRecord(viewingRecord.value)
+    syncedRecords.value = leaveStore.syncedRecords
+    isEditing.value = false
+    alert('Record updated successfully!')
   } catch (err) {
     console.error('Failed to save record:', err)
     alert('Failed to save record. Please try again.')
   }
 }
 
-const unSyncRecord = (record: AppSheetLeaveRecord) => {
+const unSyncRecord = async (record: AppSheetLeaveRecord) => {
   if (!confirm(`Are you sure you want to un-sync this record? It will be moved back to staging.`)) {
     return
   }
 
   try {
-    // Remove from synced records
-    syncedRecords.value = syncedRecords.value.filter(r => r.RequestId !== record.RequestId)
-    localStorage.setItem('synced_leave_records', JSON.stringify(syncedRecords.value))
-
-    // Add back to staged records
-    const existingStaged = localStorage.getItem('staged_finalized_records')
-    const stagedRecords: AppSheetLeaveRecord[] = existingStaged ? JSON.parse(existingStaged) : []
-    stagedRecords.push(record)
-    localStorage.setItem('staged_finalized_records', JSON.stringify(stagedRecords))
+    // Move record back to staging using the store
+    await leaveStore.moveSyncedToStaged(record.RequestId)
+    syncedRecords.value = leaveStore.syncedRecords
 
     closeViewModal()
     alert('Record moved back to staging successfully!')
@@ -551,18 +650,14 @@ const unSyncRecord = (record: AppSheetLeaveRecord) => {
   }
 }
 
-const unSyncMultipleRecords = (records: AppSheetLeaveRecord[]) => {
+const unSyncMultipleRecords = async (records: AppSheetLeaveRecord[]) => {
   try {
-    // Remove from synced records
+    // Move records back to staging using the store
     const recordIds = records.map(r => r.RequestId)
-    syncedRecords.value = syncedRecords.value.filter(r => !recordIds.includes(r.RequestId))
-    localStorage.setItem('synced_leave_records', JSON.stringify(syncedRecords.value))
-
-    // Add back to staged records
-    const existingStaged = localStorage.getItem('staged_finalized_records')
-    const stagedRecords: AppSheetLeaveRecord[] = existingStaged ? JSON.parse(existingStaged) : []
-    stagedRecords.push(...records)
-    localStorage.setItem('staged_finalized_records', JSON.stringify(stagedRecords))
+    for (const recordId of recordIds) {
+      await leaveStore.moveSyncedToStaged(recordId)
+    }
+    syncedRecords.value = leaveStore.syncedRecords
 
     selectedRecords.value = []
     alert(`${records.length} records moved back to staging successfully!`)
@@ -575,5 +670,8 @@ const unSyncMultipleRecords = (records: AppSheetLeaveRecord[]) => {
 // Initialize
 onMounted(() => {
   loadSyncedRecords()
+  
+  // Set IndexedDB cache expiry (soft refresh only - no automatic Firebase calls)
+  leaveStore.setCacheExpiry(60) // 1 hour cache validity for IndexedDB
 })
 </script>

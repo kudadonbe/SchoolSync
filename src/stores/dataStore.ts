@@ -1,3 +1,30 @@
+/**
+ * LEGACY DATA STORE - MIGRATION IN PROGRESS
+ *
+ * This is the old monolithic dataStore that handles multiple data domains.
+ * We are gradually migrating to specialized stores in src/stores/data/ directory.
+ *
+ * MIGRATION STATUS:
+ * ✅ MIGRATED:
+ *   - Attendance Logs → src/stores/data/attendance.ts (useAttendanceStore)
+ *   - Attendance Corrections → src/stores/data/attendanceCorrections.ts (useAttendanceCorrectionsStore)
+ *
+ * 🚧 IN PROGRESS:
+ *   - Leave Records → src/stores/data/leaveRecords.ts (to be created)
+ *
+ * ⚠️ STILL IN LEGACY STORE:
+ *   - Staff List (loadStaffList, createStaffMember, updateStaffMember, deleteStaffMember)
+ *   - User Management (getUserList)
+ *   - Static Data (attendancePolicies, dutyRoster, attendanceSummaryRecords)
+ *
+ * ARCHITECTURE PATTERN CHANGE:
+ * OLD: Direct Firebase calls via dataProviders
+ * NEW: IndexedDB → Firebase with smart caching (like EnhancedAttendanceSheet)
+ *
+ * TODO: Eventually migrate all remaining functionality to specialized stores
+ * and remove this legacy store completely.
+ */
+
 import { defineStore } from 'pinia'
 import { ref, reactive } from 'vue'
 import { fetchUsers } from '@/services/firebaseServices'

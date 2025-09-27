@@ -92,6 +92,29 @@
       </div>
     </div>
 
+    <!-- Messages that should show regardless of uploadedData.length -->
+    <!-- No New Records Message -->
+    <div v-if="hasUploadedFile && duplicateCount > 0 && uploadedData.length === 0" class="mt-6 mb-4 p-4 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700">
+      <h3 class="font-semibold text-green-800 dark:text-green-200 mb-2">CSV Upload Results</h3>
+      <div class="text-sm text-green-700 dark:text-green-300 space-y-1">
+        <p><span class="font-medium">New records ready for review:</span> 0</p>
+        <p><span class="font-medium">Duplicates filtered out:</span> {{ duplicateCount }}</p>
+        <div v-if="stagedDuplicateCount > 0 || syncedDuplicateCount > 0 || blockedDuplicateCount > 0" class="ml-4 text-xs space-y-1">
+          <p v-if="stagedDuplicateCount > 0" class="text-yellow-700 dark:text-yellow-300">
+            • Already in staging: {{ stagedDuplicateCount }} records
+          </p>
+          <p v-if="syncedDuplicateCount > 0" class="text-blue-700 dark:text-blue-300">
+            • Already synced: {{ syncedDuplicateCount }} records
+          </p>
+          <p v-if="blockedDuplicateCount > 0" class="text-gray-600 dark:text-gray-400">
+            • Archived: {{ blockedDuplicateCount }} records
+          </p>
+        </div>
+        <div class="mt-2 p-2 bg-green-100 dark:bg-green-800 rounded text-green-700 dark:text-green-300 text-xs">
+          <strong>All records already processed:</strong> {{ duplicateCount }} records were automatically filtered out because they already exist in staging, have been synced, or are archived.
+        </div>
+      </div>
+    </div>
     <!-- Review Section -->
     <div v-if="uploadedData.length" class="space-y-6">
       <div class="flex justify-between items-center">
@@ -115,12 +138,12 @@
         </div>
       </div>
 
-      <!-- Upload Summary -->
-      <div v-if="uploadedData.length > 0 || duplicateCount > 0" class="mb-4 p-4 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700">
+      <!-- Upload Summary - Show when there are new records -->
+      <div v-if="uploadedData.length > 0 && duplicateCount > 0" class="mb-4 p-4 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700">
         <h3 class="font-semibold text-green-800 dark:text-green-200 mb-2">CSV Upload Results</h3>
         <div class="text-sm text-green-700 dark:text-green-300 space-y-1">
           <p><span class="font-medium">New records ready for review:</span> {{ uploadedData.length }}</p>
-          <p v-if="duplicateCount > 0"><span class="font-medium">Duplicates filtered out:</span> {{ duplicateCount }}</p>
+          <p><span class="font-medium">Duplicates filtered out:</span> {{ duplicateCount }}</p>
           <div v-if="stagedDuplicateCount > 0 || syncedDuplicateCount > 0 || blockedDuplicateCount > 0" class="ml-4 text-xs space-y-1">
             <p v-if="stagedDuplicateCount > 0" class="text-yellow-700 dark:text-yellow-300">
               • Already in staging: {{ stagedDuplicateCount }} records
@@ -132,28 +155,9 @@
               • Archived: {{ blockedDuplicateCount }} records
             </p>
           </div>
-          <div v-if="duplicateCount > 0" class="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900 rounded text-yellow-700 dark:text-yellow-300 text-xs">
+          <div class="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900 rounded text-yellow-700 dark:text-yellow-300 text-xs">
             <strong>Smart filtering:</strong> {{ duplicateCount }} records were automatically filtered out because they already exist in staging, have been synced, or are archived. Only new records are shown below.
           </div>
-          <div v-else class="mt-2 p-2 bg-blue-50 dark:bg-blue-900 rounded text-blue-700 dark:text-blue-300 text-xs">
-            All Complete records in the CSV are new! Review and stage when ready.
-          </div>
-        </div>
-      </div>
-
-      <!-- No New Records Message -->
-      <div v-if="duplicateCount > 0 && uploadedData.length === 0" class="mb-4 p-6 bg-orange-50 dark:bg-orange-900 rounded-lg border border-orange-200 dark:border-orange-700 text-center">
-        <h3 class="font-semibold text-orange-800 dark:text-orange-200 mb-2">All Records Already Processed</h3>
-        <p class="text-sm text-orange-700 dark:text-orange-300 mb-3">
-          All {{ duplicateCount }} records in this CSV file have already been processed.
-        </p>
-        <div class="text-xs text-orange-600 dark:text-orange-400 space-y-1 mb-3">
-          <p v-if="stagedDuplicateCount > 0">{{ stagedDuplicateCount }} records are currently in staging</p>
-          <p v-if="syncedDuplicateCount > 0">{{ syncedDuplicateCount }} records have been synced</p>
-          <p v-if="blockedDuplicateCount > 0">{{ blockedDuplicateCount }} records are archived</p>
-        </div>
-        <div class="text-xs text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-800 p-2 rounded">
-          <strong>Tip:</strong> Upload a newer CSV file with recent leave requests, or add new records to see them here.
         </div>
       </div>
 
@@ -324,6 +328,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useLeaveRecordsStore } from '@/stores/data/leaveRecords'
 import * as XLSX from 'xlsx'
 import RecordsTable from './RecordsTable.vue'
 import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
@@ -332,6 +337,9 @@ import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
 const emit = defineEmits<{
   switchTab: [tab: 'upload' | 'history' | 'synced' | 'blocked']
 }>()
+
+// Store
+const leaveStore = useLeaveRecordsStore()
 
 // Refs
 const fileInput = ref<HTMLInputElement>()
@@ -347,6 +355,7 @@ const blockedDuplicateCount = ref(0)
 const loading = ref(false)
 const error = ref<string | null>(null)
 const finalizing = ref(false)
+const hasUploadedFile = ref(false) // Track if user has uploaded a file
 const editingRecord = ref<AppSheetLeaveRecord | null>(null)
 const editingIndex = ref<number>(-1)
 const currentPage = ref(1)
@@ -367,10 +376,10 @@ const tableActions = [
     tooltip: 'Move to staging for sync'
   },
   {
-    label: 'Block',
-    class: 'bg-red-500 hover:bg-red-600 text-white',
+    label: 'Archive',
+    class: 'bg-gray-50 text-gray-700 border border-gray-300 hover:bg-gray-100 font-medium',
     action: 'block',
-    tooltip: 'Block record from processing'
+    tooltip: 'Archive record (remove from processing)'
   }
 ]
 
@@ -406,27 +415,19 @@ const handleActionClick = (action: string, index: number) => {
 }
 
 // Load finalized and staged records on component mount
-const loadFinalizedRecords = () => {
-  // Load synced records
-  const synced = localStorage.getItem('synced_leave_records')
-  if (synced) {
-    try {
-      const records: AppSheetLeaveRecord[] = JSON.parse(synced)
-      finalizedRecords.value = new Set(records.map(r => r.RequestId).filter(Boolean))
-    } catch (err) {
-      console.error('Failed to load synced records:', err)
-    }
-  }
+const loadFinalizedRecords = async () => {
+  try {
+    // Load records using the store
+    await leaveStore.loadSyncedLeaveRecords()
+    await leaveStore.loadStagedLeaveRecords()
 
-  // Load staged records
-  const staged = localStorage.getItem('staged_finalized_records')
-  if (staged) {
-    try {
-      const records: AppSheetLeaveRecord[] = JSON.parse(staged)
-      stagedRecords.value = new Set(records.map(r => r.RequestId).filter(Boolean))
-    } catch (err) {
-      console.error('Failed to load staged records:', err)
-    }
+    // Update the sets for duplicate detection
+    finalizedRecords.value = leaveStore.getSyncedRecordIds()
+    stagedRecords.value = leaveStore.getStagedRecordIds()
+
+    console.log('Loaded finalized records:', finalizedRecords.value.size, 'staged:', stagedRecords.value.size)
+  } catch (err) {
+    console.error('Failed to load finalized records:', err)
   }
 }
 
@@ -445,17 +446,18 @@ const isRecordBlocked = (requestId: string): boolean => {
 }
 
 // Load blocked records from localStorage
-const loadBlockedRecords = () => {
-  const blocked = localStorage.getItem('blocked_leave_records')
-  if (blocked) {
-    try {
-      const records = JSON.parse(blocked)
-      blockedRecordsList.value = records
-      blockedRecords.value = new Set(records.map((item: { record: AppSheetLeaveRecord }) => item.record.RequestId))
-      console.log(`Loaded ${records.length} blocked records`)
-    } catch (err) {
-      console.error('Failed to load blocked records:', err)
-    }
+const loadBlockedRecords = async () => {
+  try {
+    // Load archived records using the store
+    await leaveStore.loadArchivedLeaveRecords()
+
+    // Update the blocked records list and set
+    blockedRecordsList.value = leaveStore.archivedRecords
+    blockedRecords.value = leaveStore.getArchivedRecordIds()
+
+    console.log(`Loaded ${leaveStore.archivedRecords.length} archived records`)
+  } catch (err) {
+    console.error('Failed to load archived records:', err)
   }
 }
 
@@ -502,9 +504,9 @@ const filterNewRecords = (records: AppSheetLeaveRecord[]): {
 }
 
 // Initialize staged and finalized records
-onMounted(() => {
-  loadFinalizedRecords()
-  loadBlockedRecords()
+onMounted(async () => {
+  await loadFinalizedRecords()
+  await loadBlockedRecords()
 })
 
 const updateStartDate = (event: Event) => {
@@ -586,36 +588,48 @@ const formatDateFromInput = (dateStr: string): string => {
   return dateStr
 }
 
-// Convert Excel serial number to dd/MM/yyyy format
-const convertExcelSerialToDate = (value: string | null | undefined): string | null => {
+// Convert Excel serial number or Date object to dd/MM/yyyy format
+const convertExcelSerialToDate = (value: string | number | Date | null | undefined): string | null => {
   if (!value || value === '' || value === 'null') return null
 
   try {
-    // Handle Excel serial numbers (like 45755)
-    if (/^\d+$/.test(value.trim())) {
-      const serialNumber = parseInt(value.trim(), 10)
+    // Handle JavaScript Date objects (SheetJS might convert automatically)
+    if (value instanceof Date) {
+      if (!isNaN(value.getTime())) {
+        const day = value.getDate().toString().padStart(2, '0')
+        const month = (value.getMonth() + 1).toString().padStart(2, '0')
+        const year = value.getFullYear()
+        const convertedDate = `${day}/${month}/${year}`
+        console.log(`📅 Converted Date object to ${convertedDate}`)
+        return convertedDate
+      }
+    }
+
+    // Handle Excel serial numbers (like 45755 or 45755.0 or 45755.5)
+    if (typeof value === 'number' || /^\d+(\.\d+)?$/.test(String(value).trim())) {
+      const serialNumber = typeof value === 'number' ? value : parseFloat(String(value).trim())
       if (serialNumber > 1 && serialNumber < 100000) { // Reasonable range for Excel dates
         // Excel epoch is January 1, 1900 (with a leap year bug)
         const excelEpoch = new Date(1900, 0, 1)
-        const days = serialNumber - 2 // Adjust for Excel's leap year bug
+        const days = Math.floor(serialNumber) - 2 // Adjust for Excel's leap year bug, ignore time portion
         const date = new Date(excelEpoch.getTime() + days * 24 * 60 * 60 * 1000)
         if (!isNaN(date.getTime())) {
           const day = date.getDate().toString().padStart(2, '0')
           const month = (date.getMonth() + 1).toString().padStart(2, '0')
           const year = date.getFullYear()
           const convertedDate = `${day}/${month}/${year}`
-          console.log(`Converted Excel serial ${value} to ${convertedDate}`)
+          console.log(`✅ Converted Excel serial ${value} to ${convertedDate}`)
           return convertedDate
         }
       }
     }
 
     // Return as-is if not an Excel serial number or already in date format
-    console.log(`Keeping date value as-is: ${value}`)
-    return value
+    console.log(`⚪ Keeping date value as-is: ${value}`)
+    return String(value)
   } catch (error) {
-    console.warn('Date conversion error:', error, 'for value:', value)
-    return value // Return original value on error
+    console.warn('⚠️ Date conversion error:', error, 'for value:', value)
+    return String(value) // Return original value as string on error
   }
 }
 
@@ -625,6 +639,7 @@ const handleFileUpload = async (event: Event) => {
   const file = target.files?.[0]
   if (!file) return
 
+  hasUploadedFile.value = true // Mark that user has uploaded a file
   loading.value = true
   error.value = null
 
@@ -633,7 +648,13 @@ const handleFileUpload = async (event: Event) => {
     const arrayBuffer = await file.arrayBuffer()
     console.log('File read successfully, size:', arrayBuffer.byteLength)
 
-    const workbook = XLSX.read(arrayBuffer, { type: 'array' })
+    const workbook = XLSX.read(arrayBuffer, {
+      type: 'array',
+      cellDates: false, // Don't auto-convert dates
+      cellNF: false,    // Don't format cells
+      cellText: false,  // Get raw values
+      raw: true         // Get raw cell values
+    })
     console.log('Workbook loaded, sheets:', workbook.SheetNames)
 
     if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
@@ -647,7 +668,11 @@ const handleFileUpload = async (event: Event) => {
       throw new Error(`Sheet "${sheetName}" not found`)
     }
 
-    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 })
+    const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+      header: 1,
+      raw: true,        // Get raw values, not formatted
+      dateNF: 'raw'     // Don't format dates
+    })
     console.log('Data extracted, rows:', jsonData.length)
 
     if (!jsonData || jsonData.length === 0) {
@@ -660,20 +685,46 @@ const handleFileUpload = async (event: Event) => {
 
     // Convert to AppSheetLeaveRecord format
     const [headers, ...rows] = jsonData as string[][]
+
+    // Debug: Show all CSV headers
+    console.log('📋 CSV Headers found:', headers)
+    console.log('📋 Date-related headers:', headers.filter(h =>
+      h.toLowerCase().includes('date') ||
+      h.toLowerCase().includes('start') ||
+      h.toLowerCase().includes('end')
+    ))
+
     const records: AppSheetLeaveRecord[] = rows.map(row => {
       const record: Record<string, unknown> = {}
       headers.forEach((header, index) => {
         const key = mapCsvHeaderToProperty(header)
         let value = row[index] || null
 
+        // Debug: Log date fields before conversion
+        if ((key === 'StartDate' || key === 'EndDate') && value) {
+          console.log(`📅 Processing ${key} - Original value: "${value}" (${typeof value})`)
+        }
+
         // Convert Excel serial numbers to proper dates for date fields
         if ((key === 'StartDate' || key === 'EndDate') && value) {
+          const originalValue = value
           value = convertExcelSerialToDate(value as string)
+          if (originalValue !== value) {
+            console.log(`🔄 ${key}: "${originalValue}" → "${value}"`)
+          }
         }
 
         record[key] = value
       })
-      return record as unknown as AppSheetLeaveRecord
+
+      // Set end date to start date if end date is missing or empty
+      const typedRecord = record as unknown as AppSheetLeaveRecord
+      if (typedRecord.StartDate && (!typedRecord.EndDate || typedRecord.EndDate === '' || typedRecord.EndDate === 'null')) {
+        typedRecord.EndDate = typedRecord.StartDate
+        console.log(`Set EndDate to StartDate for record ${typedRecord.RequestId || 'unknown'}: ${typedRecord.StartDate}`)
+      }
+
+      return typedRecord
     })
 
     // Filter out staged and finalized records
@@ -683,6 +734,16 @@ const handleFileUpload = async (event: Event) => {
     stagedDuplicateCount.value = stagedDuplicates.length
     syncedDuplicateCount.value = syncedDuplicates.length
     blockedDuplicateCount.value = blockedDuplicates.length
+
+    // Debug: Log the filtering results
+    console.log('📊 CSV Processing Results:', {
+      totalRecords: records.length,
+      newRecords: newRecords.length,
+      totalDuplicates: duplicates.length,
+      stagedDuplicates: stagedDuplicates.length,
+      syncedDuplicates: syncedDuplicates.length,
+      blockedDuplicates: blockedDuplicates.length
+    })
 
     if (duplicates.length > 0) {
       console.log(`Filtered out ${duplicates.length} duplicate records:`, {
@@ -739,8 +800,18 @@ const mapCsvHeaderToProperty = (header: string): string => {
     'Completed By': 'CompletedBy',
     'Completed On': 'CompletedOn',
     'Attachment': 'Attachment',
+    // Multiple possible headers for start date
     'Adjustment Start Date': 'StartDate',
+    'Start Date': 'StartDate',
+    'StartDate': 'StartDate',
+    'Leave Start Date': 'StartDate',
+    'From Date': 'StartDate',
+    // Multiple possible headers for end date
     'End Date': 'EndDate',
+    'EndDate': 'EndDate',
+    'Leave End Date': 'EndDate',
+    'To Date': 'EndDate',
+    'Until Date': 'EndDate',
     'Duration (Days)': 'DurationDays',
     'Reason': 'Reason',
     'Time Informed Supervisor': 'TimeInformedSupervisor',
@@ -758,7 +829,14 @@ const mapCsvHeaderToProperty = (header: string): string => {
     'Grades': 'Grades',
     'GeneratedChit': 'GeneratedChit'
   }
-  return mapping[header] || header
+
+  // Debug: Log header mapping
+  const mappedKey = mapping[header] || header
+  if (header.toLowerCase().includes('date') || header.toLowerCase().includes('start') || header.toLowerCase().includes('end')) {
+    console.log(`📋 Header mapping: "${header}" → "${mappedKey}"`)
+  }
+
+  return mappedKey
 }
 
 const stageAllRecords = async () => {
@@ -766,12 +844,10 @@ const stageAllRecords = async () => {
 
   finalizing.value = true
   try {
-    // Add to staged records
-    const existingStaged = localStorage.getItem('staged_finalized_records')
-    const existingRecords: AppSheetLeaveRecord[] = existingStaged ? JSON.parse(existingStaged) : []
-    const allStaged = [...existingRecords, ...uploadedData.value]
-
-    localStorage.setItem('staged_finalized_records', JSON.stringify(allStaged))
+    // Stage all records using the store
+    for (const record of uploadedData.value) {
+      await leaveStore.stageLeaveRecord(record)
+    }
 
     const stagedCount = uploadedData.value.length
     uploadedData.value = []
@@ -791,12 +867,8 @@ const stageRecord = async (index: number) => {
   if (!record) return
 
   try {
-    // Add to staged records
-    const existingStaged = localStorage.getItem('staged_finalized_records')
-    const existingRecords: AppSheetLeaveRecord[] = existingStaged ? JSON.parse(existingStaged) : []
-    existingRecords.push(record)
-
-    localStorage.setItem('staged_finalized_records', JSON.stringify(existingRecords))
+    // Stage the record using the store
+    await leaveStore.stageLeaveRecord(record)
 
     // Remove from current data
     uploadedData.value.splice(actualIndex, 1)
@@ -812,6 +884,7 @@ const clearData = () => {
   uploadedData.value = []
   currentPage.value = 1
   duplicateCount.value = 0
+  hasUploadedFile.value = false // Reset upload flag
   localStorage.removeItem('staging_leave_records')
 }
 
@@ -851,30 +924,20 @@ const closeBlockModal = () => {
   showBlockModal.value = false
 }
 
-const confirmBlock = () => {
+const confirmBlock = async () => {
   if (!blockingRecord.value || !blockReason.value.trim()) return
 
   try {
-    // Load existing blocked records
-    const existing = localStorage.getItem('blocked_leave_records')
-    const existingBlocked = existing ? JSON.parse(existing) : []
-
-    // Create blocked record entry
-    const blockedEntry = {
-      record: blockingRecord.value,
-      reason: blockReason.value.trim(),
-      blockedBy: 'Admin User', // TODO: Replace with actual user when auth is implemented
-      blockedOn: new Date().toISOString(),
-      isPermanent: false // For now, keep simple
-    }
-
-    // Add to blocked records
-    existingBlocked.push(blockedEntry)
-    localStorage.setItem('blocked_leave_records', JSON.stringify(existingBlocked))
+    // Archive the record using the store
+    await leaveStore.archiveLeaveRecord(
+      blockingRecord.value,
+      blockReason.value.trim(),
+      'Admin User' // TODO: Replace with actual user when auth is implemented
+    )
 
     // Update local state
-    blockedRecordsList.value = existingBlocked
-    blockedRecords.value.add(blockingRecord.value.RequestId)
+    blockedRecordsList.value = leaveStore.archivedRecords
+    blockedRecords.value = leaveStore.getArchivedRecordIds()
 
     // Remove from current upload data
     const recordIndex = uploadedData.value.findIndex(r => r.RequestId === blockingRecord.value?.RequestId)

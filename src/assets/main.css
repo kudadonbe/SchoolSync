@@ -1,6 +1,72 @@
 @import 'tailwindcss';
 
 /* 
+ * Load all custom Dhivehi fonts
+ * Vite will process these font URLs correctly
+ */
+@font-face {
+  font-family: 'Dhanbumaa';
+  src: url('./fonts/Dhanbumaa-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dhanbumaa';
+  src: url('./fonts/Dhanbumaa-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MVUtheemu';
+  src: url('./fonts/mvutheemuREGULAR.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MVUtheemu';
+  src: url('./fonts/mvutheemuBOLD.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Maumoon';
+  src: url('./fonts/Maumoon.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MVTyper';
+  src: url('./fonts/mvtyper.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 
+ * Tailwind v4 theme - minimal change to keep default English fonts
+ */
+@theme {
+  /* Keep default English fonts, add Dhivehi fallback for mixed content */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, 'MVUtheemu', 'MVTyper', 'Dhanbumaa', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  
+  /* Custom Dhivehi font stacks */
+  --font-dhivehi: 'Dhanbumaa', 'MVUtheemu', 'Maumoon', 'Tahoma', ui-sans-serif, sans-serif;
+  --font-traditional: 'MVUtheemu', 'Maumoon', 'Dhanbumaa', ui-serif, serif;
+  --font-modern: 'Dhanbumaa', ui-sans-serif, system-ui, sans-serif;
+  --font-typer: 'MVTyper', 'Dhanbumaa', ui-monospace, monospace;
+}
+
+/* 
  * Safelist for Headless UI Components
  * Ensures all dynamic Tailwind classes are included in build
  */

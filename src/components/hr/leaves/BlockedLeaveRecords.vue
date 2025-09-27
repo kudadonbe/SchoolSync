@@ -10,7 +10,7 @@
       </div>
       <div class="flex items-center space-x-3">
         <button
-          @click="refreshRecords"
+          @click="() => refreshRecords(true)"
           :disabled="loading"
           class="px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-300 hover:bg-green-100 transition-colors font-medium disabled:opacity-50"
         >
@@ -290,6 +290,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useLeaveRecordsStore } from '@/stores/data/leaveRecords'
 import RecordsTable from './RecordsTable.vue'
 import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
 
@@ -300,6 +301,9 @@ interface BlockedRecord {
   blockedOn: string
   isPermanent: boolean
 }
+
+// Store
+const leaveStore = useLeaveRecordsStore()
 
 // State
 const blockedRecords = ref<BlockedRecord[]>([])
@@ -439,25 +443,29 @@ const mostCommonReason = computed(() => {
 })
 
 // Methods
-const loadBlockedRecords = () => {
+const loadBlockedRecords = async () => {
+  // Use refreshRecords without force refresh for initial load
+  await refreshRecords(false)
+}
+
+const refreshRecords = async (forceRefresh = false) => {
   loading.value = true
   try {
-    const blocked = localStorage.getItem('blocked_leave_records')
-    if (blocked) {
-      blockedRecords.value = JSON.parse(blocked)
-    } else {
-      blockedRecords.value = []
+    if (forceRefresh) {
+      console.log('Force refreshing archived records from Firebase')
     }
+
+    // Load using the new store
+    await leaveStore.loadArchivedLeaveRecords(forceRefresh)
+    blockedRecords.value = leaveStore.archivedRecords
+
+    console.log('Archived records loaded:', blockedRecords.value.length)
   } catch (err) {
-    console.error('Failed to load blocked records:', err)
+    console.error('Failed to refresh archived records:', err)
     blockedRecords.value = []
   } finally {
     loading.value = false
   }
-}
-
-const refreshRecords = () => {
-  loadBlockedRecords()
 }
 
 const clearFilters = () => {
@@ -549,17 +557,15 @@ const saveEditReason = () => {
   }
 }
 
-const unblockRecord = (blockedItem: BlockedRecord) => {
-  if (!confirm(`Are you sure you want to restore this record?\n\nRequest ID: ${blockedItem.record.RequestId}\nStaff: ${blockedItem.record.StaffName}\n\nIt will be available for future uploads.`)) {
+const unblockRecord = async (blockedItem: BlockedRecord) => {
+  if (!confirm(`Are you sure you want to restore this record? It will be moved back to staging.`)) {
     return
   }
 
   try {
-    // Remove from blocked records
-    blockedRecords.value = blockedRecords.value.filter(item =>
-      item.record.RequestId !== blockedItem.record.RequestId
-    )
-    localStorage.setItem('blocked_leave_records', JSON.stringify(blockedRecords.value))
+    // Restore using the store
+    await leaveStore.restoreArchivedRecord(blockedItem.record.RequestId)
+    blockedRecords.value = leaveStore.archivedRecords
 
     closeViewModal()
     alert(`Record ${blockedItem.record.RequestId} has been restored successfully!`)
@@ -569,14 +575,13 @@ const unblockRecord = (blockedItem: BlockedRecord) => {
   }
 }
 
-const unblockMultipleRecords = (records: BlockedRecord[]) => {
+const unblockMultipleRecords = async (records: BlockedRecord[]) => {
   try {
-    // Remove from blocked records
-    const recordIds = records.map(item => item.record.RequestId)
-    blockedRecords.value = blockedRecords.value.filter(item =>
-      !recordIds.includes(item.record.RequestId)
-    )
-    localStorage.setItem('blocked_leave_records', JSON.stringify(blockedRecords.value))
+    // Restore records using the store
+    for (const record of records) {
+      await leaveStore.restoreArchivedRecord(record.record.RequestId)
+    }
+    blockedRecords.value = leaveStore.archivedRecords
 
     selectedRecords.value = []
     alert(`${records.length} records restored successfully!`)

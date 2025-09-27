@@ -13,13 +13,13 @@
           <button
             @click="syncAllToBackend"
             :disabled="syncing"
-            class="px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-100 hover:bg-green-100 transition-colors font-semibold disabled:opacity-50"
+            class="px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-300 hover:bg-green-100 transition-colors font-medium disabled:opacity-50"
           >
             {{ syncing ? 'Syncing...' : 'Sync All to Backend' }}
           </button>
           <button
             @click="clearAllStaged"
-            class="px-3 py-2 text-sm rounded-md bg-gray-50 text-gray-700 border border-gray-100 hover:bg-gray-100 transition-colors font-semibold"
+            class="px-3 py-2 text-sm rounded-md bg-gray-50 text-gray-700 border border-gray-300 hover:bg-gray-100 transition-colors font-medium"
           >
             Clear All
           </button>
@@ -140,13 +140,13 @@
           <div class="mt-4 flex justify-end space-x-2">
             <button
               @click="closeEditModal"
-              class="px-3 py-2 text-sm rounded-md bg-gray-50 text-gray-700 border border-gray-100 hover:bg-gray-100 transition-colors font-semibold"
+              class="px-3 py-2 text-sm rounded-md bg-gray-50 text-gray-700 border border-gray-300 hover:bg-gray-100 transition-colors font-medium"
             >
               Cancel
             </button>
             <button
               @click="saveRecord"
-              class="px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-100 hover:bg-green-100 transition-colors font-semibold"
+              class="px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-300 hover:bg-green-100 transition-colors font-medium"
             >
               Save Changes
             </button>
@@ -158,10 +158,12 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useLeaveRecordsStore } from '@/stores/data/leaveRecords'
 import RecordsTable from './RecordsTable.vue'
 import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
 
 // State
+const leaveStore = useLeaveRecordsStore()
 const stagedRecords = ref<AppSheetLeaveRecord[]>([])
 const finalizedRecords = ref<AppSheetLeaveRecord[]>([])
 const syncing = ref(false)
@@ -185,6 +187,12 @@ const tableActions = [
     class: 'bg-green-50 text-green-800 border border-green-300 hover:bg-green-100 font-medium',
     action: 'sync',
     tooltip: 'Sync this record to backend'
+  },
+  {
+    label: 'Unstage',
+    class: 'bg-gray-50 text-gray-700 border border-gray-300 hover:bg-gray-100 font-medium',
+    action: 'unstage',
+    tooltip: 'Remove from staging (move back to upload)'
   }
 ]
 
@@ -211,39 +219,20 @@ const handleActionClick = (action: string, index: number) => {
 // Methods
 const loadRecords = async () => {
   try {
-    // Debug: Log all localStorage keys
-    console.log('=== DEBUG: All localStorage keys ===')
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i)
-      if (key?.includes('leave') || key?.includes('record')) {
-        console.log(`${key}:`, localStorage.getItem(key))
-      }
-    }
+    console.log('=== DEBUG: Loading records using store ===')
 
-    // Load staged records
-    const staged = localStorage.getItem('staged_finalized_records')
-    console.log('=== DEBUG: Loading staged records ===')
-    console.log('Raw staged data from localStorage:', staged)
+    // Load staged records using the store
+    await leaveStore.loadStagedLeaveRecords()
+    stagedRecords.value = leaveStore.stagedRecords
 
-    if (staged) {
-      const parsedStaged = JSON.parse(staged)
-      console.log('Parsed staged records:', parsedStaged)
-      console.log('Parsed staged records type:', typeof parsedStaged)
-      console.log('Parsed staged records length:', Array.isArray(parsedStaged) ? parsedStaged.length : 'Not an array')
-      stagedRecords.value = parsedStaged
-    } else {
-      console.log('No staged records found in localStorage')
-    }
+    // Load synced records for duplicate checking
+    await leaveStore.loadSyncedLeaveRecords()
+    finalizedRecords.value = leaveStore.syncedRecords
 
-    // Load finalized records
-    const finalized = localStorage.getItem('synced_leave_records')
-    if (finalized) {
-      finalizedRecords.value = JSON.parse(finalized)
-    }
-
-    console.log('=== DEBUG: Final state ===')
-    console.log('Final staged records count:', stagedRecords.value.length)
-    console.log('Final staged records:', stagedRecords.value)
+    console.log('=== DEBUG: Records loaded from store ===')
+    console.log('Staged records count:', stagedRecords.value.length)
+    console.log('Staged records:', stagedRecords.value)
+    console.log('Synced records count:', finalizedRecords.value.length)
   } catch (error) {
     console.error('Failed to load records:', error)
   }
@@ -254,25 +243,28 @@ const syncAllToBackend = async () => {
 
   syncing.value = true
   try {
-    // TODO: Push to Firebase/backend
-    console.log('Syncing to backend:', stagedRecords.value.length, 'records')
+    // Submit to Firebase using the store
+    console.log('Syncing to Firebase:', stagedRecords.value.length, 'records')
 
-    // Move staged records to finalized
-    const existingFinalized = [...finalizedRecords.value]
-    const allSynced = [...existingFinalized, ...stagedRecords.value]
+    // Submit each record to Firebase
+    for (const record of stagedRecords.value) {
+      await leaveStore.submitLeaveToFirebase(record)
+    }
 
-    localStorage.setItem('synced_leave_records', JSON.stringify(allSynced))
-    localStorage.removeItem('staged_finalized_records')
-
-    // Update local state
-    finalizedRecords.value = allSynced
     const syncedCount = stagedRecords.value.length
+
+    // Clear staged records after successful Firebase sync
+    localStorage.removeItem('staged_finalized_records')
     stagedRecords.value = []
 
-    alert(`${syncedCount} records synced to backend successfully!`)
+    // Force refresh synced data from the store
+    await leaveStore.loadSyncedLeaveRecords(undefined, undefined, undefined, true) // force refresh
+    console.log('Refreshed synced records from store')
+
+    alert(`${syncedCount} records synced to Firebase successfully!`)
   } catch (err) {
-    console.error('Backend sync error:', err)
-    alert('Failed to sync records to backend')
+    console.error('Firebase sync error:', err)
+    alert('Failed to sync records to Firebase')
   } finally {
     syncing.value = false
   }
@@ -310,25 +302,25 @@ const syncSingleRecord = async (index: number) => {
   const record = stagedRecords.value[index]
   if (!record) return
 
-  const confirmMessage = `Sync this record to backend now?\n\nRequest ID: ${record.RequestId}\nStaff: ${record.StaffName}`
+  const confirmMessage = `Sync this record to Firebase now?\n\nRequest ID: ${record.RequestId}\nStaff: ${record.StaffName}`
   if (!confirm(confirmMessage)) return
 
   try {
-    // TODO: Push single record to Firebase/backend
-    console.log('Syncing single record:', record.RequestId)
+    // Submit to Firebase using the store
+    await leaveStore.submitLeaveToFirebase(record)
 
-    // Move to finalized
-    finalizedRecords.value.push(record)
+    // Remove from staged after successful Firebase sync
     stagedRecords.value.splice(index, 1)
-
-    // Update storage
-    localStorage.setItem('synced_leave_records', JSON.stringify(finalizedRecords.value))
     localStorage.setItem('staged_finalized_records', JSON.stringify(stagedRecords.value))
 
-    alert(`Record ${record.RequestId} synced successfully!`)
+    // Refresh synced data from the store
+    await leaveStore.loadSyncedLeaveRecords(undefined, undefined, undefined, true) // force refresh
+    console.log('Refreshed synced records from store')
+
+    alert(`Record ${record.RequestId} synced to Firebase successfully!`)
   } catch (err) {
-    console.error('Single record sync error:', err)
-    alert('Failed to sync record')
+    console.error('Single record Firebase sync error:', err)
+    alert('Failed to sync record to Firebase')
   }
 }
 

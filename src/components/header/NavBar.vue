@@ -68,6 +68,7 @@ const navigation = computed(() => {
     }
     if (['developer', 'administrator', 'administrative_officer', 'hr'].includes(userRole.value)) {
       base.push({ name: 'Human Resources', href: '/hr' })
+      base.push({ name: 'Leave Management', href: '/hr/leaves/upload' })
     }
     if (!['public', 'parent', 'student'].includes(userRole.value)) {
       base.push({ name: 'Attendance', href: '/attendance' })

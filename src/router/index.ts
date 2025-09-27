@@ -68,6 +68,24 @@ const routes: RouteRecordRaw[] = [
       privilegeGroup: 'STAFF_MANAGEMENT',
     },
   },
+  {
+    path: '/hr/leaves/upload',
+    name: 'hr-leaves-upload',
+    component: () => import('@/views/admin/LeaveManagementView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'HR_MANAGEMENT',
+    },
+  },
+  {
+    path: '/hr/leaves/history',
+    name: 'hr-leaves-history',
+    component: () => import('@/views/admin/LeaveHistoryView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'HR_MANAGEMENT',
+    },
+  },
 
   // ============================================================================
   // ADMIN & MANAGEMENT ROUTES
@@ -146,7 +164,7 @@ const routes: RouteRecordRaw[] = [
   // TOOLS & INTERNAL DEVELOPMENT ROUTES
   // =========================================================================
   // All /tools routes are accessible only to authenticated users with DEVELOPMENT_ACCESS privilege.
-  
+
   // Developer Dashboard
   {
     path: '/tools',
@@ -158,7 +176,7 @@ const routes: RouteRecordRaw[] = [
       title: 'Developer Dashboard'
     }
   },
-  
+
   // General development utilities
   {
     path: '/tools/development',
@@ -170,7 +188,7 @@ const routes: RouteRecordRaw[] = [
       title: 'Development Utilities'
     }
   },
-  
+
   // Attendance preview/testing
   {
     path: '/tools/attendance-preview',
@@ -182,7 +200,7 @@ const routes: RouteRecordRaw[] = [
       title: 'Attendance Preview'
     }
   },
-  
+
   // Theme and style testing
   {
     path: '/tools/theme-style-view',
@@ -194,7 +212,7 @@ const routes: RouteRecordRaw[] = [
       title: 'Theme & Style Test'
     }
   },
-  
+
   // Headless UI components showcase
   {
     path: '/tools/headless-ui-showcase',

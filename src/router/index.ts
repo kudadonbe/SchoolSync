@@ -134,7 +134,8 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/attendance',
     name: 'staff-attendance',
-    component: () => import('@/views/admin/AttendanceView.vue'),
+    // component: () => import('@/views/admin/AttendanceView.vue'),
+    component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
     meta: {
       requiresAuth: true,
       privilegeGroup: 'ATTENDANCE_MANAGEMENT',

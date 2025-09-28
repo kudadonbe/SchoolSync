@@ -64,7 +64,7 @@ const navigation = computed(() => {
 
   if (authStore.isAuthenticated) {
     if (['developer', 'administrator'].includes(userRole.value)) {
-      base.push({ name: 'Administration', href: '/admin' })
+      base.push({ name: 'Administration', href: '/dashboard' })
     }
     if (['developer', 'administrator', 'administrative_officer', 'hr'].includes(userRole.value)) {
       base.push({ name: 'Human Resources', href: '/hr' })

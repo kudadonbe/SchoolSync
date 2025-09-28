@@ -27,11 +27,6 @@
       </div>
     </div>
 
-    <!-- Debug Info -->
-    <div v-if="stagedRecords.length > 0" class="mb-4 p-2 bg-yellow-50 dark:bg-yellow-900 rounded text-sm">
-      <strong>Debug:</strong> Loading {{ stagedRecords.length }} staged records
-    </div>
-
     <!-- Staged Records Table using RecordsTable Component -->
     <div v-if="stagedRecords.length > 0">
         <RecordsTable
@@ -189,10 +184,10 @@ const tableActions = [
     tooltip: 'Sync this record to backend'
   },
   {
-    label: 'Unstage',
+    label: 'Archive',
     class: 'bg-gray-50 text-gray-700 border border-gray-300 hover:bg-gray-100 font-medium',
-    action: 'unstage',
-    tooltip: 'Remove from staging (move back to upload)'
+    action: 'archive',
+    tooltip: 'Archive this record (remove from ready to sync)'
   }
 ]
 
@@ -207,8 +202,8 @@ const handlePageChange = (page: number) => {
 const handleActionClick = (action: string, index: number) => {
   if (action === 'edit') {
     editStagedRecord(index)
-  } else if (action === 'unstage') {
-    unstageRecord(index)
+  } else if (action === 'archive') {
+    archiveRecord(index)
   } else if (action === 'sync') {
     syncSingleRecord(index)
   }
@@ -282,11 +277,24 @@ const editStagedRecord = (index: number) => {
   editingSource.value = 'staged'
 }
 
-const unstageRecord = (index: number) => {
+const archiveRecord = async (index: number) => {
   const record = stagedRecords.value[index]
-  if (confirm(`Unstage record ${record.RequestId}?`)) {
-    stagedRecords.value.splice(index, 1)
-    localStorage.setItem('staged_finalized_records', JSON.stringify(stagedRecords.value))
+  const reason = prompt(`Archive record ${record.RequestId}? Please provide a reason:`, 'User requested archive from Ready to Sync')
+
+  if (reason && reason.trim()) {
+    try {
+      // Archive the record using the store
+      await leaveStore.archiveLeaveRecord(record, reason.trim(), 'Admin User')
+
+      // Remove from staged records
+      stagedRecords.value.splice(index, 1)
+      localStorage.setItem('staged_finalized_records', JSON.stringify(stagedRecords.value))
+
+      alert(`Record ${record.RequestId} has been archived.`)
+    } catch (err) {
+      console.error('Archive error:', err)
+      alert('Failed to archive record')
+    }
   }
 }
 

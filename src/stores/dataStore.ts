@@ -27,6 +27,7 @@
 
 import { defineStore } from 'pinia'
 import { ref, reactive } from 'vue'
+// 🔄 MIGRATION: Replace with firebaseApi.user.getUsers() when user module is created
 import { fetchUsers } from '@/services/firebaseServices'
 
 import type {

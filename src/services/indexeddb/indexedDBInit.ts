@@ -2,7 +2,7 @@
 import { openDB } from 'idb'
 
 export const DB_NAME = 'SchoolSyncIndexedDB'
-export const DB_VERSION = 1
+export const DB_VERSION = 2
 
 export const STORE_KEYS = {
   attendanceLogs: 'attendanceLogs',
@@ -13,6 +13,10 @@ export const STORE_KEYS = {
   attendancePolicies: 'attendancePolicies',
   users: 'users',
   viewTimestamps: 'viewTimestamps',
+  // Leave records stores
+  stagedLeaveRecords: 'stagedLeaveRecords',
+  syncedLeaveRecords: 'syncedLeaveRecords',
+  archivedLeaveRecords: 'archivedLeaveRecords',
 }
 
 export function getDB() {
@@ -59,6 +63,42 @@ export function getDB() {
           db.createObjectStore(store)
         }
       })
+
+      // Leave Records Stores
+      // Staged Leave Records: key = RequestId
+      if (!db.objectStoreNames.contains(STORE_KEYS.stagedLeaveRecords)) {
+        const store = db.createObjectStore(STORE_KEYS.stagedLeaveRecords, { keyPath: 'RequestId' })
+        store.createIndex('StaffName', 'StaffName')
+        store.createIndex('RequestedBy', 'RequestedBy')
+        store.createIndex('LeaveType', 'LeaveType')
+        store.createIndex('Status', 'Status')
+        store.createIndex('RequestedOn', 'RequestedOn')
+        store.createIndex('StartDate', 'StartDate')
+        store.createIndex('staff_date', ['StaffName', 'StartDate'])
+      }
+
+      // Synced Leave Records: key = RequestId
+      if (!db.objectStoreNames.contains(STORE_KEYS.syncedLeaveRecords)) {
+        const store = db.createObjectStore(STORE_KEYS.syncedLeaveRecords, { keyPath: 'RequestId' })
+        store.createIndex('StaffName', 'StaffName')
+        store.createIndex('RequestedBy', 'RequestedBy')
+        store.createIndex('LeaveType', 'LeaveType')
+        store.createIndex('Status', 'Status')
+        store.createIndex('RequestedOn', 'RequestedOn')
+        store.createIndex('StartDate', 'StartDate')
+        store.createIndex('staff_date', ['StaffName', 'StartDate'])
+        store.createIndex('staff_status', ['StaffName', 'Status'])
+      }
+
+      // Archived Leave Records: key = RequestId (from embedded record)
+      if (!db.objectStoreNames.contains(STORE_KEYS.archivedLeaveRecords)) {
+        const store = db.createObjectStore(STORE_KEYS.archivedLeaveRecords, { keyPath: 'record.RequestId' })
+        store.createIndex('staffName', 'record.StaffName')
+        store.createIndex('blockedBy', 'blockedBy')
+        store.createIndex('blockedOn', 'blockedOn')
+        store.createIndex('reason', 'reason')
+        store.createIndex('isPermanent', 'isPermanent')
+      }
     },
   })
 }

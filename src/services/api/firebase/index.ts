@@ -2,6 +2,7 @@
 
 // === Import all domain modules ===
 import { attendance } from './attendance'
+import { leave } from './leave'
 // import { staff } from './staff'
 // import { auth } from './auth'
 // import { dutyRoster } from './dutyRoster'
@@ -14,6 +15,7 @@ import { attendance } from './attendance'
 
 const firebaseApi = {
   attendance,
+  leave,
   // staff,
   // auth,
   // dutyRoster,

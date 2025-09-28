@@ -1,4 +1,18 @@
 // src/services/firebaseServices.ts
+//
+// ⚠️  MIGRATION NOTICE ⚠️
+// This file contains legacy Firebase services that are being migrated to the new API structure.
+// New services should use the modular API in: src/services/api/firebase/
+//
+// Migration Status:
+// ✅ Leave Management → Migrated to src/services/api/firebase/leave.ts
+// 🔄 Attendance → Being used (consider migrating to src/services/api/firebase/attendance.ts)
+// 🔄 Staff Management → Legacy (consider migration)
+// 🔄 User Management → Legacy (consider migration)
+//
+// DO NOT add new functions to this file. Use the new API structure instead.
+//
+
 import {
   collection,
   query,
@@ -13,6 +27,12 @@ import {
 import { db } from '@/firebase' // Adjust the path if needed
 
 import type { StaffAttendanceLog, User, Staff, AttendanceCorrectionLog } from '@/types' // Adjust path if needed
+
+// ===========================
+// 🔄 ATTENDANCE SERVICES (Legacy)
+// ===========================
+// Status: Active but consider migrating to src/services/api/firebase/attendance.ts
+// These functions are currently used by the attendance system
 
 export async function fetchAttendanceForUser(
   staffId: string,
@@ -92,6 +112,12 @@ export const fetchAttendanceCorrectionsForUser = async (
   }
 }
 
+// ===========================
+// 🔄 USER MANAGEMENT SERVICES (Legacy)
+// ===========================
+// Status: Active but consider migrating to src/services/api/firebase/user.ts
+// These functions handle user CRUD operations
+
 export async function fetchUsers(): Promise<User[]> {
   const usersRef = collection(db, 'user')
   const q = query(usersRef)
@@ -124,6 +150,12 @@ export async function updateUserInFirestore(user: User) {
     throw error
   }
 }
+
+// ===========================
+// 🔄 STAFF MANAGEMENT SERVICES (Legacy)
+// ===========================
+// Status: Active but consider migrating to src/services/api/firebase/staff.ts
+// These functions handle staff CRUD operations and should be consolidated
 
 export const fetchStaffList = async (): Promise<Staff[]> => {
   try {
@@ -284,7 +316,11 @@ export const removeStaffFromFirestore  = async (userId: string): Promise<Staff |
   }
 }
 
-
+// ===========================
+// 🔄 ATTENDANCE CORRECTIONS (Legacy)
+// ===========================
+// Status: Active but should be part of attendance.ts module
+// These functions handle attendance correction workflows
 
 export async function submitAttendanceCorrection(data: {
   staffId: string

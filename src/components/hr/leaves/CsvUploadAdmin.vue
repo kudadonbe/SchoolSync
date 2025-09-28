@@ -22,10 +22,10 @@
         </button>
 
         <button
-          @click="emit('switchTab', 'history')"
+          @click="emit('switchTab', 'synced')"
           class="px-3 py-2 text-sm rounded-md bg-blue-50 text-blue-800 border border-blue-300 hover:bg-blue-100 transition-colors font-semibold"
         >
-          View Staged
+          Ready to Sync
         </button>
       </div>
     </div>
@@ -335,7 +335,7 @@ import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
 
 // Define emits
 const emit = defineEmits<{
-  switchTab: [tab: 'upload' | 'history' | 'synced' | 'blocked']
+  switchTab: [tab: 'upload' | 'synced' | 'blocked']
 }>()
 
 // Store
@@ -755,6 +755,28 @@ const handleFileUpload = async (event: Event) => {
     }
 
     localStorage.setItem('staging_leave_records', JSON.stringify(newRecords))
+
+    // Auto-stage all uploaded records for simplified workflow
+    if (newRecords.length > 0) {
+      console.log(`Auto-staging ${newRecords.length} records for simplified workflow...`)
+
+      // Stage all records using the store
+      for (const record of newRecords) {
+        await leaveStore.stageLeaveRecord(record)
+      }
+
+      // Clear the uploaded data since it's now staged
+      uploadedData.value = []
+      localStorage.removeItem('staging_leave_records')
+
+      console.log(`Auto-staged ${newRecords.length} records successfully`)
+
+      // Show success message and direct to Ready to Sync tab
+      alert(`✅ Upload completed! ${newRecords.length} records auto-staged and ready for sync. Click "Ready to Sync" to review and sync records.`)
+
+      // Auto-switch to the synced tab
+      emit('switchTab', 'synced')
+    }
   } catch (err) {
     console.error('File upload error details:', {
       error: err,
@@ -852,7 +874,7 @@ const stageAllRecords = async () => {
     const stagedCount = uploadedData.value.length
     uploadedData.value = []
 
-    alert(`${stagedCount} records staged successfully! Go to Leave History to manage staged records.`)
+    alert(`${stagedCount} records auto-staged successfully! Go to "Ready to Sync" to review and sync records.`)
   } catch (err) {
     error.value = 'Failed to stage records'
     console.error('Stage error:', err)

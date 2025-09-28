@@ -1,5 +1,6 @@
 // file: src/services/dataProviders/staffListProvider.ts
 import { getDB, STORE_KEYS } from '@/services/indexeddb/indexedDBInit'
+// 🔄 MIGRATION TODO: Replace legacy services with firebaseApi.staff when staff module is created
 import {
   fetchStaffList,
   createStaffInFirestore,

@@ -2,6 +2,9 @@
  * Leave message formatting utilities for consistent display across components
  */
 
+import type { Staff, User } from '@/types'
+import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
+
 export interface LeaveInfo {
   type?: string
   label?: string
@@ -133,4 +136,69 @@ export function formatBreakTimeRanges(breaks: Array<{time: string, type: 'OUT' |
   }
 
   return pairs
+}
+
+/**
+ * Get leave records for a specific staff member using the mapping chain:
+ * Staff(user_id) → User(staffId) → User(email) → AppSheetLeaveRecord(RequestedBy)
+ *
+ * @param staff - The staff member to find leave records for
+ * @param users - Array of user records for mapping
+ * @param leaveRecords - Array of leave records to filter
+ * @returns Array of leave records belonging to the staff member
+ */
+export function getLeaveRecordsForStaff(
+  staff: Staff,
+  users: User[],
+  leaveRecords: AppSheetLeaveRecord[]
+): AppSheetLeaveRecord[] {
+  // Step 1: Find user record that matches the staff member
+  // Staff(user_id) → User(staffId)
+  const matchingUser = users.find(user => user.staffId === staff.user_id)
+
+  if (!matchingUser) {
+    console.warn(`No user found for staff member: ${staff.user_id} (${staff.name})`)
+    return []
+  }
+
+  // Step 2: Filter leave records by the user's email
+  // User(email) → AppSheetLeaveRecord(RequestedBy)
+  const filtered = leaveRecords.filter(record => record.RequestedBy === matchingUser.email)
+
+  console.log(`Found ${filtered.length} leave records for ${staff.name} (${matchingUser.email})`)
+  return filtered
+}
+
+/**
+ * Create a lookup map for faster staff-to-leave record filtering
+ * @param users - Array of user records
+ * @param leaveRecords - Array of leave records
+ * @returns Map from staffId to leave records array
+ */
+export function createStaffLeaveRecordMap(
+  users: User[],
+  leaveRecords: AppSheetLeaveRecord[]
+): Map<string, AppSheetLeaveRecord[]> {
+  const map = new Map<string, AppSheetLeaveRecord[]>()
+
+  // Create email to staffId lookup
+  const emailToStaffId = new Map<string, string>()
+  users.forEach(user => {
+    if (user.staffId && user.email) {
+      emailToStaffId.set(user.email, user.staffId)
+    }
+  })
+
+  // Group leave records by staffId
+  leaveRecords.forEach(record => {
+    const staffId = emailToStaffId.get(record.RequestedBy)
+    if (staffId) {
+      if (!map.has(staffId)) {
+        map.set(staffId, [])
+      }
+      map.get(staffId)!.push(record)
+    }
+  })
+
+  return map
 }

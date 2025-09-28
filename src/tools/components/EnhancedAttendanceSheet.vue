@@ -141,8 +141,9 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useDataStore } from '@/stores/dataStore'
 import { useAttendanceStore } from '@/stores/data/attendance'
 import { useAttendanceCorrectionsStore } from '@/stores/data/attendanceCorrections'
+import { useLeaveRecordsStore } from '@/stores/data/leaveRecords'
 import { storeToRefs } from 'pinia'
-import { getLeavesForStaffByField } from '@/composables/useLeaveMapping'
+import { getLeaveRecordsForStaff } from '@/utils/leaveHelpers'
 // (imports already present above)
 import { useDateRange, formatDateLocal, getCurrentMonth, getCurrentYear, getPayablePeriod, formatTimeHHMMSS, calculateWorkingHours, calculateEarlyMinutes } from '@/utils'
 import { getScheduledInTime, getScheduledOutTime, calculateLateMinutes, getHolidayName, isHoliday, isAcademicBreak, getAcademicBreakName, isWeekend, determineAttendanceStatus } from '@/utils'
@@ -169,10 +170,12 @@ const emit = defineEmits<{
 const dataStore = useDataStore()
 const attendanceDataStore = useAttendanceStore()
 const attendanceCorrectionDataStore = useAttendanceCorrectionsStore()
+const leaveStore = useLeaveRecordsStore()
 
 const { staffList, dutyRoster, attendancePolicies } = storeToRefs(dataStore)
 const { logs: attendanceLogsList } = storeToRefs(attendanceDataStore)
 const { corrections: attendanceCorrections } = storeToRefs(attendanceCorrectionDataStore)
+const { syncedRecords: leaveRecords } = storeToRefs(leaveStore)
 
 // Date range
 const { from, to } = useDateRange()
@@ -190,9 +193,7 @@ const endDate = ref(to)
 // const userStore = useUserStore()
 // const { users } = storeToRefs(userStore)
 
-// User lookup by email is disabled due to missing userStore
-
-// Leave mapping by email using shared composable
+// Leave mapping by email using real leave store data
 
 // Setup user lookup: staff.user_id -> user.staffId -> user.email
 import type { User } from '@/types/user'
@@ -201,6 +202,12 @@ const users = ref<User[]>([])
 
 onMounted(async () => {
   users.value = await dataStore.getUserList()
+
+  // Load leave records for the selected staff
+  if (props.selectedUserId) {
+    await leaveStore.loadSyncedLeaveRecords()
+    await refreshData(false)
+  }
 })
 
 const selectedStaff = computed(() => {
@@ -214,38 +221,111 @@ const mappedUserAndEmail = computed(() => {
 })
 
 const allLeaves = computed(() => {
-  if (!mappedUserAndEmail.value.email) return []
-  return getLeavesForStaffByField(mappedUserAndEmail.value.email, 'RequestedBy')
+  if (!mappedUserAndEmail.value.email || !selectedStaff.value) {
+    return []
+  }
+
+  // Use the real leave store data and filter for this staff member
+  const staffLeaves = getLeaveRecordsForStaff(
+    selectedStaff.value,
+    users.value,
+    leaveRecords.value
+  )
+
+  const approvedLeaves = staffLeaves.filter(record => record.Status === 'Complete')
+
+  return approvedLeaves
 })
 
 const leaveDateMap = computed(() => {
   const map: Record<string, string> = {}
+
   for (const leave of allLeaves.value) {
-    if (leave.status !== 'Complete' || !leave.startDate) continue
-    // Fill all dates in the leave range
-    const start = new Date(leave.startDate)
-    const end = leave.endDate ? new Date(leave.endDate) : start
+    if (leave.Status !== 'Complete' || !leave.StartDate) {
+      continue
+    }
+
+    // Parse dates - handle DD/MM/YYYY format from AppSheet
+    let start: Date
+    let end: Date
+
+    try {
+      // Check if date is in DD/MM/YYYY format
+      if (leave.StartDate.includes('/')) {
+        const [day, month, year] = leave.StartDate.split('/')
+        start = new Date(parseInt(year), parseInt(month) - 1, parseInt(day)) // Month is 0-based
+      } else {
+        start = new Date(leave.StartDate)
+      }
+
+      if (leave.EndDate) {
+        if (leave.EndDate.includes('/')) {
+          const [day, month, year] = leave.EndDate.split('/')
+          end = new Date(parseInt(year), parseInt(month) - 1, parseInt(day))
+        } else {
+          end = new Date(leave.EndDate)
+        }
+      } else {
+        end = start
+      }
+
+      // Validate dates
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        continue
+      }
+    } catch {
+      continue
+    }
+
     const cur = new Date(start)
     while (cur <= end) {
       const key = formatDateLocal(cur)
-      map[key] = leave.leaveType
+      map[key] = leave.LeaveType
       cur.setDate(cur.getDate() + 1)
     }
   }
+
   return map
 })
 
 const leaveReasonMap = computed(() => {
   const map: Record<string, string> = {}
   for (const leave of allLeaves.value) {
-    if (leave.status !== 'Complete' || !leave.startDate) continue
-    const start = new Date(leave.startDate)
-    const end = leave.endDate ? new Date(leave.endDate) : start
-    const cur = new Date(start)
-    while (cur <= end) {
-      const key = formatDateLocal(cur)
-      map[key] = leave.reason || ''
-      cur.setDate(cur.getDate() + 1)
+    if (leave.Status !== 'Complete' || !leave.StartDate) continue
+
+    try {
+      // Parse dates - handle DD/MM/YYYY format from AppSheet
+      let start: Date
+      let end: Date
+
+      if (leave.StartDate.includes('/')) {
+        const [day, month, year] = leave.StartDate.split('/')
+        start = new Date(parseInt(year), parseInt(month) - 1, parseInt(day))
+      } else {
+        start = new Date(leave.StartDate)
+      }
+
+      if (leave.EndDate) {
+        if (leave.EndDate.includes('/')) {
+          const [day, month, year] = leave.EndDate.split('/')
+          end = new Date(parseInt(year), parseInt(month) - 1, parseInt(day))
+        } else {
+          end = new Date(leave.EndDate)
+        }
+      } else {
+        end = start
+      }
+
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) continue
+
+      const cur = new Date(start)
+      while (cur <= end) {
+        const key = formatDateLocal(cur)
+        map[key] = leave.Reason || ''
+        cur.setDate(cur.getDate() + 1)
+      }
+    } catch {
+      // Skip invalid dates silently
     }
   }
   return map
@@ -254,19 +334,44 @@ const leaveReasonMap = computed(() => {
 const completeLeaveDateSet = computed(() => {
   const set = new Set<string>()
   for (const leave of allLeaves.value) {
-    if (leave.status !== 'Complete' || !leave.startDate) continue
-    const start = new Date(leave.startDate)
-    const end = leave.endDate ? new Date(leave.endDate) : start
-    const cur = new Date(start)
-    while (cur <= end) {
-      set.add(formatDateLocal(cur))
-      cur.setDate(cur.getDate() + 1)
+    if (leave.Status !== 'Complete' || !leave.StartDate) continue
+
+    try {
+      // Parse dates - handle DD/MM/YYYY format from AppSheet
+      let start: Date
+      let end: Date
+
+      if (leave.StartDate.includes('/')) {
+        const [day, month, year] = leave.StartDate.split('/')
+        start = new Date(parseInt(year), parseInt(month) - 1, parseInt(day))
+      } else {
+        start = new Date(leave.StartDate)
+      }
+
+      if (leave.EndDate) {
+        if (leave.EndDate.includes('/')) {
+          const [day, month, year] = leave.EndDate.split('/')
+          end = new Date(parseInt(year), parseInt(month) - 1, parseInt(day))
+        } else {
+          end = new Date(leave.EndDate)
+        }
+      } else {
+        end = start
+      }
+
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) continue
+
+      const cur = new Date(start)
+      while (cur <= end) {
+        set.add(formatDateLocal(cur))
+        cur.setDate(cur.getDate() + 1)
+      }
+    } catch {
+      // Skip invalid dates silently
     }
   }
   return set
-})
-
-// Generate date range
+})// Generate date range
 const dateRange = computed(() => {
   const dates: string[] = []
   const start = new Date(startDate.value)
@@ -585,48 +690,56 @@ const refreshData = async (forceAll = false) => {
 
   if (forceAll) {
     // Force-refresh entire range (bypass cache)
-    await attendanceDataStore.loadAttendanceLogs(
-      props.selectedUserId,
-      startDate.value,
-      endDate.value,
-      true,
-    )
-    await attendanceCorrectionDataStore.loadCorrections(
-      props.selectedUserId,
-      startDate.value,
-      endDate.value,
-      true,
-    )
+    await Promise.all([
+      attendanceDataStore.loadAttendanceLogs(
+        props.selectedUserId,
+        startDate.value,
+        endDate.value,
+        true,
+      ),
+      attendanceCorrectionDataStore.loadCorrections(
+        props.selectedUserId,
+        startDate.value,
+        endDate.value,
+        true,
+      ),
+      leaveStore.loadSyncedLeaveRecords(undefined, undefined, undefined, true)
+    ])
   } else {
     // Load full range from cache (no force)
-    await attendanceDataStore.loadAttendanceLogs(
-      props.selectedUserId,
-      startDate.value,
-      endDate.value,
-      false,
-    )
-    await attendanceCorrectionDataStore.loadCorrections(
-      props.selectedUserId,
-      startDate.value,
-      endDate.value,
-      false,
-    )
+    await Promise.all([
+      attendanceDataStore.loadAttendanceLogs(
+        props.selectedUserId,
+        startDate.value,
+        endDate.value,
+        false,
+      ),
+      attendanceCorrectionDataStore.loadCorrections(
+        props.selectedUserId,
+        startDate.value,
+        endDate.value,
+        false,
+      ),
+      leaveStore.loadSyncedLeaveRecords()
+    ])
 
     // Force-refresh today's logs if in range (live data)
     const today = formatDateLocal(new Date())
     if (today >= startDate.value && today <= endDate.value) {
-      await attendanceDataStore.loadAttendanceLogs(
-        props.selectedUserId,
-        today,
-        today,
-        true,
-      )
-      await attendanceCorrectionDataStore.loadCorrections(
-        props.selectedUserId,
-        today,
-        today,
-        true,
-      )
+      await Promise.all([
+        attendanceDataStore.loadAttendanceLogs(
+          props.selectedUserId,
+          today,
+          today,
+          true,
+        ),
+        attendanceCorrectionDataStore.loadCorrections(
+          props.selectedUserId,
+          today,
+          today,
+          true,
+        )
+      ])
     }
   }
 }
@@ -696,6 +809,7 @@ const setNormalYear = () => {
 // Watch for staff changes
 watch(() => props.selectedUserId, async () => {
   if (props.selectedUserId) {
+    await leaveStore.loadSyncedLeaveRecords() // Load leave data for new staff
     await refreshData(false)
   }
 })
@@ -710,6 +824,7 @@ watch([startDate, endDate], async () => {
 // Initialize
 onMounted(async () => {
   if (props.selectedUserId) {
+    await leaveStore.loadSyncedLeaveRecords() // Load leave data
     await refreshData(false)
   }
 })

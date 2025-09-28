@@ -1,5 +1,6 @@
 // file: src/services/dataProviders/attendanceLogsProvider.ts
 import { getDB, STORE_KEYS } from '@/services/indexeddb/indexedDBInit'
+// 🔄 MIGRATION TODO: Replace with firebaseApi.attendance when attendance module is fully migrated
 import { fetchAttendanceForUser as fetchFromFirestore } from '@/services/firebaseServices'
 import { convertToDisplayRecords, formatDateUTC } from '@/utils'
 import type { DisplayAttendanceRecord } from '@/types'

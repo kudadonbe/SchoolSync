@@ -1,6 +1,7 @@
 // src/types/api.ts
 
 import type { AttendanceCorrectionLog, StaffAttendanceLog } from './firebaseTypes'
+import type { AppSheetLeaveRecord } from './moeAppSheet'
 
 import type { User } from './user'
 import type { Staff } from './staff'
@@ -33,8 +34,23 @@ export interface AttendanceAPI {
   deleteCorrection(id: string): Promise<{ success: boolean; deleted?: AttendanceCorrectionLog }>
 }
 
+// === Leave API ===
+export interface LeaveAPI {
+  submitLeaveRecord(record: AppSheetLeaveRecord): Promise<string>
+  getLeaveRecords(
+    staffId?: string,
+    startDate?: string,
+    endDate?: string,
+    limit?: number
+  ): Promise<AppSheetLeaveRecord[]>
+  updateLeaveRecord(recordId: string, updates: Partial<AppSheetLeaveRecord>): Promise<AppSheetLeaveRecord>
+  deleteLeaveRecord(recordId: string): Promise<{ success: boolean; deleted?: AppSheetLeaveRecord }>
+  getLeaveRecordById(recordId: string): Promise<AppSheetLeaveRecord | null>
+}
+
 export interface BackendAPI {
   attendance: AttendanceAPI
+  leave: LeaveAPI
   staff?: StaffAPI
   auth?: AuthAPI
   // Add more domains as needed (dutyRoster, users, etc.)

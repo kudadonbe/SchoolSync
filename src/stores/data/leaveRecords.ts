@@ -3,8 +3,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
-// TODO: Import IndexedDB service when created
-// import { leaveRecordsCache } from '@/services/indexeddb/leaveRecords'
+// Firebase services for leave records
+import { api } from '@/services/api'
+// IndexedDB service for leave records
+import { leaveRecordsCache } from '@/services/indexeddb/leave'
 import type { AppSheetLeaveRecord } from '@/types/moeAppSheet'
 
 import { formatDateLocal } from '@/utils'
@@ -56,44 +58,12 @@ export const useLeaveRecordsStore = defineStore(
           console.log('Force refreshing staged records', { userId, startDate, endDate })
         }
 
-        const lastFetchedStr = lastFetched.value[cacheKey] || ''
-        const shouldFetch = force || !lastFetchedStr
+        // Use IndexedDB cache with force option
+        stagedRecords.value = await leaveRecordsCache.getStagedLeaveRecords(userId, startDate, endDate, force)
 
-        if (shouldFetch) {
-          // For now, load from localStorage with filtering
-          const staged = localStorage.getItem('staged_finalized_records')
-          if (staged) {
-            let records: AppSheetLeaveRecord[] = JSON.parse(staged)
-
-            // Apply user filter
-            if (userId) {
-              records = records.filter(r =>
-                r.RequestedBy?.includes(userId) || r.StaffName?.includes(userId)
-              )
-            }
-
-            // Apply date range filter
-            if (startDate || endDate) {
-              records = records.filter(r => {
-                if (!r.RequestedOn) return false
-                const recordDate = r.RequestedOn.split('T')[0]
-                return (
-                  (!startDate || recordDate >= startDate) &&
-                  (!endDate || recordDate <= endDate)
-                )
-              })
-            }
-
-            stagedRecords.value = records
-          } else {
-            stagedRecords.value = []
-          }
-
+        // Update cache timestamp only if we got data
+        if (stagedRecords.value.length > 0 || force) {
           lastFetched.value[cacheKey] = formatDateLocal(new Date())
-        } else {
-          // Use cached data
-          const staged = localStorage.getItem('staged_finalized_records')
-          stagedRecords.value = staged ? JSON.parse(staged) : []
         }
 
         console.log('Loaded staged records:', stagedRecords.value.length, { userId, startDate, endDate, force })
@@ -106,17 +76,28 @@ export const useLeaveRecordsStore = defineStore(
     }
 
     /**
-     * Submit leave record to Firebase
+     * Submit leave record to Firebase backend
      */
     async function submitLeaveToFirebase(record: AppSheetLeaveRecord): Promise<void> {
       try {
-        // TODO: Submit to Firebase
-        // await firebaseServices.submitLeaveRecord(record)
+        // Submit to Firebase
+        const firebaseId = await api.leave.submitLeaveRecord(record)
 
-        // For now, simulate Firebase submission
-        await new Promise(resolve => setTimeout(resolve, 500))
+        // Add Firebase ID to record for tracking
+        const updatedRecord = { ...record, firebaseId }
 
-        console.log('Leave record submitted to Firebase:', record.RequestId)
+        // Update the synced records locally in IndexedDB
+        await leaveRecordsCache.saveSyncedRecord(updatedRecord)
+
+        // Update in-memory state
+        const index = syncedRecords.value.findIndex(r => r.RequestId === record.RequestId)
+        if (index !== -1) {
+          syncedRecords.value[index] = updatedRecord
+        } else {
+          syncedRecords.value.push(updatedRecord)
+        }
+
+        console.log('Leave record submitted to Firebase:', record.RequestId, '-> Firebase ID:', firebaseId)
       } catch (err) {
         console.error('Failed to submit leave to Firebase:', err)
         throw err
@@ -149,66 +130,12 @@ export const useLeaveRecordsStore = defineStore(
           console.log('Force refreshing synced records from Firebase', { userId, startDate, endDate })
         }
 
-        const lastFetchedStr = lastFetched.value[cacheKey] || ''
-        const lastFetchedDate = lastFetchedStr ? new Date(lastFetchedStr) : null
-        const shouldFetch = force || !lastFetchedDate
+        // Use IndexedDB cache with force option
+        syncedRecords.value = await leaveRecordsCache.getSyncedLeaveRecords(userId, startDate, endDate, force)
 
-        // TODO: Try loading from IndexedDB first with filters
-        // const local = await leaveRecordsCache.getSyncedRecords(userId, startDate, endDate)
-        // console.log('Loaded from IndexedDB:', local.length, 'synced records')
-
-        if (shouldFetch) {
-          // TODO: Fetch from Firebase with filters
-          // const freshRecords = await leaveRecordsCache.getSyncedRecords(userId, startDate, endDate, true)
-          // syncedRecords.value = mergeLeaveRecords(syncedRecords.value, freshRecords)
-          // await leaveRecordsCache.saveSyncedRecords(freshRecords)
-
-          // For now, load from localStorage (temporary)
-          const synced = localStorage.getItem('synced_leave_records')
-          let fetchSuccessful = false
-
-          if (synced) {
-            let records: AppSheetLeaveRecord[] = JSON.parse(synced)
-
-            // Apply filters if provided
-            if (userId) {
-              records = records.filter(r =>
-                r.RequestedBy?.includes(userId) || r.StaffName?.includes(userId)
-              )
-            }
-            if (startDate || endDate) {
-              records = records.filter(r => {
-                if (!r.RequestedOn) return false
-                const recordDate = r.RequestedOn.split('T')[0] // Get YYYY-MM-DD part
-                return (
-                  (!startDate || recordDate >= startDate) &&
-                  (!endDate || recordDate <= endDate)
-                )
-              })
-            }
-
-            syncedRecords.value = records
-            fetchSuccessful = true
-          } else {
-            // No data available - possible fetch failure or empty result
-            console.warn('No synced records found - possible fetch failure or empty dataset')
-            syncedRecords.value = []
-            // Don't mark as successful if no data was retrieved
-          }
-
-          // 🛡️ CRITICAL FIX: Only update cache timestamp on successful fetch
-          if (fetchSuccessful) {
-            lastFetched.value[cacheKey] = formatDateLocal(new Date())
-            console.log(`✅ Cache updated for key: ${cacheKey}`)
-          } else {
-            console.warn(`❌ Cache NOT updated due to fetch failure for key: ${cacheKey}`)
-          }
-        } else {
-          // Use cached data - load from localStorage for now
-          const synced = localStorage.getItem('synced_leave_records')
-          if (synced) {
-            syncedRecords.value = JSON.parse(synced)
-          }
+        // Update cache timestamp only if we got data or forced refresh
+        if (syncedRecords.value.length > 0 || force) {
+          lastFetched.value[cacheKey] = formatDateLocal(new Date())
         }
 
         console.log('Loaded synced records:', syncedRecords.value.length, { userId, startDate, endDate, force })
@@ -234,36 +161,11 @@ export const useLeaveRecordsStore = defineStore(
           console.log('Force refreshing archived records from Firebase')
         }
 
-        const lastFetchedStr = lastFetched.value['archivedRecords'] || ''
-        const lastFetchedDate = lastFetchedStr ? new Date(lastFetchedStr) : null
-        const shouldFetch = force || !lastFetchedDate
+        // Use IndexedDB cache
+        archivedRecords.value = await leaveRecordsCache.getArchivedLeaveRecords(force)
 
-        // TODO: Try loading from IndexedDB first
-        // const local = await leaveRecordsCache.getArchivedRecords()
-
-        if (shouldFetch) {
-          // TODO: Fetch from Firebase
-          // const freshRecords = await leaveRecordsCache.getArchivedRecords(true)
-          // archivedRecords.value = freshRecords
-          // await leaveRecordsCache.saveArchivedRecords(freshRecords)
-
-          // For now, load from localStorage (temporary)
-          const archived = localStorage.getItem('blocked_leave_records')
-          if (archived) {
-            archivedRecords.value = JSON.parse(archived)
-          }
-
-          lastFetched.value['archivedRecords'] = formatDateLocal(new Date())
-        } else {
-          // Use cached data
-          // archivedRecords.value = local
-
-          // For now, load from localStorage
-          const archived = localStorage.getItem('blocked_leave_records')
-          if (archived) {
-            archivedRecords.value = JSON.parse(archived)
-          }
-        }
+        // Update cache timestamp
+        lastFetched.value['archivedRecords'] = formatDateLocal(new Date())
 
         console.log('Loaded archived records:', archivedRecords.value.length)
       } catch (err) {
@@ -283,14 +185,11 @@ export const useLeaveRecordsStore = defineStore(
      */
     async function stageLeaveRecord(record: AppSheetLeaveRecord): Promise<void> {
       try {
-        // TODO: Save to IndexedDB
-        // await leaveRecordsCache.saveStagedRecord(record)
+        // Save to IndexedDB
+        await leaveRecordsCache.saveStagedRecord(record)
 
-        // For now, update localStorage
-        const existing = [...stagedRecords.value]
-        existing.push(record)
-        stagedRecords.value = existing
-        localStorage.setItem('staged_finalized_records', JSON.stringify(existing))
+        // Update in-memory state
+        stagedRecords.value.push(record)
 
         console.log('Leave record staged:', record.RequestId)
       } catch (err) {
@@ -316,14 +215,11 @@ export const useLeaveRecordsStore = defineStore(
           isPermanent: false
         }
 
-        // TODO: Save to IndexedDB
-        // await leaveRecordsCache.saveArchivedRecord(archivedEntry)
+        // Save to IndexedDB
+        await leaveRecordsCache.saveArchivedRecord(archivedEntry)
 
-        // For now, update localStorage
-        const existing = [...archivedRecords.value]
-        existing.push(archivedEntry)
-        archivedRecords.value = existing
-        localStorage.setItem('blocked_leave_records', JSON.stringify(existing))
+        // Update in-memory state
+        archivedRecords.value.push(archivedEntry)
 
         console.log('Leave record archived:', record.RequestId)
       } catch (err) {
@@ -345,19 +241,54 @@ export const useLeaveRecordsStore = defineStore(
         if (index !== -1) {
           syncedRecords.value[index] = { ...record }
 
-          // TODO: Update in IndexedDB
-          // await leaveRecordsCache.updateSyncedRecord(record)
+          // Update in IndexedDB
+          await leaveRecordsCache.updateSyncedRecord(record)
 
-          // TODO: Update in Firebase
-          // await firebaseServices.updateLeaveRecord(record)
-
-          // For now, save to localStorage
-          localStorage.setItem('synced_leave_records', JSON.stringify(syncedRecords.value))
+          // Update in Firebase if record has document ID
+          const recordWithId = record as AppSheetLeaveRecord & { id?: string }
+          if (recordWithId.id) {
+            await api.leave.updateLeaveRecord(recordWithId.id, record)
+          }
 
           console.log('Synced record updated:', record.RequestId)
         }
       } catch (err) {
         console.error('Failed to update synced record:', err)
+        throw err
+      }
+    }
+
+    /**
+     * Delete a synced leave record (admin only)
+     */
+    async function deleteSyncedRecord(requestId: string): Promise<void> {
+      try {
+        // Find the record in memory
+        const recordIndex = syncedRecords.value.findIndex(r => r.RequestId === requestId)
+        if (recordIndex === -1) {
+          throw new Error(`Synced record not found: ${requestId}`)
+        }
+
+        const record = syncedRecords.value[recordIndex]
+
+        // Delete from Firebase using the document ID (stored in 'id' field)
+        const recordWithId = record as AppSheetLeaveRecord & { id?: string }
+        if (recordWithId.id) {
+          console.log('Deleting from Firebase with document ID:', recordWithId.id)
+          await api.leave.deleteLeaveRecord(recordWithId.id)
+        } else {
+          console.warn('Record does not have Firebase document ID, skipping Firebase deletion:', recordWithId)
+        }
+
+        // Delete from IndexedDB
+        await leaveRecordsCache.deleteRecord(requestId, 'syncedLeaveRecords')
+
+        // Remove from in-memory state
+        syncedRecords.value.splice(recordIndex, 1)
+
+        console.log('Synced record deleted:', requestId)
+      } catch (err) {
+        console.error('Failed to delete synced record:', err)
         throw err
       }
     }
@@ -372,15 +303,18 @@ export const useLeaveRecordsStore = defineStore(
           throw new Error(`Synced record not found: ${requestId}`)
         }
 
-        const record = syncedRecords.value[recordIndex]
+        // Use IndexedDB to move record between stores
+        const movedRecord = await leaveRecordsCache.moveRecord(
+          requestId,
+          'syncedLeaveRecords',
+          'stagedLeaveRecords'
+        )
 
-        // Remove from synced
-        syncedRecords.value.splice(recordIndex, 1)
-        localStorage.setItem('synced_leave_records', JSON.stringify(syncedRecords.value))
-
-        // Add back to staged
-        stagedRecords.value.push(record)
-        localStorage.setItem('staged_finalized_records', JSON.stringify(stagedRecords.value))
+        if (movedRecord) {
+          // Update in-memory state
+          syncedRecords.value.splice(recordIndex, 1)
+          stagedRecords.value.push(movedRecord)
+        }
 
         console.log('Record moved from synced to staged:', requestId)
       } catch (err) {
@@ -396,12 +330,11 @@ export const useLeaveRecordsStore = defineStore(
       try {
         const index = archivedRecords.value.findIndex(item => item.record.RequestId === requestId)
         if (index !== -1) {
-          archivedRecords.value[index].reason = newReason
+          const updatedEntry = { ...archivedRecords.value[index], reason: newReason }
+          archivedRecords.value[index] = updatedEntry
 
-          // TODO: Update in IndexedDB and Firebase
-
-          // For now, save to localStorage
-          localStorage.setItem('blocked_leave_records', JSON.stringify(archivedRecords.value))
+          // Update in IndexedDB
+          await leaveRecordsCache.saveArchivedRecord(updatedEntry)
 
           console.log('Archived record reason updated:', requestId)
         }
@@ -423,13 +356,15 @@ export const useLeaveRecordsStore = defineStore(
 
         const archivedItem = archivedRecords.value[archiveIndex]
 
-        // Remove from archived
-        archivedRecords.value.splice(archiveIndex, 1)
-        localStorage.setItem('blocked_leave_records', JSON.stringify(archivedRecords.value))
+        // Delete from archived records in IndexedDB
+        await leaveRecordsCache.deleteRecord(requestId, 'archivedLeaveRecords')
 
-        // Add back to staged
+        // Save to staged records in IndexedDB
+        await leaveRecordsCache.saveStagedRecord(archivedItem.record)
+
+        // Update in-memory state
+        archivedRecords.value.splice(archiveIndex, 1)
         stagedRecords.value.push(archivedItem.record)
-        localStorage.setItem('staged_finalized_records', JSON.stringify(stagedRecords.value))
 
         console.log('Record restored from archive to staging:', requestId)
       } catch (err) {
@@ -541,6 +476,7 @@ export const useLeaveRecordsStore = defineStore(
       stageLeaveRecord,
       archiveLeaveRecord,
       updateSyncedRecord,
+      deleteSyncedRecord,
       moveSyncedToStaged,
       updateArchivedReason,
       restoreArchivedRecord,

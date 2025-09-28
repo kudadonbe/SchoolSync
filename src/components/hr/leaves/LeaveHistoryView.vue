@@ -8,8 +8,8 @@
 
     <!-- Search and Filters Section -->
     <div class="p-6 border-b border-gray-200">
-      <!-- Staff Search -->
-      <div class="mb-4">
+      <!-- Staff Search (only show for admin users) -->
+      <div v-if="canSearchAllStaff" class="mb-4">
         <label class="block text-sm font-medium text-gray-700 mb-2">Search Staff</label>
         <div class="relative">
           <input
@@ -37,7 +37,7 @@
       </div>
 
       <!-- Filters Row -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Leave Type Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">Leave Type</label>
@@ -49,20 +49,6 @@
             <option v-for="type in leaveTypes" :key="type.value" :value="type.value">
               {{ type.label }}
             </option>
-          </select>
-        </div>
-
-        <!-- Status Filter -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-          <select
-            v-model="selectedStatus"
-            class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500"
-          >
-            <option value="">All Statuses</option>
-            <option value="Complete">Approved</option>
-            <option value="Pending">Pending</option>
-            <option value="Reject">Rejected</option>
           </select>
         </div>
 
@@ -160,8 +146,11 @@
       <div class="flex justify-between items-center mb-4">
         <h3 class="text-lg font-semibold text-gray-800">
           Leave Records
-          <span v-if="selectedStaffMember" class="text-sm text-gray-500 ml-2">
-            ({{ filteredLeaveRecords.length }} records)
+          <span v-if="canSearchAllStaff && !selectedStaffMember" class="text-sm text-gray-500 ml-2">
+            ({{ filteredLeaveRecords.length }} total records)
+          </span>
+          <span v-else-if="selectedStaffMember" class="text-sm text-gray-500 ml-2">
+            ({{ filteredLeaveRecords.length }} records for {{ selectedStaffMember.name }})
           </span>
         </h3>
         <div class="text-sm text-gray-500">
@@ -169,103 +158,40 @@
         </div>
       </div>
 
-      <!-- Table -->
-      <div class="overflow-x-auto">
-        <table class="w-full border-collapse border border-gray-300 bg-white">
-          <thead class="bg-green-600 text-white">
-            <tr>
-              <th class="border border-gray-300 p-3 text-left text-sm font-medium">Reference No</th>
-              <th class="border border-gray-300 p-3 text-left text-sm font-medium">Leave Type</th>
-              <th class="border border-gray-300 p-3 text-left text-sm font-medium">Start Date</th>
-              <th class="border border-gray-300 p-3 text-left text-sm font-medium">End Date</th>
-              <th class="border border-gray-300 p-3 text-center text-sm font-medium">Days</th>
-              <th class="border border-gray-300 p-3 text-center text-sm font-medium">Status</th>
-              <th class="border border-gray-300 p-3 text-center text-sm font-medium">Applied On</th>
-              <th class="border border-gray-300 p-3 text-center text-sm font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="paginatedRecords.length === 0">
-              <td colspan="8" class="border border-gray-300 p-8 text-center text-gray-500">
-                <div v-if="!selectedStaffMember" class="text-lg flex items-center justify-center">
-                  <UserIcon class="w-6 h-6 mr-2" />
-                  Select a staff member to view their leave history
-                </div>
-                <div v-else class="text-lg flex items-center justify-center">
-                  <DocumentTextIcon class="w-6 h-6 mr-2" />
-                  No leave records found for the selected filters
-                </div>
-              </td>
-            </tr>
-            <tr v-for="record in paginatedRecords" :key="record.id" class="hover:bg-gray-50">
-              <td class="border border-gray-300 p-3 text-sm">{{ record.id }}</td>
-              <td class="border border-gray-300 p-3 text-sm">
-                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
-                  {{ getLeaveTypeLabel(record.leaveType) }}
-                </span>
-              </td>
-              <td class="border border-gray-300 p-3 text-sm">{{ formatDate(record.startDate) }}</td>
-              <td class="border border-gray-300 p-3 text-sm">{{ formatDate(record.endDate) }}</td>
-              <td class="border border-gray-300 p-3 text-center text-sm font-medium">
-                {{ record.durationDays || calculateDuration(record.startDate, record.endDate) }}
-              </td>
-              <td class="border border-gray-300 p-3 text-center">
-                <span
-                  :class="getStatusBadgeClass(record.status)"
-                  class="px-2 py-1 rounded-full text-xs font-medium"
-                >
-                  {{ getStatusLabel(record.status) }}
-                </span>
-              </td>
-              <td class="border border-gray-300 p-3 text-center text-sm">
-                {{ formatDate(record.requestedOn) }}
-              </td>
-              <td class="border border-gray-300 p-3 text-center">
-                <button
-                  @click="viewLeaveDetails(record)"
-                  class="px-3 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600 transition-colors"
-                >
-                  View
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Records Table Component -->
+      <div v-if="filteredLeaveRecords.length > 0">
+        <RecordsTable
+          :records="filteredLeaveRecords"
+          :current-page="currentPage"
+          :total-pages="totalPages"
+          :total-records="filteredLeaveRecords.length"
+          :actions="tableActions"
+          title="Leave History Records"
+          :show-select-column="false"
+          :show-status="true"
+          :show-reason="true"
+          :show-status-summary="false"
+          :show-bulk-actions="false"
+          :page-size="pageSize"
+          empty-state-message="No leave records found for the selected filters."
+          @page-change="handlePageChange"
+          @action-click="handleActionClick"
+        />
       </div>
 
-      <!-- Pagination -->
-      <div v-if="totalPages > 1" class="mt-6 flex justify-between items-center">
-        <div class="text-sm text-gray-600">
-          Page {{ currentPage }} of {{ totalPages }}
+      <!-- Empty State -->
+      <div v-else class="text-center py-12">
+        <div v-if="!selectedStaffMember && canSearchAllStaff" class="text-lg flex items-center justify-center">
+          <DocumentTextIcon class="w-6 h-6 mr-2" />
+          All leave records loaded. Use filters or search to narrow results.
         </div>
-        <div class="flex gap-2">
-          <button
-            @click="currentPage = Math.max(1, currentPage - 1)"
-            :disabled="currentPage === 1"
-            class="px-3 py-1 bg-gray-300 text-gray-700 rounded text-sm hover:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Previous
-          </button>
-          <button
-            v-for="page in visiblePages"
-            :key="page"
-            @click="currentPage = page"
-            :class="[
-              'px-3 py-1 rounded text-sm',
-              page === currentPage
-                ? 'bg-green-500 text-white'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-            ]"
-          >
-            {{ page }}
-          </button>
-          <button
-            @click="currentPage = Math.min(totalPages, currentPage + 1)"
-            :disabled="currentPage === totalPages"
-            class="px-3 py-1 bg-gray-300 text-gray-700 rounded text-sm hover:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Next
-          </button>
+        <div v-else-if="!selectedStaffMember" class="text-lg flex items-center justify-center">
+          <UserIcon class="w-6 h-6 mr-2" />
+          Select a staff member to view their leave history
+        </div>
+        <div v-else class="text-lg flex items-center justify-center">
+          <DocumentTextIcon class="w-6 h-6 mr-2" />
+          No leave records found for the selected filters
         </div>
       </div>
     </div>
@@ -291,15 +217,15 @@
         </button>
       </div>
       <div class="space-y-3 text-sm">
-        <div><strong>Reference No:</strong> {{ selectedLeaveRecord.id }}</div>
-        <div><strong>Staff Name:</strong> {{ selectedLeaveRecord.staffName }}</div>
-        <div><strong>Leave Type:</strong> {{ getLeaveTypeLabel(selectedLeaveRecord.leaveType) }}</div>
-        <div><strong>Duration:</strong> {{ formatDate(selectedLeaveRecord.startDate) }} to {{ formatDate(selectedLeaveRecord.endDate) }}</div>
-        <div><strong>Days:</strong> {{ selectedLeaveRecord.durationDays || calculateDuration(selectedLeaveRecord.startDate, selectedLeaveRecord.endDate) }}</div>
-        <div><strong>Status:</strong> {{ getStatusLabel(selectedLeaveRecord.status) }}</div>
-        <div v-if="selectedLeaveRecord.reason"><strong>Reason:</strong> {{ selectedLeaveRecord.reason }}</div>
-        <div><strong>Applied On:</strong> {{ formatDate(selectedLeaveRecord.requestedOn) }}</div>
-        <div v-if="selectedLeaveRecord.approvedOn"><strong>Approved On:</strong> {{ formatDate(selectedLeaveRecord.approvedOn) }}</div>
+        <div><strong>Reference No:</strong> {{ selectedLeaveRecord.RequestId }}</div>
+        <div><strong>Staff Name:</strong> {{ selectedLeaveRecord.StaffName }}</div>
+        <div><strong>Leave Type:</strong> {{ getLeaveTypeLabel(selectedLeaveRecord.LeaveType) }}</div>
+        <div><strong>Duration:</strong> {{ formatDate(selectedLeaveRecord.StartDate) }} to {{ formatDate(selectedLeaveRecord.EndDate) }}</div>
+        <div><strong>Days:</strong> {{ selectedLeaveRecord.DurationDays || calculateDuration(selectedLeaveRecord.StartDate, selectedLeaveRecord.EndDate) }}</div>
+        <div><strong>Status:</strong> {{ getStatusLabel(selectedLeaveRecord.Status) }}</div>
+        <div v-if="selectedLeaveRecord.Reason"><strong>Reason:</strong> {{ selectedLeaveRecord.Reason }}</div>
+        <div><strong>Applied On:</strong> {{ formatDate(selectedLeaveRecord.RequestedOn) }}</div>
+        <div v-if="selectedLeaveRecord.ApprovedOn"><strong>Approved On:</strong> {{ formatDate(selectedLeaveRecord.ApprovedOn) }}</div>
       </div>
     </div>
   </div>
@@ -309,36 +235,88 @@
 import { ref, computed, onMounted } from 'vue'
 import { useDataStore } from '@/stores/dataStore'
 import { useAuthStore } from '@/stores/authStore'
-import { getLeavesForStaffByField } from '@/composables/useLeaveMapping'
-import { getUserAndEmailForStaff } from '@/composables/useStaffUserEmail'
+import { useLeaveRecordsStore } from '@/stores/data/leaveRecords'
 import type { User } from '@/types/user'
 import CSCLeaveBalanceDashboard from './CSCLeaveBalanceDashboard.vue'
 import { UserIcon, DocumentTextIcon } from '@heroicons/vue/24/outline'
-import type { Staff, NormalizedLeave } from '@/types'
+import type { Staff, AppSheetLeaveRecord } from '@/types'
+import RecordsTable from './RecordsTable.vue'
+import { getLeaveRecordsForStaff } from '@/utils/leaveHelpers'
+
+// Props
+interface Props {
+  staffOnly?: boolean
+}
+const props = withDefaults(defineProps<Props>(), {
+  staffOnly: false
+})
 
 // Stores
 const dataStore = useDataStore()
 const authStore = useAuthStore()
+const leaveStore = useLeaveRecordsStore()
 
 // Reactive state
 const searchQuery = ref('')
 const selectedStaffMember = ref<Staff | null>(null)
 const selectedLeaveType = ref('')
-const selectedStatus = ref('')
 const fromDate = ref('')
 const toDate = ref('')
-const selectedLeaveRecord = ref<NormalizedLeave | null>(null)
+const selectedLeaveRecord = ref<AppSheetLeaveRecord | null>(null)
 const currentPage = ref(1)
 const pageSize = 10
 const showDetailedBalance = ref(false)
 
+// RecordsTable configuration - dynamically include Delete for admin users
+const tableActions = computed(() => {
+  const actions = [
+    {
+      label: 'View Details',
+      class: 'bg-green-50 text-green-800 border border-green-300 hover:bg-green-100 font-medium',
+      action: 'view',
+      tooltip: 'View detailed leave information'
+    }
+  ]
+
+  // Add Delete action for admin users only
+  if (canSearchAllStaff.value) {
+    actions.push({
+      label: 'Delete',
+      class: 'bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 font-medium hover:text-red-900',
+      action: 'delete',
+      tooltip: 'Permanently delete this leave record (Admin only)'
+    })
+  }
+
+  return actions
+})
+
+// Table event handlers
+const handlePageChange = (page: number) => {
+  currentPage.value = page
+}
+
+const handleActionClick = (action: string, index: number) => {
+  const actualIndex = (currentPage.value - 1) * pageSize + index
+  const record = filteredLeaveRecords.value[actualIndex]
+
+  if (action === 'view') {
+    viewLeaveDetails(record)
+  } else if (action === 'delete' && canSearchAllStaff.value) {
+    deleteLeaveRecord(record)
+  }
+}
+
 // Check if user has search permissions
 const canSearchAllStaff = computed(() => {
+  // If staffOnly prop is true, disable search for all staff
+  if (props.staffOnly) return false
+
   const role = authStore.currentUser?.role
   return ['administrator', 'leading_teacher', 'principal', 'developer', 'hr', 'administrative_officer'].includes(role || '')
 })
 
-// Leave types mapping
+// Leave types mapping for new system
 const leaveTypes = [
   { value: 'Family Leave', label: 'Family Responsibility Leave' },
   { value: 'Salaam', label: 'Sick Leave' },
@@ -347,11 +325,7 @@ const leaveTypes = [
   { value: 'Maternity Leave', label: 'Maternity Leave' },
   { value: 'Paternity Leave', label: 'Paternity Leave' },
   { value: 'Hajj', label: 'Hajj Leave' },
-  { value: 'Umra', label: 'Umra Leave' },
-  { value: 'Special Family Health Leave', label: 'Special Family Health Leave' },
-  { value: 'Bereavement Leave', label: 'Bereavement Leave' },
-  { value: 'Suspension', label: 'Suspension' },
-  { value: 'Unpaid Leave', label: 'Unpaid Leave' }
+  { value: 'Umra', label: 'Umra Leave' }
 ]
 
 // Computed properties
@@ -368,30 +342,48 @@ const filteredStaff = computed(() => {
 })
 
 const users = ref<User[]>([])
-onMounted(async () => {
+
+// Load synced leave records from the new leave management system
+const rawLeaveRecords = computed(() => {
+  console.log('🔍 Debug rawLeaveRecords:', {
+    selectedStaff: selectedStaffMember.value,
+    totalSyncedRecords: leaveStore.syncedRecords.length,
+    totalUsers: users.value.length,
+    canSearchAllStaff: canSearchAllStaff.value
+  })
+
+  // For admin users: show all records if no staff is selected, or filtered records if staff is selected
   if (canSearchAllStaff.value) {
-    await dataStore.loadStaffList()
-  } else {
-    // Load current user's data only
-    const staffId = authStore.currentUser?.staffId
-    if (staffId) {
-      await dataStore.loadCurrentStaff(staffId)
-      if (dataStore.currentStaff) {
-        selectedStaffMember.value = dataStore.currentStaff
-      }
+    if (!selectedStaffMember.value) {
+      console.log('✅ Admin user - showing all synced records:', leaveStore.syncedRecords.length)
+      return leaveStore.syncedRecords
+    } else {
+      // Admin selected a specific staff member - filter by that staff
+      const filtered = getLeaveRecordsForStaff(
+        selectedStaffMember.value,
+        users.value,
+        leaveStore.syncedRecords
+      )
+      console.log('✅ Admin user - filtered records for selected staff:', filtered.length, filtered)
+      return filtered
     }
   }
-  users.value = await dataStore.getUserList()
-})
 
-const mappedUserAndEmail = computed(() => {
-  if (!selectedStaffMember.value) return { user: null, email: null }
-  return getUserAndEmailForStaff(selectedStaffMember.value.user_id, users.value)
-})
+  // For staff users: must have a staff member selected (should be auto-selected)
+  if (!selectedStaffMember.value) {
+    console.log('⚠️ Staff user - no staff member selected, returning empty array')
+    return []
+  }
 
-const rawLeaveRecords = computed(() => {
-  if (!mappedUserAndEmail.value.email) return []
-  return getLeavesForStaffByField(mappedUserAndEmail.value.email, 'RequestedBy')
+  // Use helper function for staff-to-leave mapping
+  const filtered = getLeaveRecordsForStaff(
+    selectedStaffMember.value,
+    users.value,
+    leaveStore.syncedRecords
+  )
+
+  console.log('✅ Staff user - filtered records using helper function:', filtered.length, filtered)
+  return filtered
 })
 
 const filteredLeaveRecords = computed(() => {
@@ -399,34 +391,35 @@ const filteredLeaveRecords = computed(() => {
 
   // Filter by leave type
   if (selectedLeaveType.value) {
-    records = records.filter(record => record.leaveType === selectedLeaveType.value)
-  }
-
-  // Filter by status
-  if (selectedStatus.value) {
-    records = records.filter(record => record.status === selectedStatus.value)
+    records = records.filter(record => record.LeaveType === selectedLeaveType.value)
   }
 
   // Filter by date range
   if (fromDate.value) {
     records = records.filter(record => {
-      if (!record.startDate) return false
-      return new Date(record.startDate) >= new Date(fromDate.value)
+      if (!record.StartDate) return false
+      const startDate = record.StartDate.includes('/')
+        ? record.StartDate.split('/').reverse().join('-')
+        : record.StartDate
+      return new Date(startDate) >= new Date(fromDate.value)
     })
   }
 
   if (toDate.value) {
     records = records.filter(record => {
-      if (!record.endDate && !record.startDate) return false
-      const endDate = record.endDate || record.startDate
-      return new Date(endDate!) <= new Date(toDate.value)
+      const endDate = record.EndDate || record.StartDate
+      if (!endDate) return false
+      const formattedEndDate = endDate.includes('/')
+        ? endDate.split('/').reverse().join('-')
+        : endDate
+      return new Date(formattedEndDate) <= new Date(toDate.value)
     })
   }
 
   // Sort by request date (newest first)
   return records.sort((a, b) => {
-    const dateA = new Date(a.requestedOn || '1970-01-01')
-    const dateB = new Date(b.requestedOn || '1970-01-01')
+    const dateA = new Date(a.RequestedOn || '1970-01-01')
+    const dateB = new Date(b.RequestedOn || '1970-01-01')
     return dateB.getTime() - dateA.getTime()
   })
 })
@@ -435,30 +428,13 @@ const leaveStats = computed(() => {
   const records = rawLeaveRecords.value
   return {
     totalLeaves: records.length,
-    approvedLeaves: records.filter(r => r.status === 'Complete').length,
-    pendingLeaves: records.filter(r => r.status === 'Pending').length,
-    rejectedLeaves: records.filter(r => r.status === 'Reject').length
+    approvedLeaves: records.filter(r => r.Status === 'Complete').length,
+    pendingLeaves: records.filter(r => r.Status === 'Pending').length,
+    rejectedLeaves: records.filter(r => r.Status === 'Reject').length
   }
 })
 
 const totalPages = computed(() => Math.ceil(filteredLeaveRecords.value.length / pageSize))
-
-const paginatedRecords = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  const end = start + pageSize
-  return filteredLeaveRecords.value.slice(start, end)
-})
-
-const visiblePages = computed(() => {
-  const pages = []
-  const start = Math.max(1, currentPage.value - 2)
-  const end = Math.min(totalPages.value, start + 4)
-
-  for (let i = start; i <= end; i++) {
-    pages.push(i)
-  }
-  return pages
-})
 
 // Methods
 const selectStaff = (staff: Staff) => {
@@ -469,7 +445,6 @@ const selectStaff = (staff: Staff) => {
 
 const clearFilters = () => {
   selectedLeaveType.value = ''
-  selectedStatus.value = ''
   fromDate.value = ''
   toDate.value = ''
   currentPage.value = 1
@@ -489,18 +464,16 @@ const getStatusLabel = (status: string): string => {
   return statusMap[status] || status
 }
 
-const getStatusBadgeClass = (status: string): string => {
-  const classes: Record<string, string> = {
-    'Complete': 'bg-green-100 text-green-800',
-    'Pending': 'bg-yellow-100 text-yellow-800',
-    'Reject': 'bg-red-100 text-red-800'
-  }
-  return classes[status] || 'bg-gray-100 text-gray-800'
-}
-
 const formatDate = (dateStr: string | null | undefined): string => {
   if (!dateStr) return 'N/A'
   try {
+    // Handle DD/MM/YYYY format from AppSheet data
+    if (dateStr.includes('/')) {
+      const [day, month, year] = dateStr.split('/')
+      const date = new Date(`${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`)
+      return date.toLocaleDateString('en-GB')
+    }
+    // Handle ISO date format
     const date = new Date(dateStr)
     return date.toLocaleDateString('en-GB')
   } catch {
@@ -510,13 +483,22 @@ const formatDate = (dateStr: string | null | undefined): string => {
 
 const calculateDuration = (startDate: string | null | undefined, endDate: string | null | undefined): number => {
   if (!startDate) return 0
-  const start = new Date(startDate)
-  const end = new Date(endDate || startDate)
+
+  const parseDate = (dateStr: string): Date => {
+    if (dateStr.includes('/')) {
+      const [day, month, year] = dateStr.split('/')
+      return new Date(`${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`)
+    }
+    return new Date(dateStr)
+  }
+
+  const start = parseDate(startDate)
+  const end = parseDate(endDate || startDate)
   const diffTime = Math.abs(end.getTime() - start.getTime())
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1
 }
 
-const viewLeaveDetails = (record: NormalizedLeave) => {
+const viewLeaveDetails = (record: AppSheetLeaveRecord) => {
   selectedLeaveRecord.value = record
 }
 
@@ -524,19 +506,95 @@ const closeModal = () => {
   selectedLeaveRecord.value = null
 }
 
-// Initialize
+// Delete leave record (admin only)
+const deleteLeaveRecord = async (record: AppSheetLeaveRecord) => {
+  if (!canSearchAllStaff.value) {
+    console.warn('Delete action not allowed for non-admin users')
+    return
+  }
+
+  const staffName = record.StaffName || 'Unknown Staff'
+  const leaveType = getLeaveTypeLabel(record.LeaveType)
+  const startDate = formatDate(record.StartDate)
+  const endDate = formatDate(record.EndDate)
+
+  const confirmMessage = `⚠️ DELETE LEAVE RECORD ⚠️
+
+Staff: ${staffName}
+Leave Type: ${leaveType}
+Duration: ${startDate} to ${endDate}
+Status: ${getStatusLabel(record.Status)}
+
+This will permanently delete this leave record from the system.
+This action cannot be undone.
+
+Are you sure you want to continue?`
+
+  const confirmDelete = confirm(confirmMessage)
+
+  if (!confirmDelete) return
+
+  try {
+    // Debug: Log the record details before deletion
+    const recordWithId = record as AppSheetLeaveRecord & { id?: string }
+    console.log('🗑️ Attempting to delete record:', {
+      RequestId: record.RequestId,
+      StaffName: record.StaffName,
+      hasFirebaseId: !!recordWithId.id,
+      firebaseId: recordWithId.id
+    })
+    
+    // Delete from the store (which will handle IndexedDB and Firebase)
+    await leaveStore.deleteSyncedRecord(record.RequestId)
+
+    // Force refresh to update the UI
+    await leaveStore.loadSyncedLeaveRecords(undefined, undefined, undefined, true)
+
+    console.log('Leave record deleted successfully:', record.RequestId)
+
+    // Show success message
+    alert(`✅ Leave record deleted successfully!\n\nStaff: ${staffName}\nRecord ID: ${record.RequestId}`)
+  } catch (error) {
+    console.error('Failed to delete leave record:', error)
+    alert(`❌ Failed to delete leave record.\n\nError: ${error instanceof Error ? error.message : 'Unknown error'}\n\nPlease try again.`)
+  }
+}// Initialize
 onMounted(async () => {
-  if (canSearchAllStaff.value) {
-    await dataStore.loadStaffList()
-  } else {
-    // Load current user's data only
-    const staffId = authStore.currentUser?.staffId
-    if (staffId) {
-      await dataStore.loadCurrentStaff(staffId)
-      if (dataStore.currentStaff) {
-        selectedStaffMember.value = dataStore.currentStaff
+  try {
+    // Load staff list if user has permissions
+    if (canSearchAllStaff.value) {
+      await dataStore.loadStaffList()
+    } else {
+      // Load current user's data only (for staff users or when staffOnly is true)
+      const staffId = authStore.currentUser?.staffId
+      if (staffId) {
+        await dataStore.loadCurrentStaff(staffId)
+        if (dataStore.currentStaff) {
+          selectedStaffMember.value = dataStore.currentStaff
+        }
+      } else {
+        // Fallback: try to find staff by matching current user
+        await dataStore.loadStaffList()
+        const currentUserStaff = dataStore.staffList.find(staff =>
+          staff.user_id === authStore.currentUser?.staffId ||
+          staff.name === authStore.currentUser?.displayName
+        )
+        if (currentUserStaff) {
+          selectedStaffMember.value = currentUserStaff
+        }
       }
     }
+
+    // Load users list
+    users.value = await dataStore.getUserList()
+
+    // Load synced leave records from the new leave management system
+    await leaveStore.loadSyncedLeaveRecords()
+    console.log('🚀 Loaded synced leave records:', leaveStore.syncedRecords.length)
+    console.log('📋 Sample records:', leaveStore.syncedRecords.slice(0, 2))
+    console.log('👤 Selected staff member:', selectedStaffMember.value)
+  } catch (error) {
+    console.error('❌ Failed to initialize leave history view:', error)
   }
 })
 </script>

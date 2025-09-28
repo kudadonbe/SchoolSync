@@ -1,5 +1,6 @@
 // src/services/dataProviders/attendanceCorrectionsProvider.ts
 import type { AttendanceCorrectionLog } from '@/types'
+// 🔄 MIGRATION TODO: Replace with firebaseApi.attendance when attendance module is fully migrated
 import { fetchAttendanceCorrectionsForUser } from '@/services/firebaseServices'
 import { getDB, STORE_KEYS } from '@/services/indexeddb/indexedDBInit'
 import { formatDateLocal } from '@/utils'

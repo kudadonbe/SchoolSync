@@ -6,13 +6,16 @@
 // import StaffEditForm from '../test/StaffEditForm.vue';
 // import StaffEditView from '@/views/admin/StaffEditView.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import LeaveSheet from '@/components/hr/leaves/LeaveSheet.vue'
 
 </script>
 
 <template>
   <AdminLayout>
-    <LeaveSheet />
+    <!-- LeaveSheet component has been deleted and replaced by LeaveHistory -->
+    <!-- <LeaveSheet /> -->
+    <div class="p-4 text-center">
+      <p class="text-gray-500">LeaveSheet component removed - use LeaveHistory instead</p>
+    </div>
   </AdminLayout>
 </template>
 

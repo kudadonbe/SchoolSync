@@ -59,7 +59,7 @@
 
         <!-- Leave History Tab -->
         <div v-else-if="activeTab === 'history'" class="p-6">
-          <LeaveHistoryView :staff-only="!canManageLeaves" />
+          <LeaveHistory :staff-only="!canManageLeaves" />
         </div>
       </div>
     </div>
@@ -73,7 +73,7 @@ import { useAuthStore } from '@/stores/authStore'
 import CsvUploadAdmin from '@/components/hr/leaves/CsvUploadAdmin.vue'
 import StagedLeaveRecords from '@/components/hr/leaves/StagedLeaveRecords.vue'
 import BlockedLeaveRecords from '@/components/hr/leaves/BlockedLeaveRecords.vue'
-import LeaveHistoryView from '@/components/hr/leaves/LeaveHistoryView.vue'
+import LeaveHistory from '@/components/hr/leaves/LeaveHistory.vue'
 import { hasPrivilege } from '@/utils/roleHelpers'
 
 // Stores

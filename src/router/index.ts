@@ -77,16 +77,6 @@ const routes: RouteRecordRaw[] = [
       privilegeGroup: 'HR_MANAGEMENT',
     },
   },
-  {
-    path: '/hr/leaves/history',
-    name: 'hr-leaves-history',
-    component: () => import('@/views/admin/LeaveHistoryView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'HR_MANAGEMENT',
-    },
-  },
-
   // ============================================================================
   // ADMIN & MANAGEMENT ROUTES
   // ============================================================================

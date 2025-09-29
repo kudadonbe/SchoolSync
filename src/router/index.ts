@@ -117,6 +117,57 @@ const routes: RouteRecordRaw[] = [
   },
 
   // ============================================================================
+  // SETTINGS ROUTES
+  // ============================================================================
+  // Privilege-based settings accessible to different user roles
+
+  {
+    path: '/settings',
+    name: 'settings-main',
+    component: () => import('@/views/settings/SettingsMainView.vue'),
+    meta: {
+      requiresAuth: true,
+      // No specific privilege - all authenticated users can access settings
+    },
+  },
+  {
+    path: '/settings/data-management',
+    name: 'settings-data-management',
+    component: () => import('@/views/settings/DataManagementView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ATTENDANCE_MANAGEMENT', // Users who can manage attendance can view data state
+    },
+  },
+  {
+    path: '/settings/preferences',
+    name: 'settings-preferences',
+    component: () => import('@/views/settings/UserPreferencesView.vue'),
+    meta: {
+      requiresAuth: true,
+      // No specific privilege - all authenticated users can manage preferences
+    },
+  },
+  {
+    path: '/settings/system',
+    name: 'settings-system',
+    component: () => import('@/views/settings/SystemSettingsView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'SYSTEM_SETTINGS',
+    },
+  },
+  {
+    path: '/settings/developer-tools',
+    name: 'settings-developer-tools',
+    component: () => import('@/tools/views/DeveloperDashboard.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+    },
+  },
+
+  // ============================================================================
   // ATTENDANCE & TIME TRACKING ROUTES
   // ============================================================================
   // Staff attendance management and time tracking features

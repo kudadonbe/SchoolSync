@@ -23,7 +23,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key === 'D') {
     event.preventDefault()
     if (hasPrivilege(userRole.value, 'DEVELOPMENT_ACCESS')) {
-      router.push('/tools')
+      router.push('/settings/developer-tools')
     }
   }
 }
@@ -157,25 +157,20 @@ const navigation = computed(() => {
                 </MenuItem>
 
                 <MenuItem v-slot="{ active }">
-                <a href="#"
+                <a href="#" @click="close"
                   :class="[active ? 'bg-green-100 dark:bg-gray-700 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 dark:text-green-400']">Your
                   Profile</a>
                 </MenuItem>
                 <MenuItem v-slot="{ active }">
-                <RouterLink to="/admin/settings" @click="close"
+                <div @click="router.push('/settings'); close()"
+                  class="cursor-pointer"
                   :class="[active ? 'bg-green-100 dark:bg-gray-700 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 dark:text-green-400']">
-                  Settings</RouterLink>
-                </MenuItem>
-
-                <!-- Developer Tools (show for users with development access) -->
-                <MenuItem v-if="hasPrivilege(userRole, 'DEVELOPMENT_ACCESS')" v-slot="{ active }">
-                <RouterLink to="/tools" @click="close"
-                  :class="[active ? 'bg-green-100 dark:bg-gray-700 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 dark:text-green-400 font-medium']">
-                  Developer Tools</RouterLink>
+                  Settings
+                </div>
                 </MenuItem>
 
                 <MenuItem v-slot="{ active }">
-                <div @click="authStore.logout"
+                <div @click="authStore.logout; close()"
                   :class="[active ? 'bg-green-100 dark:bg-gray-700 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 dark:text-green-400']">Sign
                   out</div>
                 </MenuItem>
@@ -191,11 +186,6 @@ const navigation = computed(() => {
         <RouterLink v-for="item in navigation" :key="item.name" as="a" :to="item.href" @click="close" :class="[route.path === item.href ? 'bg-green-900 dark:bg-gray-900 text-white' : 'text-green-300 dark:text-gray-300 hover:bg-green-700 dark:hover:bg-gray-700 hover:text-white',
           'block rounded-md px-3 py-2 text-base font-medium']" :aria-current="item.name ? 'page' : undefined">{{
             item.name }}</RouterLink>
-
-        <!-- Developer Tools for mobile -->
-        <RouterLink v-if="hasPrivilege(userRole, 'DEVELOPMENT_ACCESS')" to="/tools" @click="close"
-          :class="[route.path === '/tools' ? 'bg-green-900 dark:bg-gray-900 text-white' : 'text-green-300 dark:text-gray-300 hover:bg-green-700 dark:hover:bg-gray-700 hover:text-white',
-            'block rounded-md px-3 py-2 text-base font-medium']">Developer Tools</RouterLink>
       </div>
     </DisclosurePanel>
   </Disclosure>

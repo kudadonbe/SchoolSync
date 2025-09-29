@@ -1,36 +1,36 @@
 <template>
-  <div class="bg-white rounded-lg shadow-md">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md">
     <!-- Header -->
-    <div class="bg-green-600 text-white p-4 rounded-t-lg">
+    <div class="bg-green-600 dark:bg-gray-700 text-white p-4 rounded-t-lg">
       <h2 class="text-xl font-semibold">Staff Leave History Management</h2>
-      <p class="text-green-100 text-sm mt-1">Search, filter, and manage staff leave records</p>
+      <p class="text-green-100 dark:text-gray-300 text-sm mt-1">Search, filter, and manage staff leave records</p>
     </div>
 
     <!-- Search and Filters Section -->
-    <div class="p-6 border-b border-gray-200">
+    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
       <!-- Staff Search (only show for admin users) -->
       <div v-if="canSearchAllStaff" class="mb-4">
-        <label class="block text-sm font-medium text-gray-700 mb-2">Search Staff</label>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Search Staff</label>
         <div class="relative">
           <input
             v-model="searchQuery"
             type="text"
             placeholder="Search staff by name..."
-            class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
           />
           <!-- Search Dropdown -->
           <div
             v-if="searchQuery && filteredStaff.length > 0"
-            class="absolute w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-60 overflow-y-auto z-50"
+            class="absolute w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg mt-1 max-h-60 overflow-y-auto z-50"
           >
             <div
               v-for="staff in filteredStaff"
               :key="staff.user_id"
               @click="selectStaff(staff)"
-              class="p-3 hover:bg-green-50 cursor-pointer border-b border-gray-100 last:border-b-0"
+              class="p-3 hover:bg-green-50 dark:hover:bg-green-900/20 cursor-pointer border-b border-gray-100 dark:border-gray-700 last:border-b-0"
             >
-              <div class="font-medium">{{ staff.name }}</div>
-              <div class="text-sm text-gray-500">{{ staff.position }} - ID: {{ staff.user_id }}</div>
+              <div class="font-medium text-gray-900 dark:text-gray-100">{{ staff.name }}</div>
+              <div class="text-sm text-gray-500 dark:text-gray-400">{{ staff.position }} - ID: {{ staff.user_id }}</div>
             </div>
           </div>
         </div>
@@ -40,10 +40,10 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Leave Type Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Leave Type</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Leave Type</label>
           <select
             v-model="selectedLeaveType"
-            class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500"
+            class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
           >
             <option value="">All Leave Types</option>
             <option v-for="type in leaveTypes" :key="type.value" :value="type.value">
@@ -54,20 +54,20 @@
 
         <!-- Date Range -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">From Date</label>
           <input
             v-model="fromDate"
             type="date"
-            class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500"
+            class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">To Date</label>
           <input
             v-model="toDate"
             type="date"
-            class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500"
+            class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
           />
         </div>
       </div>
@@ -76,7 +76,7 @@
       <div class="mt-4">
         <button
           @click="clearFilters"
-          class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition-colors text-sm"
+          class="px-4 py-2 bg-gray-500 dark:bg-gray-600 text-white rounded-md hover:bg-gray-600 dark:hover:bg-gray-700 transition-colors text-sm"
         >
           Clear Filters
         </button>
@@ -84,41 +84,41 @@
     </div>
 
     <!-- Selected Staff Info & Leave Balance -->
-    <div v-if="selectedStaffMember" class="p-6 bg-gray-50 border-b border-gray-200">
+    <div v-if="selectedStaffMember" class="p-6 bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Staff Details -->
         <div>
-          <h3 class="text-lg font-semibold text-gray-800 mb-3">Staff Details</h3>
-          <div class="bg-white p-4 rounded-lg shadow-sm">
+          <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">Staff Details</h3>
+          <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
             <div class="grid grid-cols-2 gap-3 text-sm">
-              <div><span class="font-medium text-gray-600">Name:</span> {{ selectedStaffMember.name }}</div>
-              <div><span class="font-medium text-gray-600">ID:</span> {{ selectedStaffMember.user_id }}</div>
-              <div><span class="font-medium text-gray-600">Position:</span> {{ selectedStaffMember.position }}</div>
-              <div><span class="font-medium text-gray-600">Department:</span> {{ selectedStaffMember.department }}</div>
+              <div><span class="font-medium text-gray-600 dark:text-gray-400">Name:</span> <span class="text-gray-900 dark:text-gray-100">{{ selectedStaffMember.name }}</span></div>
+              <div><span class="font-medium text-gray-600 dark:text-gray-400">ID:</span> <span class="text-gray-900 dark:text-gray-100">{{ selectedStaffMember.user_id }}</span></div>
+              <div><span class="font-medium text-gray-600 dark:text-gray-400">Position:</span> <span class="text-gray-900 dark:text-gray-100">{{ selectedStaffMember.position }}</span></div>
+              <div><span class="font-medium text-gray-600 dark:text-gray-400">Department:</span> <span class="text-gray-900 dark:text-gray-100">{{ selectedStaffMember.department }}</span></div>
             </div>
           </div>
         </div>
 
         <!-- Leave Balance Summary -->
         <div>
-          <h3 class="text-lg font-semibold text-gray-800 mb-3">Leave Balance & Usage</h3>
-          <div class="bg-white p-4 rounded-lg shadow-sm">
+          <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">Leave Balance & Usage</h3>
+          <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
             <div class="grid grid-cols-2 gap-4 text-sm">
-              <div class="text-center p-3 bg-blue-50 rounded-lg">
-                <div class="text-2xl font-bold text-blue-600">{{ leaveStats.totalLeaves }}</div>
-                <div class="text-gray-600">Total Leaves</div>
+              <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ leaveStats.totalLeaves }}</div>
+                <div class="text-gray-600 dark:text-gray-400">Total Leaves</div>
               </div>
-              <div class="text-center p-3 bg-green-50 rounded-lg">
-                <div class="text-2xl font-bold text-green-600">{{ leaveStats.approvedLeaves }}</div>
-                <div class="text-gray-600">Approved</div>
+              <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                <div class="text-2xl font-bold text-green-600 dark:text-green-400">{{ leaveStats.approvedLeaves }}</div>
+                <div class="text-gray-600 dark:text-gray-400">Approved</div>
               </div>
-              <div class="text-center p-3 bg-yellow-50 rounded-lg">
-                <div class="text-2xl font-bold text-yellow-600">{{ leaveStats.pendingLeaves }}</div>
-                <div class="text-gray-600">Pending</div>
+              <div class="text-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{{ leaveStats.pendingLeaves }}</div>
+                <div class="text-gray-600 dark:text-gray-400">Pending</div>
               </div>
-              <div class="text-center p-3 bg-red-50 rounded-lg">
-                <div class="text-2xl font-bold text-red-600">{{ leaveStats.rejectedLeaves }}</div>
-                <div class="text-gray-600">Rejected</div>
+              <div class="text-center p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                <div class="text-2xl font-bold text-red-600 dark:text-red-400">{{ leaveStats.rejectedLeaves }}</div>
+                <div class="text-gray-600 dark:text-gray-400">Rejected</div>
               </div>
             </div>
 
@@ -126,7 +126,7 @@
             <div class="mt-4 text-center">
               <button
                 @click="showDetailedBalance = !showDetailedBalance"
-                class="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors text-sm"
+                class="px-4 py-2 bg-green-500 dark:bg-green-600 text-white rounded-md hover:bg-green-600 dark:hover:bg-green-700 transition-colors text-sm"
               >
                 {{ showDetailedBalance ? 'Hide' : 'Show' }} CSC Leave Balance Details
               </button>
@@ -137,23 +137,23 @@
     </div>
 
     <!-- Detailed Leave Balance Dashboard -->
-    <div v-if="selectedStaffMember && showDetailedBalance" class="p-6 bg-gray-50 border-b border-gray-200">
+    <div v-if="selectedStaffMember && showDetailedBalance" class="p-6 bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
       <CSCLeaveBalanceDashboard :staff="selectedStaffMember" />
     </div>
 
     <!-- Leave History Table -->
     <div class="p-6">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-semibold text-gray-800">
+        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200">
           Leave Records
-          <span v-if="canSearchAllStaff && !selectedStaffMember" class="text-sm text-gray-500 ml-2">
+          <span v-if="canSearchAllStaff && !selectedStaffMember" class="text-sm text-gray-500 dark:text-gray-400 ml-2">
             ({{ filteredLeaveRecords.length }} total records)
           </span>
-          <span v-else-if="selectedStaffMember" class="text-sm text-gray-500 ml-2">
+          <span v-else-if="selectedStaffMember" class="text-sm text-gray-500 dark:text-gray-400 ml-2">
             ({{ filteredLeaveRecords.length }} records for {{ selectedStaffMember.name }})
           </span>
         </h3>
-        <div class="text-sm text-gray-500">
+        <div class="text-sm text-gray-500 dark:text-gray-400">
           Showing {{ Math.min(currentPage * pageSize, filteredLeaveRecords.length) }} of {{ filteredLeaveRecords.length }} records
         </div>
       </div>
@@ -204,28 +204,28 @@
     @click="closeModal"
   >
     <div
-      class="bg-white p-6 rounded-lg shadow-lg max-w-lg w-full mx-4"
+      class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-lg w-full mx-4"
       @click.stop
     >
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-semibold">Leave Details</h3>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Leave Details</h3>
         <button
           @click="closeModal"
-          class="text-gray-500 hover:text-gray-700 text-xl font-bold"
+          class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-xl font-bold"
         >
           ×
         </button>
       </div>
-      <div class="space-y-3 text-sm">
-        <div><strong>Reference No:</strong> {{ selectedLeaveRecord.RequestId }}</div>
-        <div><strong>Staff Name:</strong> {{ selectedLeaveRecord.StaffName }}</div>
-        <div><strong>Leave Type:</strong> {{ getLeaveTypeLabel(selectedLeaveRecord.LeaveType) }}</div>
-        <div><strong>Duration:</strong> {{ formatDate(selectedLeaveRecord.StartDate) }} to {{ formatDate(selectedLeaveRecord.EndDate) }}</div>
-        <div><strong>Days:</strong> {{ selectedLeaveRecord.DurationDays || calculateDuration(selectedLeaveRecord.StartDate, selectedLeaveRecord.EndDate) }}</div>
-        <div><strong>Status:</strong> {{ getStatusLabel(selectedLeaveRecord.Status) }}</div>
-        <div v-if="selectedLeaveRecord.Reason"><strong>Reason:</strong> {{ selectedLeaveRecord.Reason }}</div>
-        <div><strong>Applied On:</strong> {{ formatDate(selectedLeaveRecord.RequestedOn) }}</div>
-        <div v-if="selectedLeaveRecord.ApprovedOn"><strong>Approved On:</strong> {{ formatDate(selectedLeaveRecord.ApprovedOn) }}</div>
+      <div class="space-y-3 text-sm text-gray-900 dark:text-gray-100">
+        <div><strong class="text-gray-700 dark:text-gray-300">Reference No:</strong> {{ selectedLeaveRecord.RequestId }}</div>
+        <div><strong class="text-gray-700 dark:text-gray-300">Staff Name:</strong> {{ selectedLeaveRecord.StaffName }}</div>
+        <div><strong class="text-gray-700 dark:text-gray-300">Leave Type:</strong> {{ getLeaveTypeLabel(selectedLeaveRecord.LeaveType) }}</div>
+        <div><strong class="text-gray-700 dark:text-gray-300">Duration:</strong> {{ formatDate(selectedLeaveRecord.StartDate) }} to {{ formatDate(selectedLeaveRecord.EndDate) }}</div>
+        <div><strong class="text-gray-700 dark:text-gray-300">Days:</strong> {{ selectedLeaveRecord.DurationDays || calculateDuration(selectedLeaveRecord.StartDate, selectedLeaveRecord.EndDate) }}</div>
+        <div><strong class="text-gray-700 dark:text-gray-300">Status:</strong> {{ getStatusLabel(selectedLeaveRecord.Status) }}</div>
+        <div v-if="selectedLeaveRecord.Reason"><strong class="text-gray-700 dark:text-gray-300">Reason:</strong> {{ selectedLeaveRecord.Reason }}</div>
+        <div><strong class="text-gray-700 dark:text-gray-300">Applied On:</strong> {{ formatDate(selectedLeaveRecord.RequestedOn) }}</div>
+        <div v-if="selectedLeaveRecord.ApprovedOn"><strong class="text-gray-700 dark:text-gray-300">Approved On:</strong> {{ formatDate(selectedLeaveRecord.ApprovedOn) }}</div>
       </div>
     </div>
   </div>
@@ -543,7 +543,7 @@ Are you sure you want to continue?`
       hasFirebaseId: !!recordWithId.id,
       firebaseId: recordWithId.id
     })
-    
+
     // Delete from the store (which will handle IndexedDB and Firebase)
     await leaveStore.deleteSyncedRecord(record.RequestId)
 

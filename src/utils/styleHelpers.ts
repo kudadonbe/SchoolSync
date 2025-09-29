@@ -80,25 +80,25 @@ export function getAttendanceRowClass(record: DailyContextualRecord): string {
 export function getAttendanceTableRowClass(record: DailyContextualRecord): string {
   switch (record.status) {
     case 'leave':
-      return 'bg-yellow-50 border-b border-yellow-300'
+      return 'bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-300 dark:border-yellow-800'
     case 'holiday':
-      return 'bg-red-50 border-b border-red-300 opacity-80' // Red for all holidays
+      return 'bg-red-50 dark:bg-red-900/20 border-b border-red-300 dark:border-red-800 opacity-80' // Red for all holidays
     case 'academic_break':
-      return 'bg-sky-50 border-b border-sky-300' // Sky blue for academic breaks
+      return 'bg-sky-50 dark:bg-sky-900/20 border-b border-sky-300 dark:border-sky-800' // Sky blue for academic breaks
     case 'weekend':
-      return 'bg-red-50 border-b border-red-300 opacity-80' // Red for weekends
+      return 'bg-red-50 dark:bg-red-900/20 border-b border-red-300 dark:border-red-800 opacity-80' // Red for weekends
     case 'late':
-      return 'bg-amber-50 border-b border-amber-300'
+      return 'bg-amber-50 dark:bg-amber-900/20 border-b border-amber-300 dark:border-amber-800'
     case 'absent':
-      return 'bg-red-50 border-b border-red-300'
+      return 'bg-red-50 dark:bg-red-900/20 border-b border-red-300 dark:border-red-800'
     case 'no_record':
-      return 'bg-gray-50 border-b border-gray-300'
+      return 'bg-gray-50 dark:bg-gray-900/20 border-b border-gray-300 dark:border-gray-700'
     case 'future':
-      return 'bg-gray-50 border-b border-gray-300'
+      return 'bg-gray-50 dark:bg-gray-900/20 border-b border-gray-300 dark:border-gray-700'
     case 'present':
-      return 'bg-gray-50 border-b border-gray-300'
+      return 'bg-gray-50 dark:bg-gray-900/20 border-b border-gray-300 dark:border-gray-700'
     default:
-      return 'hover:bg-gray-50 border-b border-transparent'
+      return 'hover:bg-gray-50 dark:hover:bg-gray-800 border-b border-transparent dark:border-transparent'
   }
 }
 
@@ -109,17 +109,17 @@ export function getAttendanceTableRowClass(record: DailyContextualRecord): strin
  */
 export function getAttendanceStatusBadgeClass(status: string): string {
   const classes = {
-    present: 'bg-green-100 text-green-800',
-    late: 'bg-amber-100 text-amber-800',
-    absent: 'bg-red-100 text-red-800',
-    no_record: 'bg-gray-100 text-gray-800',
-    leave: 'bg-yellow-100 text-yellow-800',
-    holiday: 'bg-red-100 text-red-800 opacity-80', // Red for holidays
-    weekend: 'bg-red-100 text-red-800 opacity-80',
-    future: 'bg-gray-100 text-gray-800',
-    academic_break: 'bg-blue-100 text-blue-800' // Blue for academic breaks
+    present: 'bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-400',
+    late: 'bg-amber-100 dark:bg-amber-900/20 text-amber-800 dark:text-amber-400',
+    absent: 'bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-400',
+    no_record: 'bg-gray-100 dark:bg-gray-900/20 text-gray-800 dark:text-gray-400',
+    leave: 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-400',
+    holiday: 'bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-400 opacity-80', // Red for holidays
+    weekend: 'bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-400 opacity-80',
+    future: 'bg-gray-100 dark:bg-gray-900/20 text-gray-800 dark:text-gray-400',
+    academic_break: 'bg-blue-100 dark:bg-blue-900/20 text-blue-800 dark:text-blue-400' // Blue for academic breaks
   }
-  return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800'
+  return classes[status as keyof typeof classes] || 'bg-gray-100 dark:bg-gray-900/20 text-gray-800 dark:text-gray-400'
 }
 
 /**

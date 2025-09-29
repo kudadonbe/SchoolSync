@@ -20,7 +20,6 @@
             </svg>
             Development Tools
           </h2>
-
           <div class="grid gap-4">
             <router-link
               v-for="tool in developmentTools"

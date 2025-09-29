@@ -124,8 +124,8 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/attendance',
     name: 'staff-attendance',
-    // component: () => import('@/views/admin/AttendanceView.vue'),
-    component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
+    component: () => import('@/views/admin/AttendanceView.vue'),
+    // component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
     meta: {
       requiresAuth: true,
       privilegeGroup: 'ATTENDANCE_MANAGEMENT',
@@ -201,6 +201,18 @@ const routes: RouteRecordRaw[] = [
       requiresAuth: true,
       privilegeGroup: 'DEVELOPMENT_ACCESS',
       title: 'Theme & Style Test'
+    }
+  },
+
+  // Dark mode debugging
+  {
+    path: '/tools/dark-mode-debug',
+    name: 'DarkModeDebug',
+    component: () => import('@/tools/components/DarkModeDebug.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      title: 'Dark Mode Debug'
     }
   },
 

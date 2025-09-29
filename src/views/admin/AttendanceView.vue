@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import AdminLayout from '@/layouts/AdminLayout.vue'
-import EnhancedAttendanceSheet from '@/tools/components/EnhancedAttendanceSheet.vue'
+import EnhancedAttendanceSheet from '@/components/hr/attendance/EnhancedAttendanceSheet.vue'
 
 // Handle user selection state
 const selectedUserId = ref<string | null>(null)

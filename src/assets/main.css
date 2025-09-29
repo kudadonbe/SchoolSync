@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Configure class-based dark mode for Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* 
  * Load all custom Dhivehi fonts
  * Vite will process these font URLs correctly

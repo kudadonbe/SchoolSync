@@ -5,7 +5,6 @@ import { onMounted, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useDataStore } from '@/stores/dataStore'
-import AdminLayout from '@/layouts/AdminLayout.vue'
 
 const dataStore = useDataStore()
 const { staffList } = storeToRefs(dataStore)
@@ -36,7 +35,6 @@ const goToCreate = () => {
 </script>
 
 <template>
-  <AdminLayout>
     <h1 class="text-2xl font-bold mb-4">Staff Management</h1>
     <button @click="refreshStaffList" class="bg-blue-500 text-white px-2 py-2 mr-2 rounded text-sm hover:bg-blue-700 cursor-pointer"  type="button">Refresh Staff List</button>
     <button @click="goToCreate" class="bg-green-500 text-white px-2 py-2 mr-2 rounded text-sm hover:bg-green-700 cursor-pointer"  type="button">Add New Staff</button>
@@ -73,5 +71,4 @@ const goToCreate = () => {
         </tbody>
       </table>
     </div>
-  </AdminLayout>
 </template>

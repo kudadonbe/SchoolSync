@@ -13,6 +13,7 @@ import AttendanceCorrectionLog from "@/components/hr/attendance/AttendanceCorrec
 
 import { useAttendanceStore } from '@/stores/data/attendance';
 import { useAttendanceCorrectionsStore } from '@/stores/data/attendanceCorrections';
+import AdminLayout from "@/layouts/AdminLayout.vue";
 
 
 const attendanceCorrectionDataStore = useAttendanceCorrectionsStore()
@@ -85,6 +86,7 @@ const btnMouseOver =
 </script>
 
 <template>
+  <AdminLayout>
   <div class="p-6 max-w-6xl mx-auto">
     <h1 class="text-3xl font-semibold text-rose-700 mb-6">Attendance Issues</h1>
 
@@ -127,4 +129,5 @@ const btnMouseOver =
       <AttendanceCorrectionLog :selected-user-id="selectedUserId" :start-date="startDate" :end-date="endDate" />
     </div>
   </div>
+  </AdminLayout>
 </template>

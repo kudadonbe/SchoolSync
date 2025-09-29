@@ -3,6 +3,7 @@ import { ref, computed } from "vue";
 import { useAuthStore } from '@/stores/authStore';
 import AttendanceDayDetails from '@/components/hr/attendance/AttendanceDayDetails.vue';
 import StaffInfo from '@/components/StaffInfo.vue';
+import AdminLayout from "@/layouts/AdminLayout.vue";
 
 const authStore = useAuthStore()
 
@@ -16,6 +17,7 @@ const updateUser = (userId: string) => {
 
 </script>
 <template>
+  <AdminLayout>
   <div class="p-6 max-w-6xl mx-auto">
     <h1 class="text-3xl font-semibold text-rose-700 mb-6">Attendance Day Records</h1>
     <!-- Staff Info -->
@@ -28,4 +30,5 @@ const updateUser = (userId: string) => {
       <AttendanceDayDetails :selectedUserId="selectedUserId" />
     </div>
   </div>
+  </AdminLayout>
 </template>

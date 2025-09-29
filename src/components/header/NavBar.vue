@@ -157,9 +157,10 @@ const navigation = computed(() => {
                 </MenuItem>
 
                 <MenuItem v-slot="{ active }">
-                <a href="#" @click="close"
+                <div @click="router.push('/profile'); close()"
+                  class="cursor-pointer"
                   :class="[active ? 'bg-green-100 dark:bg-gray-700 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 dark:text-green-400']">Your
-                  Profile</a>
+                  Profile</div>
                 </MenuItem>
                 <MenuItem v-slot="{ active }">
                 <div @click="router.push('/settings'); close()"
@@ -170,8 +171,8 @@ const navigation = computed(() => {
                 </MenuItem>
 
                 <MenuItem v-slot="{ active }">
-                <div @click="authStore.logout; close()"
-                  :class="[active ? 'bg-green-100 dark:bg-gray-700 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 dark:text-green-400']">Sign
+                <div @click="authStore.logout(); close()"
+                  :class="[active ? 'bg-green-100 dark:bg-gray-700 outline-hidden' : '', 'block px-4 py-2 text-sm text-green-700 dark:text-green-400 cursor-pointer']">Sign
                   out</div>
                 </MenuItem>
               </MenuItems>

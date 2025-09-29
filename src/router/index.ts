@@ -119,52 +119,68 @@ const routes: RouteRecordRaw[] = [
   // ============================================================================
   // SETTINGS ROUTES
   // ============================================================================
-  // Privilege-based settings accessible to different user roles
+  // Privilege-based settings accessible to different user roles with new layout
 
   {
     path: '/settings',
-    name: 'settings-main',
-    component: () => import('@/views/settings/SettingsMainView.vue'),
+    component: () => import('@/views/settings/SettingsLayoutView.vue'),
     meta: {
       requiresAuth: true,
-      // No specific privilege - all authenticated users can access settings
     },
+    children: [
+      {
+        path: '',
+        name: 'settings-main',
+        component: () => import('@/views/settings/SettingsMainView.vue'),
+      },
+      {
+        path: 'profile',
+        name: 'settings-profile',
+        component: () => import('@/views/settings/UserProfileView.vue'),
+      },
+      {
+        path: 'data-management',
+        name: 'settings-data-management',
+        component: () => import('@/views/settings/DataManagementView.vue'),
+        meta: {
+          privilegeGroup: 'ATTENDANCE_MANAGEMENT', // Users who can manage attendance can view data state
+        },
+      },
+      {
+        path: 'preferences',
+        name: 'settings-preferences',
+        component: () => import('@/views/settings/UserPreferencesView.vue'),
+      },
+      {
+        path: 'security',
+        name: 'settings-security',
+        component: () => import('@/views/settings/SecuritySettingsView.vue'),
+        meta: {
+          privilegeGroup: 'SYSTEM_SETTINGS',
+        },
+      },
+      {
+        path: 'system',
+        name: 'settings-system',
+        component: () => import('@/views/settings/SystemSettingsView.vue'),
+        meta: {
+          privilegeGroup: 'SYSTEM_SETTINGS',
+        },
+      },
+      {
+        path: 'developer-tools',
+        name: 'settings-developer-tools',
+        component: () => import('@/views/settings/DeveloperToolsView.vue'),
+        meta: {
+          privilegeGroup: 'DEVELOPMENT_ACCESS',
+        },
+      },
+    ],
   },
   {
-    path: '/settings/data-management',
-    name: 'settings-data-management',
-    component: () => import('@/views/settings/DataManagementView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'ATTENDANCE_MANAGEMENT', // Users who can manage attendance can view data state
-    },
-  },
-  {
-    path: '/settings/preferences',
-    name: 'settings-preferences',
-    component: () => import('@/views/settings/UserPreferencesView.vue'),
-    meta: {
-      requiresAuth: true,
-      // No specific privilege - all authenticated users can manage preferences
-    },
-  },
-  {
-    path: '/settings/system',
-    name: 'settings-system',
-    component: () => import('@/views/settings/SystemSettingsView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'SYSTEM_SETTINGS',
-    },
-  },
-  {
-    path: '/settings/developer-tools',
-    name: 'settings-developer-tools',
-    component: () => import('@/tools/views/DeveloperDashboard.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'DEVELOPMENT_ACCESS',
-    },
+    path: '/profile',
+    name: 'user-profile',
+    redirect: '/settings/profile', // Redirect old profile route to settings
   },
 
   // ============================================================================

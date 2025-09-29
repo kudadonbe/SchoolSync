@@ -2,6 +2,41 @@
 
 This document defines the coding standards, UI/UX preferences, and architectural patterns for the SchoolSync project. **All contributors and AI assistants must follow these guidelines.**
 
+## 🎯 SchoolSync Product Vision
+
+### Commercial SaaS Platform
+SchoolSync is being developed as a **commercial SaaS platform** for educational institutions worldwide, with multi-tenancy support and white-label customization capabilities.
+
+**Target Market**: Private schools, charter schools, international institutions, and training centers globally, with regional expertise in Maldivian/Islamic educational systems.
+
+### Dashboard Terminology (Professional Standard)
+**CRITICAL**: Always use "Dashboard" instead of "Portal" for all user interfaces:
+- ✅ **Administrative Dashboard** (not Admin Portal)
+- ✅ **Teacher Dashboard** (not Teacher Portal) 
+- ✅ **Parent Dashboard** (not Parent Portal)
+- ✅ **Student Dashboard** (not Student Portal)
+- ✅ **Technical Console** (for system configuration)
+
+**Rationale**: "Dashboard" is industry-standard terminology that aligns with user expectations, provides SEO/marketing benefits, and matches modern educational software conventions.
+
+### Platform Architecture
+```
+SchoolSync Platform:
+├── Public Website (marketing/information)
+├── Parent Dashboard (child progress, communication, payments)
+├── Student Dashboard (grades, assignments, resources)
+├── Teacher Dashboard (class management, attendance, grading)
+├── Administrative Dashboard (HR, staff, financial management)
+└── Technical Console (system config, monitoring, development)
+```
+
+### Multi-Tenancy Features
+- **School-specific domains**: schoolname.schoolsync.app
+- **Custom branding**: Per-school logos, colors, themes
+- **Subscription tiers**: Feature sets based on pricing plans
+- **Data isolation**: Secure separation between institutions
+- **Regional support**: Maldivian/Islamic calendar, Dhivehi language
+
 ## 🚫 UI/UX Restrictions
 
 ### NO Emojis Policy
@@ -12,10 +47,104 @@ This document defines the coding standards, UI/UX preferences, and architectural
 
 ### Visual Design Principles
 - Clean, professional interface
-- Consistent use of Tailwind CSS classes
-- Dark mode support for all components
+- Mobile-first responsive design approach
+- Dark mode support for all components (MANDATORY)
 - Accessibility-first approach (proper ARIA labels, keyboard navigation)
 - No decorative elements that don't serve a functional purpose
+- Touch-friendly interfaces for mobile devices
+
+## 📱 Mobile-First Design Standards
+
+### Responsive Design Requirements
+**CRITICAL**: All components must be mobile-friendly from the start
+- **Mobile-first approach**: Design for mobile, enhance for desktop
+- **Touch targets**: Minimum 44px for all interactive elements
+- **Readable text**: Minimum 16px font size on mobile
+- **Thumb-friendly navigation**: Bottom navigation for mobile when applicable
+- **Gesture support**: Swipe, pinch, tap interactions where appropriate
+
+### Layout Breakpoints (Tailwind CSS)
+```css
+/* Mobile-first breakpoints */
+sm: 640px   /* Small devices (landscape phones) */
+md: 768px   /* Medium devices (tablets) */
+lg: 1024px  /* Large devices (desktop) */
+xl: 1280px  /* Extra large devices */
+2xl: 1536px /* 2X Extra large devices */
+```
+
+### Mobile Layout Patterns
+- **Collapsible sidebars** that become slide-out drawers on mobile
+- **Stack layouts** on mobile, side-by-side on desktop
+- **Bottom navigation** for primary actions on mobile
+- **Edge gestures** for secondary navigation (left edge swipe)
+- **Progressive disclosure** - show essential info first
+
+### Mobile Component Examples
+```vue
+<!-- Mobile-responsive button -->
+<button class="w-full sm:w-auto px-4 py-3 sm:py-2 text-base sm:text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+  Mobile Friendly Button
+</button>
+
+<!-- Mobile-responsive grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  <!-- Auto-stacks on mobile, multi-column on larger screens -->
+</div>
+
+<!-- Mobile navigation pattern -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t sm:hidden">
+  <!-- Bottom nav for mobile, hidden on desktop -->
+</nav>
+```
+
+## 🌙 Dark Mode Standards
+
+### Dark Mode Requirements
+**MANDATORY**: Every component must support dark mode
+- **Automatic detection**: Respect user's system preference
+- **Manual toggle**: Provide dark mode switch in settings
+- **Consistent colors**: Use Tailwind's dark mode variants
+- **Proper contrast**: Ensure WCAG accessibility standards
+- **Test both modes**: Every feature must work in both light and dark
+
+### Dark Mode Color Palette
+```css
+/* Light mode */
+bg-white text-gray-900
+bg-gray-50 text-gray-800
+bg-gray-100 text-gray-700
+
+/* Dark mode equivalents */
+dark:bg-gray-800 dark:text-white
+dark:bg-gray-900 dark:text-gray-100
+dark:bg-gray-700 dark:text-gray-200
+```
+
+### Dark Mode Component Pattern
+```vue
+<template>
+  <!-- Always include both light and dark variants -->
+  <div class="bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Title</h2>
+    <p class="text-gray-600 dark:text-gray-300">Description text</p>
+    
+    <!-- Buttons with dark mode support -->
+    <button class="px-4 py-2 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 text-white rounded-lg transition-colors">
+      Action Button
+    </button>
+  </div>
+</template>
+```
+
+### Dark Mode Testing Checklist
+- ✅ All text is readable in both modes
+- ✅ All interactive elements have proper hover states
+- ✅ Icons and SVGs work in both modes
+- ✅ Form inputs have proper styling
+- ✅ Focus states are visible in both modes
+- ✅ Loading states and animations work
+- ✅ Charts and data visualizations are readable
 
 ## 🏗️ Architecture Standards
 
@@ -70,38 +199,72 @@ meta: {
 
 ## 🎨 Styling Standards
 
-### Tailwind CSS Classes
-- Use utility-first approach
-- Consistent spacing: `p-4`, `m-6`, `gap-4`
-- Color scheme: Green primary (`green-800`, `green-700`, etc.)
-- Dark mode: Always include dark mode variants
-- Responsive design: Use responsive breakpoints (`sm:`, `lg:`, etc.)
+### Tailwind CSS Requirements
+- **Mobile-first utility approach**: Start with mobile styles, add responsive variants
+- **Consistent spacing**: `p-4`, `m-6`, `gap-4` with responsive variants (`sm:p-6`, `lg:p-8`)
+- **Color scheme**: Green primary (`green-600`, `green-700`, `green-800`)
+- **Dark mode**: MANDATORY dark mode variants for every component
+- **Responsive design**: Use responsive breakpoints for all layouts
 
-
-### Button Interactivity
-- **Always add `cursor-pointer` to all buttons for clear interactivity.**
-- Example:
-  ```vue
-  <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors cursor-pointer">
-    Button Text
-  </button>
-  ```
-
-### Component Styling Patterns
+### Mobile-Responsive Component Patterns
 ```vue
-<!-- Card Pattern -->
-<div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-  <!-- Content -->
+<!-- Mobile-first Card Pattern -->
+<div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 sm:p-6 w-full sm:w-auto">
+  <!-- Content stacks on mobile, flexible on desktop -->
 </div>
 
-<!-- Button Pattern -->
-<button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors cursor-pointer">
-  Button Text
+<!-- Mobile-first Button Pattern -->
+<button class="w-full sm:w-auto px-4 py-3 sm:py-2 text-base sm:text-sm bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 text-white rounded-lg transition-colors cursor-pointer">
+  Action Button
 </button>
 
-<!-- Input Pattern -->
-<input class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500" />
+<!-- Mobile-friendly Input Pattern -->
+<input class="w-full px-4 py-3 sm:py-2 text-base sm:text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400" />
+
+<!-- Responsive Grid Pattern -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+  <!-- Auto-responsive grid that stacks on mobile -->
+</div>
+
+<!-- Mobile Navigation Pattern -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 sm:hidden z-50">
+  <!-- Bottom navigation for mobile, hidden on desktop -->
+</nav>
 ```
+
+### Touch-Friendly Interactive Elements
+- **Minimum touch target**: 44px × 44px for all clickable elements
+- **Generous padding**: Extra padding on mobile for easier tapping
+- **Clear hover states**: Visible feedback for touch interactions
+- **Disabled states**: Clear visual indication when elements are disabled
+
+### Layout Component Standards
+```vue
+<!-- Mobile-responsive layout pattern -->
+<div class="flex flex-col lg:flex-row min-h-screen">
+  <!-- Sidebar: full-width drawer on mobile, fixed sidebar on desktop -->
+  <aside class="lg:w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
+    <!-- Sidebar content -->
+  </aside>
+  
+  <!-- Main content: full-width on mobile, flexible on desktop -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto">
+    <!-- Page content -->
+  </main>
+</div>
+```
+
+### Button Interactivity Standards
+- **Always add `cursor-pointer`** for clear interactivity
+- **Touch-friendly sizing** on mobile devices
+- **Consistent hover/focus states** across light and dark modes
+- **Loading states** with proper accessibility
+
+### Performance Considerations
+- **Responsive images**: Use `srcset` and appropriate sizes
+- **Lazy loading**: Implement for images and heavy components
+- **Minimal bundle size**: Tree-shake unused Tailwind classes
+- **Fast touch response**: Avoid 300ms click delay with proper viewport meta
 
 ## 📁 File Organization
 

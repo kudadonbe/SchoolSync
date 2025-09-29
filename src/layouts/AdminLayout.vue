@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useResponsiveLayout } from '@/composables/useResponsiveLayout'
 import AdminSidebar from '@/components/AdminSidebar.vue'
+import AdminMobileLayout from './AdminMobileLayout.vue'
+
+// Responsive layout detection
+const { isMobile } = useResponsiveLayout()
 
 // Sidebar collapse state for maximum screen space
 const sidebarCollapsed = ref(false)
@@ -11,8 +16,13 @@ const toggleSidebar = () => {
 </script>
 
 <template>
-  <!-- Admin Layout - Optimized for large data tables with collapsible sidebar -->
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
+  <!-- Mobile Layout -->
+  <AdminMobileLayout v-if="isMobile">
+    <slot />
+  </AdminMobileLayout>
+
+  <!-- Desktop Layout -->
+  <div v-else class="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
 
     <!-- AdminSidebar Component - Clean integration -->
     <div
@@ -90,6 +100,41 @@ const toggleSidebar = () => {
     18. Keyboard shortcuts for power users
     19. Data refresh indicators and auto-refresh options
     20. Context menus for row-level actions
+
+    SCHOOLSYNC PRODUCT ARCHITECTURE (Commercial SaaS):
+
+    DASHBOARD TERMINOLOGY (Professional Standard):
+    ✅ Use "Dashboard" instead of "Portal" for all user interfaces
+    ✅ Industry-standard terminology aligns with user expectations
+    ✅ SEO/Marketing friendly - users search for "school dashboard"
+
+    SchoolSync Platform Structure:
+    • 🌐 Public Website (marketing/information)
+    • 👨‍👩‍👧‍👦 Parent Dashboard (child progress, communication, payments)
+    • 🎓 Student Dashboard (grades, assignments, resources)
+    • 👨‍🏫 Teacher Dashboard (class management, attendance, grading)
+    • 🏢 Administrative Dashboard (HR, staff, financial management)
+    • ⚙️ Technical Console (system config, monitoring, development)
+
+    MULTI-TENANCY CONSIDERATIONS:
+    • School-specific domains: schoolname.schoolsync.app
+    • Custom branding per school (logos, colors, themes)
+    • Configurable features based on subscription tiers
+    • Data isolation and security between schools
+    • Scalable infrastructure for multiple institutions
+
+    TARGET MARKET:
+    • Private schools, charter schools, training centers
+    • Small-medium educational institutions
+    • International schools (Maldivian schools globally)
+    • Regional focus with local language support (Dhivehi)
+
+    COMPETITIVE ADVANTAGES:
+    • Vue 3 + TypeScript + Firebase stack
+    • Progressive Web App (no app store needed)
+    • Offline-first architecture
+    • Regional/cultural expertise (Islamic calendar, local compliance)
+    • Complete stakeholder solution in one platform
   -->
 </template>
 

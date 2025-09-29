@@ -14,6 +14,7 @@ defineProps<{
 // Emit event for expanding sidebar when collapsed
 const emit = defineEmits<{
   expand: []
+  navigate: []
 }>()
 
 const authStore = useAuthStore()
@@ -39,6 +40,11 @@ const handleSignOut = async () => {
 // Handle collapsed sidebar click to expand
 const handleExpandClick = () => {
   emit('expand')
+}
+
+// Handle navigation click
+const handleNavigation = () => {
+  emit('navigate')
 }
 </script>
 
@@ -68,6 +74,7 @@ const handleExpandClick = () => {
           v-for="item in visibleNavItems"
           :key="item.id"
           :to="item.route"
+          @click="handleNavigation"
           :class="[
             isRouteActive(item)
               ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-300 border-r-2 border-green-500'
@@ -88,6 +95,7 @@ const handleExpandClick = () => {
           v-for="item in visibleNavItems"
           :key="`collapsed-${item.id}`"
           :to="item.route"
+          @click="handleNavigation"
           :class="[
             isRouteActive(item)
               ? 'bg-green-50 dark:bg-green-900 text-green-600 dark:text-green-300'

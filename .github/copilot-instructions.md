@@ -3,6 +3,39 @@
 ## Project Overview
 SchoolSync is a Vue 3 + TypeScript school management system with Firebase backend and offline-first architecture. The system handles staff attendance tracking, HR management, and administrative functions with a privilege-based access control system.
 
+**Commercial Product Vision**: SchoolSync is being developed as a commercial SaaS platform for educational institutions worldwide, with multi-tenancy support and white-label customization capabilities.
+
+## SchoolSync Platform Architecture
+
+### Dashboard Terminology (Professional Standard)
+**CRITICAL**: Always use "Dashboard" instead of "Portal" for all user interfaces:
+- ✅ Administrative Dashboard (not Admin Portal)
+- ✅ Teacher Dashboard (not Teacher Portal) 
+- ✅ Parent Dashboard (not Parent Portal)
+- ✅ Student Dashboard (not Student Portal)
+- ✅ Technical Console (for system configuration)
+
+**Rationale**: "Dashboard" is industry-standard terminology that aligns with user expectations, provides SEO/marketing benefits, and matches modern educational software conventions.
+
+### Multi-Portal Platform Structure
+```
+SchoolSync Platform:
+├── Public Website (marketing/information)
+├── Parent Dashboard (child progress, communication, payments)
+├── Student Dashboard (grades, assignments, resources)
+├── Teacher Dashboard (class management, attendance, grading)
+├── Administrative Dashboard (HR, staff, financial management)
+└── Technical Console (system config, monitoring, development)
+```
+
+### Commercial SaaS Considerations
+- **Multi-tenancy**: School-specific domains (schoolname.schoolsync.app)
+- **Custom branding**: Per-school logos, colors, themes
+- **Subscription tiers**: Feature sets based on pricing plans
+- **Data isolation**: Secure separation between institutions
+- **Regional focus**: Maldivian/Islamic calendar, Dhivehi language support
+- **Target market**: Private schools, charter schools, international institutions
+
 ## Development Workflow
 
 ### Essential First Steps

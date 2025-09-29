@@ -26,6 +26,20 @@
 - **Tailwind CSS** with dark mode support
 - **Professional UI** - no decorative elements
 - **Accessibility-first** approach
+- **Dashboard terminology** - Use "Dashboard" not "Portal" for all user interfaces
+
+## 🏢 SchoolSync Product Context:
+**Commercial SaaS Platform**: SchoolSync is a multi-tenant educational management system being developed for commercial sale to schools worldwide.
+
+**Dashboard Architecture**:
+- Administrative Dashboard (HR, staff, financial management)
+- Teacher Dashboard (class management, attendance, grading)
+- Parent Dashboard (child progress, communication, payments)
+- Student Dashboard (grades, assignments, resources) 
+- Technical Console (system configuration, monitoring)
+- Public Website (marketing, information)
+
+**Key Features**: Multi-tenancy, custom branding per school, subscription tiers, regional/cultural support (Maldivian schools, Islamic calendar, Dhivehi language).
 
 ## 📋 Before ANY Code Changes:
 1. Read `PROJECT_STYLE_GUIDE.md` in root directory

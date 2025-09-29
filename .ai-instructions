@@ -27,6 +27,23 @@
 - **Professional UI** - no decorative elements
 - **Accessibility-first** approach
 - **Dashboard terminology** - Use "Dashboard" not "Portal" for all user interfaces
+- **Layout-View-Component pattern** - MANDATORY for all features
+- **Mobile-first design** - All components must be responsive
+- **Context-aware layouts** - Each user type has dedicated layout
+
+## 🏗️ MANDATORY Architecture Pattern:
+**Layout-View-Component Pattern** (Follow exactly):
+```
+Layout (Shell) → View (Controller) → Components (Features)
+AdminLayout.vue → AttendanceView.vue → AttendanceSheet.vue
+```
+
+**Domain Organization** (Follow exactly):
+```
+src/views/admin/hr/     ← HR domain views
+src/components/hr/      ← HR domain components  
+src/layouts/AdminLayout.vue ← Admin shell
+```
 
 ## 🏢 SchoolSync Product Context:
 **Commercial SaaS Platform**: SchoolSync is a multi-tenant educational management system being developed for commercial sale to schools worldwide.

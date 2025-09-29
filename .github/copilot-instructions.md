@@ -51,6 +51,32 @@ SchoolSync Platform:
 
 ## Architecture Patterns
 
+### Layout-View-Component Pattern (MANDATORY)
+**CRITICAL**: Follow this exact pattern for all new features:
+```
+Layout (Shell + Navigation) → View (Page Controller) → Components (Features)
+AdminLayout.vue → AttendanceView.vue → AttendanceSheet.vue
+```
+
+**Implementation Rules**:
+- **Layouts**: Handle navigation, shell UI, and user context
+- **Views**: Page controllers with data coordination and routing logic
+- **Components**: Reusable business logic and UI elements
+
+### Context-Aware Layout System
+**CRITICAL**: Each user context has its own layout:
+- **PublicLayout**: Marketing website with public navigation (unguarded routes)
+- **AdminLayout**: Administrative interface with domain-based navigation
+- **TeacherLayout**: Teacher-focused interface and navigation
+- **ParentLayout**: Parent-focused interface for child monitoring
+- **StudentLayout**: Student-focused interface for learning
+
+### Multi-Role User Navigation
+**CRITICAL**: Users can have multiple roles (teacher + parent, admin + parent):
+- **UserDropdown**: Shows all accessible dashboards based on user privileges
+- **Context switching**: No logout required between public website and dashboards
+- **Public routes**: Always accessible to everyone (logged in or not)
+
 ### Privilege-Based Access Control (NOT Roles)
 **Critical**: Use privilege groups from `src/utils/roleHelpers.ts`, never hardcoded role arrays.
 
@@ -93,14 +119,28 @@ Main stores follow this pattern:
 ```
 src/
 ├── components/          # Shared UI components
-│   └── hr/attendance/   # Feature-specific components
-├── tools/               # Developer tools (requires DEVELOPMENT_ACCESS)
-│   ├── components/      # Tool-specific components  
-│   └── views/           # Tool pages
-├── views/
-│   ├── admin/          # Admin-only views
-│   └── public/         # Public-facing views
-└── layouts/            # Layout wrapper components
+│   ├── shared/          # Cross-domain components (DataTable, Modal)
+│   ├── hr/              # HR domain components
+│   │   ├── attendance/  # Attendance-specific components
+│   │   ├── leaves/      # Leave management components
+│   │   └── staff/       # Staff management components
+│   └── forms/           # Form components
+├── views/               # Page controllers by domain
+│   ├── admin/           # Administrative dashboard views
+│   │   └── hr/          # HR domain views
+│   ├── teacher/         # Teacher dashboard views
+│   ├── parent/          # Parent dashboard views
+│   ├── student/         # Student dashboard views
+│   └── public/          # Public website views
+├── layouts/             # Layout wrapper components
+│   ├── AdminLayout.vue  # Administrative dashboard shell
+│   ├── TeacherLayout.vue # Teacher dashboard shell
+│   ├── ParentLayout.vue  # Parent dashboard shell
+│   ├── StudentLayout.vue # Student dashboard shell
+│   └── PublicLayout.vue  # Public website shell
+└── tools/               # Developer tools (requires DEVELOPMENT_ACCESS)
+    ├── components/      # Tool-specific components  
+    └── views/           # Tool pages
 ```
 
 ## Technical Conventions

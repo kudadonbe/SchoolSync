@@ -2,6 +2,14 @@
 
 This document defines the coding standards, UI/UX preferences, and architectural patterns for the SchoolSync project. **All contributors and AI assistants must follow these guidelines.**
 
+## 📚 Related Documentation
+
+- **[UX/UI Architecture Decisions](./docs/UX-UI-ARCHITECTURE.md)** - Design system and user experience architecture
+- **[Database Schema](./docs/firebase-collections.md)** - Firebase collections and data structure
+- **[Contributing Guidelines](./CONTRIBUTING.md)** - How to contribute to the project
+
+---
+
 ## 🎯 SchoolSync Product Vision
 
 ### Commercial SaaS Platform
@@ -148,6 +156,46 @@ dark:bg-gray-700 dark:text-gray-200
 
 ## 🏗️ Architecture Standards
 
+### Layout-View-Component Pattern (MANDATORY)
+**CRITICAL**: Follow this exact pattern for all new features:
+```
+Layout (Shell + Navigation) → View (Page Controller) → Components (Features)
+AdminLayout.vue → AttendanceView.vue → AttendanceSheet.vue
+```
+
+**Implementation Rules**:
+- **Layouts**: Handle navigation, shell UI, and user context switching
+- **Views**: Page controllers with data coordination, routing logic, and component orchestration
+- **Components**: Reusable business logic, UI elements, and feature-specific functionality
+
+### Context-Aware Layout System
+**CRITICAL**: Each user context has its own dedicated layout:
+- **PublicLayout**: Marketing website with public navigation (routes: `/`, `/about`, `/notice-board`)
+- **AdminLayout**: Administrative interface with domain-based navigation (routes: `/admin/*`)
+- **TeacherLayout**: Teacher-focused interface (routes: `/teacher/*`)
+- **ParentLayout**: Parent-focused interface (routes: `/parent/*`)
+- **StudentLayout**: Student-focused interface (routes: `/student/*`)
+
+### Multi-Role Navigation System
+**CRITICAL**: Users can access multiple dashboards based on their roles:
+- **UserDropdown component**: Shows all accessible dashboards for current user
+- **Context switching**: Seamless transitions without logout requirement
+- **Public routes**: Always accessible (unguarded) - no authentication required
+- **Dashboard routes**: Guarded by privilege-based access control
+
+### Domain-Based Organization
+**CRITICAL**: Organize features by business domain:
+```
+/admin (Main administrative dashboard)
+├── /admin/hr/ (Human Resources domain)
+│   ├── /admin/hr/attendance (Staff attendance management)
+│   ├── /admin/hr/leaves (Leave request management)
+│   └── /admin/hr/staff (Staff directory and profiles)
+├── /admin/finance/ (Finance domain - future)
+├── /admin/procurement/ (Procurement domain - future)
+└── /admin/system/ (System administration)
+```
+
 ### Vue 3 Composition API
 - Always use `<script setup lang="ts">` syntax
 - Prefer composition functions over Options API
@@ -161,14 +209,46 @@ dark:bg-gray-700 dark:text-gray-200
 - Guard routes using the privilege system from `@/utils/roleHelpers`
 
 ### Component Organization
+**CRITICAL**: Follow domain-based structure for scalability:
 ```
 src/
-├── components/           # Shared UI components
-├── tools/
-│   ├── components/      # Tool-specific components
-│   └── views/           # Tool pages and dashboards
-├── views/               # Main application views
-└── layouts/             # Layout components
+├── components/           # Feature components by domain
+│   ├── shared/           # Cross-domain components
+│   │   ├── DataTable.vue # Reusable data table
+│   │   ├── Modal.vue     # Reusable modal
+│   │   └── UserDropdown.vue # Multi-role navigation
+│   ├── hr/               # HR domain components
+│   │   ├── attendance/   # Attendance-specific
+│   │   │   ├── AttendanceSheet.vue
+│   │   │   └── AttendanceSummary.vue
+│   │   ├── leaves/       # Leave management
+│   │   │   ├── LeaveRequestForm.vue
+│   │   │   └── LeaveApprovalQueue.vue
+│   │   └── staff/        # Staff management
+│   │       ├── StaffList.vue
+│   │       └── StaffProfile.vue
+│   └── forms/            # Form components
+├── views/                # Page controllers by domain
+│   ├── admin/            # Administrative dashboard
+│   │   ├── DashboardView.vue
+│   │   └── hr/           # HR domain views
+│   │       ├── HrDashboardView.vue
+│   │       ├── AttendanceView.vue
+│   │       ├── LeaveManagementView.vue
+│   │       └── StaffManagementView.vue
+│   ├── teacher/          # Teacher dashboard
+│   ├── parent/           # Parent dashboard
+│   ├── student/          # Student dashboard
+│   └── public/           # Public website
+├── layouts/              # Layout shells
+│   ├── AdminLayout.vue   # Admin interface shell
+│   ├── TeacherLayout.vue # Teacher interface shell
+│   ├── ParentLayout.vue  # Parent interface shell
+│   ├── StudentLayout.vue # Student interface shell
+│   └── PublicLayout.vue  # Public website shell
+└── tools/                # Developer tools
+    ├── components/       # Tool-specific components
+    └── views/            # Tool pages and dashboards
 ```
 
 ## 🔐 Access Control System
@@ -347,7 +427,45 @@ All development tools should be under `/tools` route with:
 
 ## 📋 Code Review Checklist
 
-Before submitting any code:
+Before submitting any code, verify ALL these requirements:
+
+### **Architecture Compliance**
+- [ ] **Layout-View-Component pattern** followed correctly
+- [ ] **Proper domain organization** (views in `/admin/hr/`, components in `/hr/attendance/`)
+- [ ] **Context-aware layout** used (AdminLayout, TeacherLayout, etc.)
+- [ ] **Multi-role navigation** considered (UserDropdown integration)
+
+### **Mobile-First Design**
+- [ ] **Responsive design** implemented (mobile → desktop enhancement)
+- [ ] **Touch targets** minimum 44px for interactive elements
+- [ ] **Mobile layouts** tested on small screens (320px minimum)
+- [ ] **Progressive disclosure** used for complex data on mobile
+
+### **Professional UI Standards**
+- [ ] **NO emojis** anywhere in code, UI, or comments
+- [ ] **Dashboard terminology** used (not "Portal")
+- [ ] **Dark mode variants** included for all components
+- [ ] **Professional color scheme** (green primary theme)
+- [ ] **Accessibility** standards met (ARIA labels, keyboard navigation)
+
+### **Technical Requirements**
+- [ ] **Vue 3 Composition API** with `<script setup lang="ts">` syntax
+- [ ] **TypeScript strict** compliance (no `any` types)
+- [ ] **Privilege groups** used (not hardcoded role arrays)
+- [ ] **Import order** follows established pattern
+- [ ] **Unused imports** removed
+
+### **Component Standards**
+- [ ] **Props and events** properly typed with TypeScript interfaces
+- [ ] **Composables** used for reusable logic
+- [ ] **Error handling** implemented with user-friendly messages
+- [ ] **Loading states** provided for async operations
+
+### **Documentation Requirements**
+- [ ] **Component purpose** clear from name and structure
+- [ ] **UX/UI decisions** align with `/docs/UX-UI-ARCHITECTURE.md`
+- [ ] **Code comments** explain business logic (no emojis)
+- [ ] **README updates** if new features added
 - [ ] No emojis anywhere in the code or UI
 - [ ] Uses privilege groups, not hardcoded roles
 - [ ] Follows TypeScript best practices

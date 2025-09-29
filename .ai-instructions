@@ -31,6 +31,49 @@
 - **Mobile-first design** - All components must be responsive
 - **Context-aware layouts** - Each user type has dedicated layout
 
+## 🎨 ICON USAGE REQUIREMENTS:
+**MANDATORY for all AI assistants working on SchoolSync:**
+
+### Icon Priority System (FOLLOW EXACTLY):
+1. **PRIMARY**: Use Heroicons (`@heroicons/vue/24/outline` or `/24/solid`)
+2. **SECONDARY**: Custom SVGs in `src/assets/icons/` (when Heroicons unavailable)
+3. **NEVER**: Use emojis, icon fonts, or external icon libraries
+
+### Implementation Rules:
+```vue
+<!-- ✅ CORRECT: Heroicons usage -->
+<script setup lang="ts">
+import { UserGroupIcon, CheckIcon } from '@heroicons/vue/24/outline'
+</script>
+<template>
+  <UserGroupIcon class="h-5 w-5 text-gray-600 dark:text-gray-300" />
+</template>
+
+<!-- ✅ CORRECT: useIcons composable -->
+<script setup lang="ts">
+import { useIcons, type IconName } from '@/composables/useIcons'
+const { getIcon } = useIcons()
+</script>
+<template>
+  <component :is="getIcon('users')" class="h-6 w-6" />
+</template>
+
+<!-- ❌ WRONG: Never use emojis -->
+<div>📝 Status</div> <!-- FORBIDDEN -->
+<span>✓ Complete</span> <!-- FORBIDDEN -->
+```
+
+### Sizing Standards:
+- Small: `h-4 w-4` (form inputs, inline)
+- Medium: `h-5 w-5` (buttons, navigation)
+- Large: `h-6 w-6` (headers, primary actions)
+- Extra Large: `h-8 w-8` (feature cards)
+
+### Accessibility Requirements:
+- Standalone icons: Include `aria-label`
+- Decorative icons: Use `aria-hidden="true"`
+- Always test dark mode compatibility
+
 ## 🏗️ MANDATORY Architecture Pattern:
 **Layout-View-Component Pattern** (Follow exactly):
 ```

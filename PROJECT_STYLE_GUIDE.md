@@ -53,6 +53,98 @@ SchoolSync Platform:
 - Use SVG icons, Heroicons, or CSS-based visual elements instead
 - Replace any existing emojis with appropriate alternatives
 
+### Icon and SVG Usage Standards
+**CRITICAL**: Follow these guidelines for all icon usage in SchoolSync
+
+#### 1. Icon Priority System
+- **PRIMARY**: Use Heroicons from `@heroicons/vue/24/outline` or `@heroicons/vue/24/solid`
+- **SECONDARY**: Custom SVG icons only when Heroicons don't have suitable alternatives
+- **NEVER**: Use emojis, icon fonts, or external icon libraries
+
+#### 2. Heroicons Implementation
+```vue
+<!-- Correct Heroicons usage -->
+<script setup lang="ts">
+import { UserGroupIcon, CheckIcon } from '@heroicons/vue/24/outline'
+import { StarIcon } from '@heroicons/vue/24/solid'
+</script>
+
+<template>
+  <!-- Use outline for most UI elements -->
+  <UserGroupIcon class="h-5 w-5 text-gray-600 dark:text-gray-300" />
+  
+  <!-- Use solid for emphasis or active states -->
+  <StarIcon class="h-4 w-4 text-yellow-400" />
+</template>
+```
+
+#### 3. Custom SVG Icons
+- **Location**: Save in `src/assets/icons/` directory
+- **Naming**: Use descriptive kebab-case (e.g., `school-building.svg`, `attendance-check.svg`)
+- **Format**: Ensure SVGs use `currentColor` for proper theming
+- **Size**: Design at 24×24px base size for consistency
+
+```svg
+<!-- Example custom SVG with proper theming -->
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2"/>
+</svg>
+```
+
+#### 4. Icon Management System
+- **Composable**: Use `useIcons()` composable for centralized icon access
+- **Type Safety**: Use `IconName` type for TypeScript safety
+- **Registration**: Add new icons to the composable's mapping
+
+```vue
+<script setup lang="ts">
+import { useIcons, type IconName } from '@/composables/useIcons'
+
+const { getIcon } = useIcons()
+const iconName: IconName = 'users' // TypeScript enforced
+
+// Dynamic icon usage
+const IconComponent = getIcon('school-building')
+</script>
+
+<template>
+  <component :is="getIcon('users')" class="h-6 w-6" />
+</template>
+```
+
+#### 5. Icon Sizing Standards
+- **Small**: `h-4 w-4` (16px) - Form inputs, inline text
+- **Medium**: `h-5 w-5` (20px) - Buttons, navigation
+- **Large**: `h-6 w-6` (24px) - Headers, primary actions
+- **Extra Large**: `h-8 w-8` (32px) - Feature cards, emphasis
+
+#### 6. Accessibility Requirements
+- **Standalone icons**: Always include `aria-label`
+- **Decorative icons**: Use `aria-hidden="true"`
+- **Interactive icons**: Combine with text or proper labeling
+- **Color contrast**: Ensure icons meet WCAG guidelines
+
+```vue
+<!-- Accessible icon examples -->
+<button>
+  <CheckIcon class="h-4 w-4 mr-2" aria-hidden="true" />
+  Save Changes
+</button>
+
+<CheckIcon class="h-5 w-5" aria-label="Completed task" />
+```
+
+#### 7. Dark Mode Support
+- **Always use**: `currentColor` or Tailwind color classes
+- **Test thoroughly**: Verify icons work in both light and dark themes
+- **Consistent contrast**: Maintain proper visibility ratios
+
+```vue
+<!-- Proper dark mode icon styling -->
+<UserIcon class="h-5 w-5 text-gray-600 dark:text-gray-300" />
+<CheckIcon class="h-4 w-4 text-green-600 dark:text-green-400" />
+```
+
 ### Visual Design Principles
 - Clean, professional interface
 - Mobile-first responsive design approach

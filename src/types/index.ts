@@ -8,3 +8,4 @@ export * from './dateRanges'
 export * from './localData'
 export * from './leave'
 export * from './moeAppSheet'    // optional: export raw AppSheet types too
+export * from './enhancedAttendanceTypes' // Enhanced attendance types for advanced attendance components

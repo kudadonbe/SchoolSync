@@ -2,7 +2,7 @@
  * UI styling helpers for attendance components
  */
 
-import type { DailyContextualRecord } from '@/tools/components/types'
+import type { DailyContextualRecord } from '@/types'
 import { generateMessageFromMinimalData, generateWeekendMessageSync, generateFridayMessage } from '@/utils/externalMessageGenerator'
 import { parseMessageWithReferences, type ProcessedMessage } from '@/utils/messageHelpers'
 import { formatLeaveMessage } from '@/utils/leaveHelpers'

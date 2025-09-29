@@ -1,10 +1,22 @@
 <script setup lang="ts">
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import StaffView from './StaffView.vue';
+import { ref } from 'vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import EnhancedAttendanceSheet from '@/tools/components/EnhancedAttendanceSheet.vue'
+
+// Handle user selection state
+const selectedUserId = ref<string | null>(null)
+
+// Function to update selected user (can be passed to child components)
+const handleUpdateUser = (userId: string) => {
+  selectedUserId.value = userId
+}
 </script>
 
 <template>
   <AdminLayout>
-    <StaffView />
+    <EnhancedAttendanceSheet
+      :selectedUserId="selectedUserId"
+      @updateUser="handleUpdateUser"
+    />
   </AdminLayout>
 </template>

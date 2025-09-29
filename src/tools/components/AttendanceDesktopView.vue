@@ -87,7 +87,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { formatDateDDMMYYYY } from '@/utils'
-import type { DailyContextualRecord } from './types'
+import type { DailyContextualRecord } from '@/types'
 import { getAttendanceTableRowClass, getAttendanceDateTextClass, getAttendanceMessage } from '@/utils/styleHelpers'
 import MessageWithLinks from '@/components/shared/MessageWithLinks.vue'
 

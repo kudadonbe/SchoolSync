@@ -155,7 +155,7 @@ import AttendanceStaffSelector from '@/tools/components/AttendanceStaffSelector.
 import AttendancePeriodSummary from '@/tools/components/AttendancePeriodSummary.vue'
 import AttendanceMobileView from '@/tools/components/AttendanceMobileView.vue'
 import AttendanceDesktopView from '@/tools/components/AttendanceDesktopView.vue'
-import type { DailyContextualRecord, BreakTime } from './types'
+import type { DailyContextualRecord, BreakTime } from '@/types'
 // import type { AppSheetLeaveRecord } from '@/types/moeAppSheet' // unused
 
 // Props

@@ -196,7 +196,7 @@ import { computed } from 'vue'
 import { formatDateDDMMYYYY, calculateBreakTime,
   hasBreakIn,
   hasBreakOut } from '@/utils'
-import type { DailyContextualRecord } from './types'
+import type { DailyContextualRecord } from '@/types'
 import {
   getAttendanceRowClass,
   getAttendanceStatusBadgeClass,

@@ -16,38 +16,86 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    component: () => import('@/views/public/HomeView.vue')
+    component: () => import('@/views/website/HomeView.vue')
+  },
+  {
+    path: '/platform',
+    name: 'platform-landing',
+    component: () => import('@/views/schoolsync/LandingView.vue')
+  },
+  {
+    path: '/schoolsync',
+    name: 'schoolsync-dashboard',
+    component: () => import('@/views/schoolsync/DashboardView.vue'),
+    meta: {
+      requiresAuth: true,
+      title: 'SchoolSync Platform Dashboard'
+    }
   },
   {
     path: '/about',
     name: 'about',
-    component: () => import('@/views/public/AboutView.vue')
+    component: () => import('@/views/website/AboutView.vue')
   },
   {
     path: '/notice-board',
     name: 'notice-board',
-    component: () => import('@/views/public/NoticeBoardView.vue')
+    component: () => import('@/views/website/NoticeBoardView.vue')
   },
   {
     path: '/login',
     name: 'login',
-    component: () => import('@/views/public/LoginView.vue')
+    component: () => import('@/views/website/LoginView.vue')
   },
 
 
   // ============================================================================
   // HR & STAFF MANAGEMENT ROUTES
   // ============================================================================
-  // Routes for human resources and staff management features
+  // Routes for human resources and staff management features - organized under /admin/hr
 
+  // HR Dashboard and main routes under /admin/hr structure
   {
-    path: '/hr',
-    name: 'HR-dashboard',
-    component: () => import('@/views/admin/HrManagmentView.vue'),
+    path: '/admin/hr',
+    name: 'hr-dashboard',
+    component: () => import('@/views/admin/hr/HrDashboardView.vue'),
     meta: {
       requiresAuth: true,
       privilegeGroup: 'HR_MANAGEMENT',
     },
+  },
+  {
+    path: '/admin/hr/attendance',
+    name: 'hr-attendance',
+    component: () => import('@/views/admin/hr/AttendanceView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ATTENDANCE_MANAGEMENT',
+    },
+  },
+  {
+    path: '/admin/hr/leaves',
+    name: 'hr-leaves',
+    component: () => import('@/views/admin/hr/LeaveManagementView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'HR_MANAGEMENT',
+    },
+  },
+  {
+    path: '/admin/hr/staff',
+    name: 'hr-staff',
+    component: () => import('@/views/admin/hr/StaffManagementView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'STAFF_MANAGEMENT',
+    },
+  },
+
+  // Legacy HR routes - keep for backward compatibility but redirect to new structure
+  {
+    path: '/hr',
+    redirect: '/admin/hr'
   },
   {
     path: '/hr/staff/new',
@@ -70,12 +118,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/hr/leaves/upload',
-    name: 'hr-leaves-upload',
-    component: () => import('@/views/admin/LeaveManagementView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'HR_MANAGEMENT',
-    },
+    redirect: '/admin/hr/leaves'
   },
   // ============================================================================
   // ADMIN & MANAGEMENT ROUTES
@@ -84,8 +127,8 @@ const routes: RouteRecordRaw[] = [
 
   {
     path: '/dashboard',
-    name: 'academic-dashboard',
-    component: () => import('@/views/admin/AdminDashboardView.vue'),
+    name: 'admin-dashboard',
+    component: () => import('@/views/admin/DashboardView.vue'),
     meta: {
       requiresAuth: true,
       privilegeGroup: 'ACADEMIC_MANAGEMENT',
@@ -299,7 +342,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
-    component: () => import('@/views/public/NotFoundView.vue'),
+    component: () => import('@/views/website/NotFoundView.vue'),
   },
 ]
 
@@ -331,11 +374,28 @@ router.beforeEach(async (to, from, next) => {
   const userRole = authStore.currentUser?.role
   const isLoggedIn = !!authStore.currentUser
 
+  // Public routes that are accessible to everyone (logged in or not)
+  const publicRoutes = ['/', '/about', '/notice-board', '/login', '/platform']
+  const isPublicRoute = publicRoutes.includes(to.path)
+
+  // Special case: SchoolSync dashboard route
+  const isSchoolSyncDashboard = to.path === '/schoolsync'
+
+
+  // If user is logged in and trying to access any non-public route other than SchoolSync dashboard,
+  // redirect them to SchoolSync dashboard unless they have specific privileges for the route
+  if (isLoggedIn && !isPublicRoute && !isSchoolSyncDashboard) {
+    // Check if user has required privilege for this route
+    if (requiredPrivilege && !hasPrivilege(userRole, requiredPrivilege)) {
+      // User doesn't have privilege, redirect to SchoolSync dashboard
+      next({ path: '/schoolsync' })
+      return
+    }
+    // User has privilege, let them proceed
+  }
+
   if (to.meta.requiresAuth && !isLoggedIn) {
     next({ path: '/login', query: { redirect: to.fullPath } })
-  } else if (requiredPrivilege && !hasPrivilege(userRole, requiredPrivilege)) {
-    // Redirect if user doesn't have required privilege
-    next({ path: '/' })
   } else {
     next()
   }

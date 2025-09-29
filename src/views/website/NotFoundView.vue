@@ -10,5 +10,5 @@
 </template>
 
 <script setup lang="ts">
-import PublicLayout from '@/layouts/PublicLayout.vue';
+import PublicLayout from '@/layouts/SchoolSyncLayout.vue';
 </script>

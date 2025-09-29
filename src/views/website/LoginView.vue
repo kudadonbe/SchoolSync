@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import PublicLayout from '@/layouts/PublicLayout.vue'
+import PublicLayout from '@/layouts/SchoolSyncLayout.vue'
 import { useAuthStore } from '@/stores/authStore'
 import { watch } from 'vue'
 import { useRouter } from 'vue-router'

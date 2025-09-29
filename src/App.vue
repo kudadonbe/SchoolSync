@@ -4,8 +4,8 @@ import { RouterView } from 'vue-router'
 
 import { useDarkMode } from '@/composables/useDarkMode'
 
-import NavBar from '@/components/header/NavBar.vue'
-import AppFooter from '@/components/footer/AppFooter.vue'
+// import NavBar from '@/components/header/NavBar.vue'
+// import AppFooter from '@/components/footer/AppFooter.vue'
 
 // Initialize dark mode on app startup
 const { initializeDarkMode } = useDarkMode()
@@ -17,7 +17,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <NavBar />
+  <!-- <NavBar /> -->
   <RouterView />
-  <AppFooter />
+  <!-- <AppFooter /> -->
 </template>

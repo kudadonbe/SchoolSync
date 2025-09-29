@@ -99,11 +99,20 @@ export const useAuthStore = defineStore('auth', () => {
             firebaseUser.email,
           )
           localStorage.setItem('hasLoggedIn', 'true') // Mark as logged in for this session
-          // console.log(`[authStore] User Logged In:
-          //   Name: ${firebaseUser.displayName},
-          //   Email: ${firebaseUser.email},
-          //   UID: ${firebaseUser.uid},
-          //   Time: ${new Date().toLocaleString()}`)
+
+          // Redirect to SchoolSync platform after successful login
+          // Only redirect if we're on the public website or login page
+          if (route.path === '/' || route.path === '/login') {
+            // Check for redirect query parameter first
+            const redirectTo = route.query.redirect as string
+            if (redirectTo) {
+              router.push(redirectTo)
+            } else {
+              // Default redirect to SchoolSync platform dashboard (/schoolsync)
+              // Users can access their specific modules from the main dashboard
+              router.push('/schoolsync')
+            }
+          }
         }
       } else {
         currentUser.value = null // Reset currentUser when user logs out

@@ -9,37 +9,79 @@ export interface NavItem {
   matchPattern?: string
   description?: string
   category?: 'core' | 'management' | 'tools' | 'system'
+  children?: NavItem[]
+  isExpandable?: boolean
 }
 
 /**
- * Admin Navigation Configuration
+ * Admin Navigation Configuration with HR nested structure
  * This configuration makes navigation maintainable and allows for easy additions/modifications
  */
 export const adminNavigationConfig: NavItem[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    route: '/dashboard',
+    route: '/admin',
     icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
-    description: 'Main dashboard with overview and quick actions',
+    description: 'Main administrative dashboard with overview and quick actions',
     category: 'core'
   },
   {
     id: 'hr',
-    label: 'HR Management',
-    route: '/hr',
+    label: 'Human Resources',
+    route: '/admin/hr',
     icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
     privilegeGroup: 'HR_MANAGEMENT',
-    description: 'Staff management, profiles, and HR records',
-    category: 'management'
+    matchPattern: '/admin/hr',
+    description: 'Human resources management and staff administration',
+    category: 'management',
+    isExpandable: true,
+    children: [
+      {
+        id: 'hr-dashboard',
+        label: 'HR Dashboard',
+        route: '/admin/hr',
+        icon: 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z',
+        privilegeGroup: 'HR_MANAGEMENT',
+        description: 'HR overview and statistics',
+        category: 'management'
+      },
+      {
+        id: 'hr-attendance',
+        label: 'Attendance',
+        route: '/admin/hr/attendance',
+        icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        privilegeGroup: 'ATTENDANCE_MANAGEMENT',
+        description: 'Track and manage staff attendance',
+        category: 'management'
+      },
+      {
+        id: 'hr-leaves',
+        label: 'Leave Management',
+        route: '/admin/hr/leaves',
+        icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+        privilegeGroup: 'HR_MANAGEMENT',
+        description: 'Manage leave requests and approvals',
+        category: 'management'
+      },
+      {
+        id: 'hr-staff',
+        label: 'Staff Management',
+        route: '/admin/hr/staff',
+        icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z',
+        privilegeGroup: 'STAFF_MANAGEMENT',
+        description: 'Manage staff profiles and information',
+        category: 'management'
+      }
+    ]
   },
   {
-    id: 'attendance',
+    id: 'legacy-attendance',
     label: 'Staff Attendance',
     route: '/attendance',
     icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
     privilegeGroup: 'ATTENDANCE_MANAGEMENT',
-    description: 'Track and manage staff attendance records',
+    description: 'Legacy attendance management (redirect to HR)',
     category: 'management'
   },
   {

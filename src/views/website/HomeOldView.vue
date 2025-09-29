@@ -3,7 +3,7 @@ import NoticeBoard from '@/components/notice/NoticeBoard.vue';
 import PublicHero from '@/components/PublicHero.vue';
 import SchEvents from '@/components/events/SchEvents.vue';
 import SchStats from '@/components/statistics/SchStats.vue';
-import PublicLayout from '@/layouts/PublicLayout.vue';
+import PublicLayout from '@/layouts/SchoolSyncLayout.vue';
 </script>
 
 <template>

@@ -185,6 +185,72 @@ import StaffList from '@/components/hr/staffList.vue'
 </div>
 ```
 
+### Icon Usage Standards (MANDATORY)
+**CRITICAL**: Follow these guidelines for all icon usage in SchoolSync
+
+#### Priority System
+1. **PRIMARY**: Heroicons (`@heroicons/vue/24/outline` or `/24/solid`)
+2. **SECONDARY**: Custom SVGs in `src/assets/icons/` (only when Heroicons unavailable)
+3. **NEVER**: Use emojis, icon fonts, or external icon libraries
+
+#### Implementation Patterns
+```vue
+<!-- ✅ CORRECT: Direct Heroicons import -->
+<script setup lang="ts">
+import { UserGroupIcon, CheckIcon } from '@heroicons/vue/24/outline'
+import { StarIcon } from '@heroicons/vue/24/solid'
+</script>
+
+<template>
+  <!-- Outline for most UI elements -->
+  <UserGroupIcon class="h-5 w-5 text-gray-600 dark:text-gray-300" />
+  
+  <!-- Solid for emphasis/active states -->
+  <StarIcon class="h-4 w-4 text-yellow-400" />
+</template>
+
+<!-- ✅ CORRECT: Dynamic icon with useIcons composable -->
+<script setup lang="ts">
+import { useIcons, type IconName } from '@/composables/useIcons'
+const { getIcon } = useIcons()
+</script>
+
+<template>
+  <component :is="getIcon('users')" class="h-6 w-6" />
+</template>
+
+<!-- ❌ WRONG: Never use emojis -->
+<div>📝 Status</div> <!-- FORBIDDEN -->
+<span>✓ Complete</span> <!-- FORBIDDEN -->
+```
+
+#### Custom SVG Requirements
+- **Location**: `src/assets/icons/descriptive-name.svg`
+- **Format**: Use `currentColor` for theming support
+- **Size**: Design at 24×24px base size
+- **Registration**: Add to `useIcons()` composable mapping
+
+#### Sizing Standards
+- **Small**: `h-4 w-4` (16px) - Form inputs, inline text
+- **Medium**: `h-5 w-5` (20px) - Buttons, navigation  
+- **Large**: `h-6 w-6` (24px) - Headers, primary actions
+- **Extra Large**: `h-8 w-8` (32px) - Feature cards, emphasis
+
+#### Accessibility Requirements
+```vue
+<!-- Standalone icons need aria-label -->
+<CheckIcon class="h-5 w-5" aria-label="Completed task" />
+
+<!-- Decorative icons should be hidden -->
+<CheckIcon class="h-4 w-4 mr-2" aria-hidden="true" />
+<span>Save Changes</span>
+
+<!-- Interactive icons need proper labeling -->
+<button aria-label="Close dialog">
+  <XMarkIcon class="h-5 w-5" />
+</button>
+```
+
 ## Key Services & Utilities
 
 ### Authentication Flow

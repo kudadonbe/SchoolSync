@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useResponsiveLayout } from '@/composables/useResponsiveLayout'
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import AdminMobileLayout from './AdminMobileLayout.vue'
+import DashboardHeader from '@/components/shared/DashboardHeader.vue'
 
 // Responsive layout detection
 const { isMobile } = useResponsiveLayout()
@@ -55,13 +56,8 @@ const toggleSidebar = () => {
 
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Header -->
-      <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-3">
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Admin / Current Page</span>
-          <div class="w-8 h-8 bg-green-600 rounded-full"></div>
-        </div>
-      </header>
+      <!-- Reusable Dashboard Header -->
+      <DashboardHeader />
 
       <!-- Content -->
 

@@ -41,8 +41,13 @@
 
       <!-- Tab Content -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600">
+        <!-- Attendance Overview Tab -->
+        <div v-if="activeTab === 'overview'" class="p-6">
+          <AttendanceOverview />
+        </div>
+
         <!-- Daily Attendance Tab -->
-        <div v-if="activeTab === 'daily'" class="p-6">
+        <div v-else-if="activeTab === 'daily'" class="p-6">
           <DailyAttendancePlaceholder />
         </div>
 
@@ -73,6 +78,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { hasPrivilege } from '@/utils/roleHelpers'
 
 // Import tab components
+import AttendanceOverview from './AttendanceOverview.vue'
 import DailyAttendancePlaceholder from './DailyAttendancePlaceholder.vue'
 import CorrectionsView from './CorrectionsView.vue'
 import ReportsView from './ReportsView.vue'
@@ -94,12 +100,17 @@ const canApproveCorrections = computed(() =>
 )
 
 // Tab management
-type TabId = 'daily' | 'exceptions' | 'corrections' | 'reports'
-const activeTab = ref<TabId>('daily')
+type TabId = 'overview' | 'daily' | 'exceptions' | 'corrections' | 'reports'
+const activeTab = ref<TabId>('overview')
 
 // Available tabs based on user permissions
 const availableTabs = computed(() => {
   const tabs = [
+    {
+      id: 'overview',
+      name: 'Attendance Overview',
+      description: 'Complete attendance records with iClock data, corrections, and leaves'
+    },
     {
       id: 'daily',
       name: 'Daily Attendance',

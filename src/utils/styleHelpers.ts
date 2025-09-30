@@ -80,25 +80,25 @@ export function getAttendanceRowClass(record: DailyContextualRecord): string {
 export function getAttendanceTableRowClass(record: DailyContextualRecord): string {
   switch (record.status) {
     case 'leave':
-      return 'bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-300 dark:border-yellow-800'
+      return 'bg-yellow-50 dark:bg-yellow-900/20 hover:bg-yellow-100 dark:hover:bg-yellow-900/30 border-b border-yellow-300 dark:border-yellow-800 transition-colors'
     case 'holiday':
-      return 'bg-red-50 dark:bg-red-900/20 border-b border-red-300 dark:border-red-800 opacity-80' // Red for all holidays
+      return 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 border-b border-red-300 dark:border-red-800 opacity-80 transition-colors' // Red for all holidays
     case 'academic_break':
-      return 'bg-sky-50 dark:bg-sky-900/20 border-b border-sky-300 dark:border-sky-800' // Sky blue for academic breaks
+      return 'bg-sky-50 dark:bg-sky-900/20 hover:bg-sky-100 dark:hover:bg-sky-900/30 border-b border-sky-300 dark:border-sky-800 transition-colors' // Sky blue for academic breaks
     case 'weekend':
-      return 'bg-red-50 dark:bg-red-900/20 border-b border-red-300 dark:border-red-800 opacity-80' // Red for weekends
+      return 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 border-b border-red-300 dark:border-red-800 opacity-80 transition-colors' // Red for weekends
     case 'late':
-      return 'bg-amber-50 dark:bg-amber-900/20 border-b border-amber-300 dark:border-amber-800'
+      return 'bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 border-b border-amber-300 dark:border-amber-800 transition-colors'
     case 'absent':
-      return 'bg-red-50 dark:bg-red-900/20 border-b border-red-300 dark:border-red-800'
+      return 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 border-b border-red-300 dark:border-red-800 transition-colors'
     case 'no_record':
-      return 'bg-gray-50 dark:bg-gray-900/20 border-b border-gray-300 dark:border-gray-700'
+      return 'bg-gray-50 dark:bg-gray-900/20 hover:bg-gray-100 dark:hover:bg-gray-900/30 border-b border-gray-300 dark:border-gray-700 transition-colors'
     case 'future':
-      return 'bg-gray-50 dark:bg-gray-900/20 border-b border-gray-300 dark:border-gray-700'
+      return 'bg-gray-50 dark:bg-gray-900/20 hover:bg-gray-100 dark:hover:bg-gray-900/30 border-b border-gray-300 dark:border-gray-700 transition-colors'
     case 'present':
-      return 'bg-gray-50 dark:bg-gray-900/20 border-b border-gray-300 dark:border-gray-700'
+      return 'bg-gray-50 dark:bg-gray-900/20 hover:bg-gray-100 dark:hover:bg-gray-900/30 border-b border-gray-300 dark:border-gray-700 transition-colors'
     default:
-      return 'hover:bg-gray-50 dark:hover:bg-gray-800 border-b border-transparent dark:border-transparent'
+      return 'hover:bg-gray-50 dark:hover:bg-gray-800 border-b border-gray-200 dark:border-gray-700 transition-colors'
   }
 }
 

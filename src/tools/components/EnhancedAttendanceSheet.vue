@@ -3,14 +3,11 @@
     <!-- Header -->
     <div class="bg-white border-b border-gray-200 px-4 py-4">
       <div class="flex justify-between items-center">
-  <h1 class="text-xl font-semibold text-green-800">Attendance Records</h1>
+        <h1 class="text-xl font-semibold text-green-800">Attendance Records</h1>
         <div class="flex gap-2">
-          <button
-            @click="confirmForceFetch"
-            :disabled="!selectedUserId"
+          <button @click="confirmForceFetch" :disabled="!selectedUserId"
             class="p-2 bg-emerald-200 text-emerald-800 rounded-full hover:bg-emerald-300 disabled:bg-gray-300 transition-colors cursor-pointer"
-            title="Force fetch full range (bypass cache)"
-          >
+            title="Force fetch full range (bypass cache)">
             <ArrowPathIcon class="w-5 h-5" />
           </button>
         </div>
@@ -20,38 +17,25 @@
     <div class="p-4 space-y-4">
       <!-- Staff Information & Period Summary -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <AttendanceStaffSelector
-          :selectedUserId="selectedUserId"
-          @updateUser="updateUser"
-        />
-        <AttendancePeriodSummary
-          :selectedUserId="selectedUserId"
-          :startDate="startDate"
-          :endDate="endDate"
-          :summary="attendanceSummaryWithWorkingDays"
-        />
+        <AttendanceStaffSelector :selectedUserId="selectedUserId" @updateUser="updateUser" />
+        <AttendancePeriodSummary :selectedUserId="selectedUserId" :startDate="startDate" :endDate="endDate"
+          :summary="attendanceSummaryWithWorkingDays" />
       </div>
 
       <!-- Date Range Controls -->
       <div class="bg-white rounded-lg shadow-md p-4">
-  <h3 class="text-lg font-semibold text-green-700 mb-4">Date Range</h3>
+        <h3 class="text-lg font-semibold text-green-700 mb-4">Date Range</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
-            <input
-              v-model="startDate"
-              type="date"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm"
-            />
+            <input v-model="startDate" type="date"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
-            <input
-              v-model="endDate"
-              type="date"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm"
-            />
+            <input v-model="endDate" type="date"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm" />
           </div>
 
           <div class="flex flex-col md:flex-row gap-2 w-full">
@@ -61,18 +45,14 @@
                 <div class="flex-1 border-b border-gray-300 ml-2"></div>
               </div>
               <div class="flex gap-2">
-                <button
-                  @click="setCurrentMonth"
+                <button @click="setCurrentMonth"
                   class="w-full px-3 py-2 text-sm rounded-md bg-green-50 text-green-800 border border-green-100 hover:bg-green-100 transition-colors font-semibold"
-                  title="Current month"
-                >
+                  title="Current month">
                   Month
                 </button>
-                <button
-                  @click="setNormalYear"
+                <button @click="setNormalYear"
                   class="w-full px-3 py-2 text-sm rounded-md bg-blue-50 text-blue-800 border border-blue-100 hover:bg-blue-100 transition-colors font-semibold"
-                  title="Calendar year (Jan-Dec)"
-                >
+                  title="Calendar year (Jan-Dec)">
                   Year
                 </button>
               </div>
@@ -83,18 +63,14 @@
                 <div class="flex-1 border-b border-gray-300 ml-2"></div>
               </div>
               <div class="flex gap-2">
-                <button
-                  @click="setPayablePeriod"
+                <button @click="setPayablePeriod"
                   class="w-full px-3 py-2 text-sm rounded-md bg-yellow-50 text-yellow-800 border border-yellow-100 hover:bg-yellow-100 transition-colors font-semibold"
-                  title="Payable period (last month 16th to this month 15th)"
-                >
+                  title="Payable period (last month 16th to this month 15th)">
                   Month
                 </button>
-                <button
-                  @click="setServedYear"
+                <button @click="setServedYear"
                   class="w-full px-3 py-2 text-sm rounded-md bg-purple-50 text-purple-800 border border-purple-100 hover:bg-purple-100 transition-colors font-semibold"
-                  title="Served year (from leave count date)"
-                >
+                  title="Served year (from leave count date)">
                   Year
                 </button>
               </div>
@@ -121,14 +97,15 @@
           <p class="text-gray-500">No attendance records found for the selected period.</p>
         </div>
 
-          <!-- Mobile and Desktop Views -->
-          <AttendanceMobileView v-else :attendance-records="attendanceRecords" />
-          <AttendanceDesktopView :attendance-records="attendanceRecords" />
+        <!-- Mobile and Desktop Views -->
+        <AttendanceMobileView v-else :attendance-records="attendanceRecords" />
+        <AttendanceDesktopView :attendance-records="attendanceRecords" />
 
         <!-- Footer -->
         <div v-if="attendanceRecords.length > 0" class="px-4 py-3 border-t border-gray-200 bg-gray-50">
           <div class="text-sm text-green-700 text-center font-medium">
-            Showing {{ attendanceDaysWithRecordsCount }} records from {{ formatDate(startDate) }} to {{ formatDate(endDate) }}
+            Showing {{ attendanceDaysWithRecordsCount }} records from {{ formatDate(startDate) }} to {{
+              formatDate(endDate) }}
           </div>
         </div>
       </div>
@@ -396,10 +373,10 @@ const attendanceRecords = computed((): DailyContextualRecord[] => {
       log.user_id === props.selectedUserId && log.date === date
     )
 
-  // Get leave information for this date, but only keep if COMPLETE
-  const isCompleteLeave = completeLeaveDateSet.value.has(date)
-  const leaveLabel = isCompleteLeave ? leaveDateMap.value[date] : undefined
-  const leaveReason = isCompleteLeave ? leaveReasonMap.value[date] : undefined
+    // Get leave information for this date, but only keep if COMPLETE
+    const isCompleteLeave = completeLeaveDateSet.value.has(date)
+    const leaveLabel = isCompleteLeave ? leaveDateMap.value[date] : undefined
+    const leaveReason = isCompleteLeave ? leaveReasonMap.value[date] : undefined
 
     // Get corrections for this date - AttendanceCorrectionLog has staffId
     const corrections = attendanceCorrections.value.filter(correction =>
@@ -437,7 +414,7 @@ const attendanceRecords = computed((): DailyContextualRecord[] => {
     })
     breaks = breaks.sort((a, b) => a.time.localeCompare(b.time))
 
-  // Calculate working hours and late/early using policy & roster
+    // Calculate working hours and late/early using policy & roster
     let workingHours = '--:--'
     let lateMinutes = 0
     let earlyMinutes = 0
@@ -511,20 +488,20 @@ const attendanceRecords = computed((): DailyContextualRecord[] => {
     const holidayName = regularHolidayName || academicBreakName
     const weekend = isWeekend(date)
 
-  // Determine status using helper function
-  const todayISO = formatDateLocal(new Date())
-  const status = determineAttendanceStatus({
-    leaveLabel,
-    inTimeStr,
-    outTimeStr,
-    lateMinutes,
-    regularHoliday,
-    isAcademicBreakPeriod,
-    isWeekend: weekend,
-    staffType: selectedStaff.value?.staff_type,
-    date,
-    todayISO
-  })
+    // Determine status using helper function
+    const todayISO = formatDateLocal(new Date())
+    const status = determineAttendanceStatus({
+      leaveLabel,
+      inTimeStr,
+      outTimeStr,
+      lateMinutes,
+      regularHoliday,
+      isAcademicBreakPeriod,
+      isWeekend: weekend,
+      staffType: selectedStaff.value?.staff_type,
+      date,
+      todayISO
+    })
 
     // Row message (merged cell UI)
     let rowMessage: string | undefined
@@ -535,8 +512,8 @@ const attendanceRecords = computed((): DailyContextualRecord[] => {
     corrections.forEach(correction => {
       const timeFormatted = formatTimeHHMMSS(correction.requestedTime)
       const statusText = correction.status === 'approved' ? 'Approved' :
-                        correction.status === 'pending' ? 'Pending approval' :
-                        correction.status === 'rejected' ? 'Rejected' : correction.status
+        correction.status === 'pending' ? 'Pending approval' :
+          correction.status === 'rejected' ? 'Rejected' : correction.status
 
       let correctionType = ''
       switch (correction.correctionType) {
@@ -603,8 +580,8 @@ const attendanceRecords = computed((): DailyContextualRecord[] => {
         isEarlyStart: lateMinutes < 0,
         hasBreaks: breaks.length > 0,
         workPattern: !inTimeStr && !outTimeStr ? undefined :
-                    workingHours === '--:--' ? 'partial' :
-                    lateMinutes < 0 ? 'overtime' : 'full_day'
+          workingHours === '--:--' ? 'partial' :
+            lateMinutes < 0 ? 'overtime' : 'full_day'
       },
 
       // NEW: Enhanced holiday information

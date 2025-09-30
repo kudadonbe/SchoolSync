@@ -63,10 +63,10 @@ export const dashboardConfig: Dashboard[] = [
   {
     id: 'administrative',
     name: 'Administrative Dashboard',
-    path: '/admin/hr',
+    path: '/admin',
     icon: dashboardIcons.users,
     status: 'active',
-    description: 'HR, staff management, attendance tracking, and administrative functions',
+    description: 'Administrative overview, HR, staff management, and system functions',
     requiredPrivilege: ['ADMIN_FEATURES', 'HR_MANAGEMENT'] // User needs at least one of these
   },
   {

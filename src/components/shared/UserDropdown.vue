@@ -3,7 +3,7 @@
   <div class="relative">
     <button
       @click.stop="toggleDropdown"
-      class="flex items-center space-x-2 text-gray-700 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400 transition-colors focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900 focus:outline-none rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-800"
+      class="flex items-center space-x-2 text-gray-700 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400 transition-colors focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900 focus:outline-none rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
       :class="buttonClass"
       type="button"
     >
@@ -25,8 +25,6 @@
       </div>
       <!-- User Name -->
       <span v-if="showName" class="text-sm font-medium hidden sm:block">{{ displayName }}</span>
-      <!-- Dropdown Arrow -->
-      <ChevronDownIcon class="h-4 w-4 transition-transform" :class="{ 'rotate-180': isOpen }" />
     </button>
 
     <!-- Dropdown Menu -->
@@ -133,7 +131,6 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import {
-  ChevronDownIcon,
   ArrowRightStartOnRectangleIcon,
   UserIcon,
   CogIcon
@@ -153,7 +150,7 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
-  showName: true,
+  showName: false,
   showQuickActions: true,
   buttonClass: '',
   dropdownClass: '',

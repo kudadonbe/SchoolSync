@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useResponsiveLayout } from '@/composables/useResponsiveLayout'
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import AdminMobileLayout from './AdminMobileLayout.vue'
@@ -10,10 +10,51 @@ const { isMobile } = useResponsiveLayout()
 
 // Sidebar collapse state for maximum screen space
 const sidebarCollapsed = ref(false)
+const mainContentRef = ref<HTMLElement>()
+
+// Auto-collapse settings
+const autoCollapseEnabled = ref(true)
 
 const toggleSidebar = () => {
   sidebarCollapsed.value = !sidebarCollapsed.value
 }
+
+// Activity-based auto-collapse functionality
+const handleUserActivity = () => {
+  if (!autoCollapseEnabled.value || isMobile.value || sidebarCollapsed.value) return
+
+  // Collapse immediately when user starts actual work
+  sidebarCollapsed.value = true
+}
+
+const handleSidebarInteraction = () => {
+  // Expand sidebar when user interacts with it
+  if (sidebarCollapsed.value) {
+    sidebarCollapsed.value = false
+  }
+}
+
+// Setup event listeners for activity detection
+onMounted(() => {
+  if (mainContentRef.value) {
+    // Activity-based events - real user work
+    mainContentRef.value.addEventListener('input', handleUserActivity) // Form input
+    mainContentRef.value.addEventListener('keydown', handleUserActivity) // Keyboard usage
+    mainContentRef.value.addEventListener('scroll', handleUserActivity) // Scrolling content
+    mainContentRef.value.addEventListener('click', handleUserActivity) // Clicking buttons/links
+    mainContentRef.value.addEventListener('contextmenu', handleUserActivity) // Right-click
+  }
+})
+
+onUnmounted(() => {
+  if (mainContentRef.value) {
+    mainContentRef.value.removeEventListener('input', handleUserActivity)
+    mainContentRef.value.removeEventListener('keydown', handleUserActivity)
+    mainContentRef.value.removeEventListener('scroll', handleUserActivity)
+    mainContentRef.value.removeEventListener('click', handleUserActivity)
+    mainContentRef.value.removeEventListener('contextmenu', handleUserActivity)
+  }
+})
 </script>
 
 <template>
@@ -23,46 +64,36 @@ const toggleSidebar = () => {
   </AdminMobileLayout>
 
   <!-- Desktop Layout -->
-  <div v-else class="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
+  <div v-else class="h-screen bg-gray-50 dark:bg-gray-900 flex overflow-hidden">
 
-    <!-- AdminSidebar Component - Clean integration -->
+    <!-- AdminSidebar Component - Enhanced width for longer sub-item names -->
     <div
       :class="[
         'transition-all duration-300 flex-shrink-0 relative',
-        sidebarCollapsed ? 'w-16 overflow-hidden' : 'w-64'
+        sidebarCollapsed ? 'w-16 overflow-hidden' : 'w-80'
       ]"
     >
-      <!-- Toggle Button - Only visible when expanded -->
-      <button
-        v-show="!sidebarCollapsed"
-        @click="toggleSidebar"
-        class="absolute top-4 right-2 z-10 p-1 bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 rounded shadow-md border border-gray-200 dark:border-gray-600 transition-colors"
-        title="Collapse Sidebar"
-      >
-        <svg
-          class="w-4 h-4 text-gray-600 dark:text-gray-400 transition-transform duration-200"
-          :class="{ 'rotate-180': sidebarCollapsed }"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
-
       <!-- Use AdminSidebar Component -->
-      <AdminSidebar :collapsed="sidebarCollapsed" @expand="toggleSidebar" />
+      <AdminSidebar
+        :collapsed="sidebarCollapsed"
+        @expand="toggleSidebar"
+        @navigate="handleSidebarInteraction"
+      />
     </div>
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <div
+      ref="mainContentRef"
+      class="flex-1 flex flex-col min-w-0 h-full overflow-hidden"
+      tabindex="0"
+    >
       <!-- Reusable Dashboard Header -->
       <DashboardHeader />
 
       <!-- Content -->
 
-      <!-- Main Content - Full screen width utilization -->
-      <main class="flex-1 p-6 overflow-auto">
+      <!-- Main Content - Full viewport height utilization with proper scrolling -->
+      <main class="flex-1 p-6 overflow-y-auto overflow-x-hidden">
         <slot />
       </main>
     </div>

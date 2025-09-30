@@ -40,8 +40,20 @@
             Manage school staff information and profiles
           </p>
         </div>
-        <div class="mt-4 sm:mt-0">
-          <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 transition-colors">
+        <div class="mt-4 sm:mt-0 flex space-x-3">
+          <button
+            @click="refreshStaffList"
+            class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          >
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Refresh
+          </button>
+          <button
+            @click="goToCreate"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 transition-colors"
+          >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
@@ -211,49 +223,47 @@
               </tr>
             </thead>
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              <tr v-for="staff in filteredStaff" :key="staff.id">
+              <tr v-for="staff in filteredStaff" :key="staff.user_id">
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="flex items-center">
                     <div class="w-10 h-10 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center">
                       <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                        {{ staff.name.split(' ').map(n => n[0]).join('') }}
+                        {{ staff.name.split(' ').map((n: string) => n[0]).join('') }}
                       </span>
                     </div>
                     <div class="ml-4">
                       <div class="text-sm font-medium text-gray-900 dark:text-white">{{ staff.name }}</div>
-                      <div class="text-sm text-gray-500 dark:text-gray-400">{{ staff.email }}</div>
+                      <div class="text-sm text-gray-500 dark:text-gray-400">{{ staff.user_id }}</div>
                     </div>
                   </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                  {{ staff.position }}
+                  {{ staff.position || '-' }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                   {{ staff.department }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                  {{ formatDate(staff.joinDate) }}
+                  {{ formatDate(staff.join_date) }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span :class="[
-                    'inline-flex px-2 py-1 text-xs font-semibold rounded-full',
-                    staff.status === 'active' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                    staff.status === 'on-leave' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
-                    'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                  ]">
-                    {{ staff.status.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()) }}
+                  <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                    Active
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <div class="flex space-x-2">
-                    <button class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300">
+                    <button 
+                      @click="goToView(staff.user_id)"
+                      class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                    >
                       View
                     </button>
-                    <button class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300">
+                    <button 
+                      @click="goToEdit(staff.user_id)"
+                      class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                    >
                       Edit
-                    </button>
-                    <button class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300">
-                      Delete
                     </button>
                   </div>
                 </td>
@@ -264,27 +274,22 @@
 
         <!-- Mobile Cards -->
         <div class="lg:hidden p-6 space-y-4">
-          <div v-for="staff in filteredStaff" :key="staff.id"
+          <div v-for="staff in filteredStaff" :key="staff.user_id"
                class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center">
                 <div class="w-10 h-10 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center">
                   <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {{ staff.name.split(' ').map(n => n[0]).join('') }}
+                    {{ staff.name.split(' ').map((n: string) => n[0]).join('') }}
                   </span>
                 </div>
                 <div class="ml-3">
                   <div class="text-sm font-medium text-gray-900 dark:text-white">{{ staff.name }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ staff.position }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ staff.position || '-' }}</div>
                 </div>
               </div>
-              <span :class="[
-                'inline-flex px-2 py-1 text-xs font-semibold rounded-full',
-                staff.status === 'active' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                staff.status === 'on-leave' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
-                'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-              ]">
-                {{ staff.status.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()) }}
+              <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                Active
               </span>
             </div>
             <div class="grid grid-cols-2 gap-4 text-sm mb-3">
@@ -294,18 +299,29 @@
               </div>
               <div>
                 <span class="text-gray-500 dark:text-gray-400">Joined:</span>
-                <span class="ml-2 text-gray-900 dark:text-white">{{ formatDate(staff.joinDate) }}</span>
+                <span class="ml-2 text-gray-900 dark:text-white">{{ formatDate(staff.join_date) }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500 dark:text-gray-400">Staff ID:</span>
+                <span class="ml-2 text-gray-900 dark:text-white">{{ staff.user_id }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500 dark:text-gray-400">Type:</span>
+                <span class="ml-2 text-gray-900 dark:text-white">{{ staff.staff_type }}</span>
               </div>
             </div>
             <div class="flex space-x-3">
-              <button class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 text-sm">
+              <button 
+                @click="goToView(staff.user_id)"
+                class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
+              >
                 View
               </button>
-              <button class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300 text-sm">
+              <button 
+                @click="goToEdit(staff.user_id)"
+                class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300 text-sm"
+              >
                 Edit
-              </button>
-              <button class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm">
-                Delete
               </button>
             </div>
           </div>
@@ -316,99 +332,58 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useDataStore } from '@/stores/dataStore'
+
+const dataStore = useDataStore()
+const { staffList } = storeToRefs(dataStore)
+const router = useRouter()
 
 // Filter states
 const searchTerm = ref('')
 const selectedDepartment = ref('')
 const selectedStatus = ref('')
 
-// Static sample staff data
-const staffList = ref([
-  {
-    id: 1,
-    name: 'Ahmed Mohamed',
-    email: 'ahmed.mohamed@school.edu.mv',
-    position: 'Math Teacher',
-    department: 'Academic',
-    joinDate: '2023-01-15',
-    status: 'active'
-  },
-  {
-    id: 2,
-    name: 'Fatima Ali',
-    email: 'fatima.ali@school.edu.mv',
-    position: 'Science Teacher',
-    department: 'Academic',
-    joinDate: '2022-08-20',
-    status: 'active'
-  },
-  {
-    id: 3,
-    name: 'Ibrahim Hassan',
-    email: 'ibrahim.hassan@school.edu.mv',
-    position: 'Principal',
-    department: 'Administration',
-    joinDate: '2020-03-10',
-    status: 'active'
-  },
-  {
-    id: 4,
-    name: 'Mariam Omar',
-    email: 'mariam.omar@school.edu.mv',
-    position: 'English Teacher',
-    department: 'Academic',
-    joinDate: '2023-06-01',
-    status: 'on-leave'
-  },
-  {
-    id: 5,
-    name: 'Ali Waheed',
-    email: 'ali.waheed@school.edu.mv',
-    position: 'Accountant',
-    department: 'Finance',
-    joinDate: '2021-11-12',
-    status: 'active'
-  },
-  {
-    id: 6,
-    name: 'Aminath Laila',
-    email: 'aminath.laila@school.edu.mv',
-    position: 'HR Manager',
-    department: 'Administration',
-    joinDate: '2022-02-28',
-    status: 'active'
-  },
-  {
-    id: 7,
-    name: 'Hassan Ahmed',
-    email: 'hassan.ahmed@school.edu.mv',
-    position: 'IT Support',
-    department: 'Support',
-    joinDate: '2023-09-15',
-    status: 'active'
-  },
-  {
-    id: 8,
-    name: 'Aisha Mohamed',
-    email: 'aisha.mohamed@school.edu.mv',
-    position: 'Librarian',
-    department: 'Support',
-    joinDate: '2021-05-20',
-    status: 'inactive'
-  }
-])
+// Load staff data on component mount
+onMounted(() => {
+  dataStore.loadStaffList()
+})
+
+// Refresh staff list
+const refreshStaffList = () => {
+  dataStore.loadStaffList(true)
+}
+
+// Navigation functions
+const goToView = (userId: string) => {
+  router.push(`/hr/staff/${userId}/view`)
+}
+
+const goToEdit = (userId: string) => {
+  router.push(`/hr/staff/${userId}/edit`)
+}
+
+const goToCreate = () => {
+  router.push('/hr/staff/new')
+}
+
+// Sort by staff.user_id ascending (like the original)
+const sortedStaffList = computed(() =>
+  [...staffList.value].sort((a, b) => a.user_id.localeCompare(b.user_id))
+)
 
 // Computed filters
 const filteredStaff = computed(() => {
-  let filtered = staffList.value
+  let filtered = sortedStaffList.value
 
   if (searchTerm.value) {
     filtered = filtered.filter(staff =>
       staff.name.toLowerCase().includes(searchTerm.value.toLowerCase()) ||
-      staff.position.toLowerCase().includes(searchTerm.value.toLowerCase()) ||
-      staff.email.toLowerCase().includes(searchTerm.value.toLowerCase())
+      (staff.position && staff.position.toLowerCase().includes(searchTerm.value.toLowerCase())) ||
+      (staff.email && staff.email.toLowerCase().includes(searchTerm.value.toLowerCase()))
     )
   }
 
@@ -417,7 +392,9 @@ const filteredStaff = computed(() => {
   }
 
   if (selectedStatus.value) {
-    filtered = filtered.filter(staff => staff.status === selectedStatus.value)
+    // For now, treat all staff as 'active' since we don't have a status field in the real data
+    // This can be extended when the Staff type includes status
+    filtered = filtered.filter(() => selectedStatus.value === 'active')
   }
 
   return filtered
@@ -425,7 +402,9 @@ const filteredStaff = computed(() => {
 
 // Computed statistics
 const teachersCount = computed(() =>
-  staffList.value.filter(staff => staff.position.toLowerCase().includes('teacher')).length
+  staffList.value.filter(staff =>
+    staff.position && staff.position.toLowerCase().includes('teacher')
+  ).length
 )
 
 const adminCount = computed(() =>
@@ -433,10 +412,12 @@ const adminCount = computed(() =>
 )
 
 const activeCount = computed(() =>
-  staffList.value.filter(staff => staff.status === 'active').length
+  // For now, treat all staff as active since we don't have status in real data
+  staffList.value.length
 )
 
-const formatDate = (dateString: string) => {
+const formatDate = (dateString: string | null) => {
+  if (!dateString) return '-'
   return new Date(dateString).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',

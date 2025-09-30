@@ -44,8 +44,14 @@ const staffForm = reactive<StaffFormState>({ ...defaultFormState })
 const staffTypes: StaffType[] = ['Admin', 'Academic', 'Labor', 'Unknown']
 
 const staffId = computed(() => route.params.id as string | undefined)
-const isEditMode = computed(() => !!staffId.value)
-const pageTitle = computed(() => (isEditMode.value ? 'Edit Staff Member' : 'Add New Staff Member'))
+const isViewMode = computed(() => route.name === 'hr-staff-view')
+const isEditMode = computed(() => !!staffId.value && !isViewMode.value)
+const isCreateMode = computed(() => !staffId.value)
+const pageTitle = computed(() => {
+  if (isViewMode.value) return 'View Staff Member'
+  if (isEditMode.value) return 'Edit Staff Member'
+  return 'Add New Staff Member'
+})
 const submitLabel = computed(() => (isEditMode.value ? 'Update Staff' : 'Create Staff'))
 
 function resetForm() {
@@ -123,7 +129,7 @@ async function loadStaffForEdit(id: string) {
 async function initialize() {
   resetForm()
 
-  if (isEditMode.value && staffId.value) {
+  if ((isEditMode.value || isViewMode.value) && staffId.value) {
     await loadStaffForEdit(staffId.value)
   }
 }
@@ -146,7 +152,7 @@ watch(
 )
 
 const goBackToList = async () => {
-  await router.push({ name: 'HR-dashboard' })
+  await router.push({ name: 'hr-staff' })
 }
 
 const handleSubmit = async () => {
@@ -235,18 +241,26 @@ const handleDelete = async () => {
 <template>
   <AdminLayout>
     <div class="mx-auto max-w-3xl">
-      <div class="mb-6 flex items-center justify-between">
-        <h1 class="text-2xl font-semibold text-gray-800">{{ pageTitle }}</h1>
-        <button
-          type="button"
-          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
-          @click="goBackToList"
-        >
-          Back to Staff List
-        </button>
-      </div>
-
-      <div v-if="notification" :class="[
+        <div class="mb-6 flex items-center justify-between">
+          <h1 class="text-2xl font-semibold text-gray-800">{{ pageTitle }}</h1>
+          <div class="flex space-x-3">
+            <button
+              v-if="isViewMode"
+              type="button"
+              class="rounded-md border border-green-300 px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-50"
+              @click="router.push(`/hr/staff/${staffId}/edit`)"
+            >
+              Edit Staff
+            </button>
+            <button
+              type="button"
+              class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+              @click="goBackToList"
+            >
+              Back to Staff List
+            </button>
+          </div>
+        </div>      <div v-if="notification" :class="[
         'mb-4 rounded-md border px-4 py-3 text-sm',
         notification.type === 'success'
           ? 'border-green-200 bg-green-50 text-green-700'
@@ -271,7 +285,7 @@ const handleDelete = async () => {
               id="user_id"
               v-model="staffForm.user_id"
               type="text"
-              :disabled="isEditMode"
+              :disabled="!isCreateMode"
               class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
               required
             />
@@ -283,7 +297,8 @@ const handleDelete = async () => {
               id="name"
               v-model="staffForm.name"
               type="text"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
+              :disabled="isViewMode"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
               required
             />
           </div>
@@ -294,7 +309,8 @@ const handleDelete = async () => {
               id="department"
               v-model="staffForm.department"
               type="text"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
+              :disabled="isViewMode"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
             />
           </div>
 
@@ -304,7 +320,8 @@ const handleDelete = async () => {
               id="position"
               v-model="staffForm.position"
               type="text"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
+              :disabled="isViewMode"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
             />
           </div>
 
@@ -313,7 +330,8 @@ const handleDelete = async () => {
             <select
               id="staff_type"
               v-model="staffForm.staff_type"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
+              :disabled="isViewMode"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
             >
               <option v-for="type in staffTypes" :key="type" :value="type">
                 {{ type }}
@@ -327,7 +345,8 @@ const handleDelete = async () => {
               id="email"
               v-model="staffForm.email"
               type="email"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
+              :disabled="isViewMode"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
               placeholder="name@example.com"
             />
           </div>
@@ -338,7 +357,8 @@ const handleDelete = async () => {
               id="join_date"
               v-model="staffForm.join_date"
               type="date"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
+              :disabled="isViewMode"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
             />
           </div>
 
@@ -348,13 +368,15 @@ const handleDelete = async () => {
               id="leave_count_date"
               v-model="staffForm.leave_count_date"
               type="date"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
+              :disabled="isViewMode"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
             />
           </div>
         </div>
 
         <div class="flex flex-wrap gap-3">
           <button
+            v-if="!isViewMode"
             type="submit"
             :disabled="submitting || deleting"
             class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-green-400"
@@ -364,7 +386,7 @@ const handleDelete = async () => {
           </button>
 
           <button
-            v-if="isEditMode"
+            v-if="isEditMode && !isViewMode"
             type="button"
             :disabled="submitting || deleting"
             class="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-400"
@@ -380,7 +402,7 @@ const handleDelete = async () => {
             :disabled="submitting || deleting"
             @click="goBackToList"
           >
-            Cancel
+            {{ isViewMode ? 'Back to List' : 'Cancel' }}
           </button>
         </div>
       </form>

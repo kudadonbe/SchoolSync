@@ -79,7 +79,6 @@
           <!-- Dashboard Access if authenticated -->
           <UserDropdown
             v-if="currentUser"
-            :show-name="true"
             :show-quick-actions="true"
             @dashboard-click="handleDashboardClick"
             @logout="handleLogout"

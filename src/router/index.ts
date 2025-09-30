@@ -1,27 +1,108 @@
-// File: src/router/index.ts
+// File: src/router/index-new.ts
+// SchoolSync Router Configuration - Clean & Organized
+// Multi-platform educational management system with role-based access control
+
 import { createRouter, createWebHistory } from 'vue-router'
 import { watch } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { hasPrivilege, type PrivilegeGroup } from '@/utils/roleHelpers'
 
-// All component imports are lazy-loaded for better performance and code splitting
+// =============================================================================
+// ROUTE DEFINITIONS
+// =============================================================================
+// All component imports are lazy-loaded for optimal performance and code splitting
+// Routes are organized by functionality and access level
 
 const routes: RouteRecordRaw[] = [
-  // ============================================================================
-  // PUBLIC ROUTES
-  // ============================================================================
-  // These routes are accessible to all users without authentication
+
+  // ===========================================================================
+  // 🏫 SCHOOL WEBSITE ROUTES (Layer 1)
+  // ===========================================================================
+  // School's custom public website - e.g., Makunudhoo School's website
 
   {
     path: '/',
     name: 'home',
-    component: () => import('@/views/website/HomeView.vue')
+    component: () => import('@/views/website/HomeView.vue'),
+    meta: {
+      title: 'Makunudhoo School',
+      description: 'Welcome to Makunudhoo School - Quality education for our community'
+    }
   },
+  {
+    path: '/about',
+    name: 'about',
+    component: () => import('@/views/website/AboutView.vue'),
+    meta: {
+      title: 'About Makunudhoo School'
+    }
+  },
+  {
+    path: '/notice-board',
+    name: 'notice-board',
+    component: () => import('@/views/website/NoticeBoardView.vue'),
+    meta: {
+      title: 'Notice Board'
+    }
+  },
+
+  // Future school website pages (commented out - create when needed)
+  // {
+  //   path: '/contact',
+  //   name: 'contact',
+  //   component: () => import('@/views/website/ContactView.vue'),
+  //   meta: {
+  //     title: 'Contact Makunudhoo School'
+  //   }
+  // },
+  // {
+  //   path: '/academics',
+  //   name: 'academics',
+  //   component: () => import('@/views/website/AcademicsView.vue'),
+  //   meta: {
+  //     title: 'Academic Programs'
+  //   }
+  // },
+  // {
+  //   path: '/admissions',
+  //   name: 'admissions',
+  //   component: () => import('@/views/website/AdmissionsView.vue'),
+  //   meta: {
+  //     title: 'School Admissions'
+  //   }
+  // },
+  // {
+  //   path: '/events',
+  //   name: 'events',
+  //   component: () => import('@/views/website/EventsView.vue'),
+  //   meta: {
+  //     title: 'School Events'
+  //   }
+  // },
+
+  // ===========================================================================
+  // ⚡ SCHOOLSYNC APP LINKS (Layer 2)
+  // ===========================================================================
+  // SchoolSync SaaS platform public pages and authentication
+
   {
     path: '/platform',
     name: 'platform-landing',
-    component: () => import('@/views/schoolsync/LandingView.vue')
+    component: () => import('@/views/schoolsync/LandingView.vue'),
+    meta: {
+      title: 'SchoolSync Platform Overview',
+      description: 'Discover SchoolSync features and capabilities'
+    }
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/schoolsync/LoginView.vue'),
+    meta: {
+      title: 'Sign In to SchoolSync',
+      hideNavigation: true
+    }
   },
   {
     path: '/schoolsync',
@@ -29,32 +110,90 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/schoolsync/DashboardView.vue'),
     meta: {
       requiresAuth: true,
-      title: 'SchoolSync Platform Dashboard'
+      title: 'SchoolSync Platform Dashboard',
+      description: 'Access all your SchoolSync tools and dashboards'
+    }
+  },
+
+  // Future SchoolSync app public pages (commented out - create when needed)
+  // {
+  //   path: '/features',
+  //   name: 'features',
+  //   component: () => import('@/views/schoolsync/FeaturesView.vue'),
+  //   meta: {
+  //     title: 'SchoolSync Features'
+  //   }
+  // },
+  // {
+  //   path: '/pricing',
+  //   name: 'pricing',
+  //   component: () => import('@/views/schoolsync/PricingView.vue'),
+  //   meta: {
+  //     title: 'SchoolSync Pricing'
+  //   }
+  // },
+  // {
+  //   path: '/demo',
+  //   name: 'demo',
+  //   component: () => import('@/views/schoolsync/DemoView.vue'),
+  //   meta: {
+  //     title: 'SchoolSync Demo'
+  //   }
+  // },
+
+  // ===========================================================================
+  // 🔒 INTERNAL SCHOOLSYNC APP ROUTES (Layer 3)
+  // ===========================================================================
+  // Authenticated dashboard routes with role-based access control
+
+  // ---------------------------------------------------------------------------
+  // 👨‍💼 ADMINISTRATIVE DASHBOARD ROUTES
+  // ---------------------------------------------------------------------------
+  {
+    path: '/admin',
+    name: 'admin-dashboard',
+    component: () => import('@/views/admin/DashboardView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ADMIN_FEATURES',
+      title: 'Administrative Dashboard',
+      description: 'School administration overview and management tools'
     }
   },
   {
-    path: '/about',
-    name: 'about',
-    component: () => import('@/views/website/AboutView.vue')
+    path: '/admin/users',
+    name: 'admin-users',
+    component: () => import('@/views/admin/UsersManagementView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ADMIN_FEATURES',
+      title: 'User Management'
+    }
   },
   {
-    path: '/notice-board',
-    name: 'notice-board',
-    component: () => import('@/views/website/NoticeBoardView.vue')
+    path: '/admin/stock',
+    name: 'admin-stock',
+    component: () => import('@/views/admin/StockManagementView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ADMIN_FEATURES',
+      title: 'Stock Management'
+    }
   },
   {
-    path: '/login',
-    name: 'login',
-    component: () => import('@/views/schoolsync/LoginView.vue')
+    path: '/admin/settings',
+    name: 'admin-settings',
+    component: () => import('@/views/admin/SettingsView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'SYSTEM_SETTINGS',
+      title: 'System Settings'
+    }
   },
 
-
-  // ============================================================================
-  // HR & STAFF MANAGEMENT ROUTES
-  // ============================================================================
-  // Routes for human resources and staff management features - organized under /admin/hr
-
-  // HR Dashboard and main routes under /admin/hr structure
+  // ---------------------------------------------------------------------------
+  // 👥 HUMAN RESOURCES ROUTES (/admin/hr)
+  // ---------------------------------------------------------------------------
   {
     path: '/admin/hr',
     name: 'hr-dashboard',
@@ -62,25 +201,8 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       privilegeGroup: 'HR_MANAGEMENT',
-    },
-  },
-  {
-    path: '/admin/hr/attendance',
-    name: 'hr-attendance',
-    component: () => import('@/views/admin/hr/AttendanceView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'ATTENDANCE_MANAGEMENT',
-    },
-  },
-  {
-    path: '/admin/hr/leaves',
-    name: 'hr-leaves',
-    component: () => import('@/views/admin/hr/LeaveManagementView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'HR_MANAGEMENT',
-    },
+      title: 'Human Resources Dashboard'
+    }
   },
   {
     path: '/admin/hr/staff',
@@ -89,14 +211,44 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       privilegeGroup: 'STAFF_MANAGEMENT',
-    },
+      title: 'Staff Management'
+    }
+  },
+  {
+    path: '/admin/hr/attendance',
+    name: 'hr-attendance-management',
+    component: () => import('@/views/admin/hr/attendance/AttendanceManagementView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ATTENDANCE_MANAGEMENT' as PrivilegeGroup,
+      title: 'Attendance Management'
+    }
+  },
+  {
+    path: '/admin/hr/attendance/overview',
+    name: 'hr-attendance-overview',
+    component: () => import('@/views/admin/hr/attendance/AttendanceView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ATTENDANCE_MANAGEMENT',
+      title: 'Attendance Overview'
+    }
+  },
+  // Attendance corrections now handled by AttendanceManagementView tabs
+  // Attendance approvals now handled by AttendanceManagementView tabs
+  // Attendance reports now handled by AttendanceManagementView tabs
+  {
+    path: '/admin/hr/leaves',
+    name: 'hr-leaves',
+    component: () => import('@/views/admin/hr/leaves/LeaveManagementView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'HR_MANAGEMENT',
+      title: 'Leave Management'
+    }
   },
 
-  // Legacy HR routes - keep for backward compatibility but redirect to new structure
-  {
-    path: '/hr',
-    redirect: '/admin/hr'
-  },
+  // Staff CRUD operations
   {
     path: '/hr/staff/new',
     name: 'hr-staff-new',
@@ -104,7 +256,19 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       privilegeGroup: 'STAFF_MANAGEMENT',
-    },
+      title: 'Add New Staff'
+    }
+  },
+  {
+    path: '/hr/staff/:id/view',
+    name: 'hr-staff-view',
+    component: () => import('@/views/admin/StaffEditView.vue'),
+    props: true,
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ATTENDANCE_MANAGEMENT', // View requires less privilege
+      title: 'View Staff Member'
+    }
   },
   {
     path: '/hr/staff/:id/edit',
@@ -114,132 +278,22 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       privilegeGroup: 'STAFF_MANAGEMENT',
-    },
-  },
-  {
-    path: '/hr/leaves/upload',
-    redirect: '/admin/hr/leaves'
-  },
-  // ============================================================================
-  // ADMIN & MANAGEMENT ROUTES
-  // ============================================================================
-  // Administrative features and management dashboards
-
-  {
-    path: '/dashboard',
-    name: 'admin-dashboard',
-    component: () => import('@/views/admin/DashboardView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'ACADEMIC_MANAGEMENT',
-    },
-  },
-  {
-    path: '/admin/stock',
-    name: 'admin-stock',
-    component: () => import('@/views/admin/StockManagementView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'ADMIN_FEATURES',
-    },
-  },
-  {
-    path: '/admin/users',
-    name: 'admin-users',
-    component: () => import('@/views/admin/UsersManagementView.vue'),
-    meta: {
-      requiresAuth: true,
-      privilegeGroup: 'ADMIN_FEATURES',
-    },
-  },
-  {
-    path: '/admin/settings',
-    name: 'admin-settings',
-    component: () => import('@/views/admin/SettingsView.vue'),
-    meta: { requiresAuth: true, privilegeGroup: 'SYSTEM_SETTINGS' },
+      title: 'Edit Staff Member'
+    }
   },
 
-  // ============================================================================
-  // SETTINGS ROUTES
-  // ============================================================================
-  // Privilege-based settings accessible to different user roles with new layout
-
-  {
-    path: '/settings',
-    component: () => import('@/views/settings/SettingsLayoutView.vue'),
-    meta: {
-      requiresAuth: true,
-    },
-    children: [
-      {
-        path: '',
-        name: 'settings-main',
-        component: () => import('@/views/settings/SettingsMainView.vue'),
-      },
-      {
-        path: 'profile',
-        name: 'settings-profile',
-        component: () => import('@/views/settings/UserProfileView.vue'),
-      },
-      {
-        path: 'data-management',
-        name: 'settings-data-management',
-        component: () => import('@/views/settings/DataManagementView.vue'),
-        meta: {
-          privilegeGroup: 'ATTENDANCE_MANAGEMENT', // Users who can manage attendance can view data state
-        },
-      },
-      {
-        path: 'preferences',
-        name: 'settings-preferences',
-        component: () => import('@/views/settings/UserPreferencesView.vue'),
-      },
-      {
-        path: 'security',
-        name: 'settings-security',
-        component: () => import('@/views/settings/SecuritySettingsView.vue'),
-        meta: {
-          privilegeGroup: 'SYSTEM_SETTINGS',
-        },
-      },
-      {
-        path: 'system',
-        name: 'settings-system',
-        component: () => import('@/views/settings/SystemSettingsView.vue'),
-        meta: {
-          privilegeGroup: 'SYSTEM_SETTINGS',
-        },
-      },
-      {
-        path: 'developer-tools',
-        name: 'settings-developer-tools',
-        component: () => import('@/views/settings/DeveloperToolsView.vue'),
-        meta: {
-          privilegeGroup: 'DEVELOPMENT_ACCESS',
-        },
-      },
-    ],
-  },
-  {
-    path: '/profile',
-    name: 'user-profile',
-    redirect: '/settings/profile', // Redirect old profile route to settings
-  },
-
-  // ============================================================================
-  // ATTENDANCE & TIME TRACKING ROUTES
-  // ============================================================================
-  // Staff attendance management and time tracking features
-
+  // ---------------------------------------------------------------------------
+  // 📊 ATTENDANCE TRACKING ROUTES
+  // ---------------------------------------------------------------------------
   {
     path: '/attendance',
     name: 'staff-attendance',
-    component: () => import('@/views/admin/AttendanceView.vue'),
-    // component: () => import('@/tools/views/EnhancedAttendanceTestView.vue'),
+    component: () => import('@/views/admin/hr/attendance/AttendanceView.vue'),
     meta: {
       requiresAuth: true,
       privilegeGroup: 'ATTENDANCE_MANAGEMENT',
-    },
+      title: 'Staff Attendance Overview'
+    }
   },
   {
     path: '/missing',
@@ -248,7 +302,8 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       privilegeGroup: 'ATTENDANCE_MANAGEMENT',
-    },
+      title: 'Attendance Issues'
+    }
   },
   {
     path: '/dayrecords',
@@ -257,16 +312,242 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       privilegeGroup: 'ATTENDANCE_MANAGEMENT',
-    },
+      title: 'Daily Attendance Records'
+    }
   },
 
+  // ---------------------------------------------------------------------------
+  // 👨‍🏫 TEACHER DASHBOARD ROUTES
+  // ---------------------------------------------------------------------------
+  {
+    path: '/teacher',
+    name: 'teacher-dashboard',
+    component: () => import('@/views/teacher/DashboardView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'ACADEMIC_MANAGEMENT',
+      title: 'Teacher Dashboard',
+      description: 'Classroom management and academic tools'
+    }
+  },
 
-  // =========================================================================
-  // TOOLS & INTERNAL DEVELOPMENT ROUTES
-  // =========================================================================
-  // All /tools routes are accessible only to authenticated users with DEVELOPMENT_ACCESS privilege.
+  // Future teacher sub-routes (commented out - create when needed)
+  // {
+  //   path: '/teacher/classes',
+  //   name: 'teacher-classes',
+  //   component: () => import('@/views/teacher/ClassesView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     privilegeGroup: 'ACADEMIC_MANAGEMENT',
+  //     title: 'My Classes'
+  //   }
+  // },
+  // {
+  //   path: '/teacher/grades',
+  //   name: 'teacher-grades',
+  //   component: () => import('@/views/teacher/GradesView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     privilegeGroup: 'ACADEMIC_MANAGEMENT',
+  //     title: 'Grade Management'
+  //   }
+  // },
+  // {
+  //   path: '/teacher/attendance',
+  //   name: 'teacher-attendance',
+  //   component: () => import('@/views/teacher/AttendanceView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     privilegeGroup: 'ACADEMIC_MANAGEMENT',
+  //     title: 'Student Attendance'
+  //   }
+  // },
 
-  // Developer Dashboard
+  // ---------------------------------------------------------------------------
+  // 👨‍👩‍👧‍👦 PARENT DASHBOARD ROUTES
+  // ---------------------------------------------------------------------------
+  {
+    path: '/parent',
+    name: 'parent-dashboard',
+    component: () => import('@/views/parent/DashboardView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredRole: 'parent',
+      title: 'Parent Dashboard',
+      description: 'Monitor your child\'s academic progress and school activities'
+    }
+  },
+
+  // Future parent sub-routes (commented out - create when needed)
+  // {
+  //   path: '/parent/children',
+  //   name: 'parent-children',
+  //   component: () => import('@/views/parent/ChildrenView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     requiredRole: 'parent',
+  //     title: 'My Children'
+  //   }
+  // },
+  // {
+  //   path: '/parent/progress',
+  //   name: 'parent-progress',
+  //   component: () => import('@/views/parent/ProgressView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     requiredRole: 'parent',
+  //     title: 'Academic Progress'
+  //   }
+  // },
+  // {
+  //   path: '/parent/communication',
+  //   name: 'parent-communication',
+  //   component: () => import('@/views/parent/CommunicationView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     requiredRole: 'parent',
+  //     title: 'Messages & Communication'
+  //   }
+  // },
+  // {
+  //   path: '/parent/payments',
+  //   name: 'parent-payments',
+  //   component: () => import('@/views/parent/PaymentsView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     requiredRole: 'parent',
+  //     title: 'Payments & Fees'
+  //   }
+  // },
+
+  // ---------------------------------------------------------------------------
+  // 🎓 STUDENT DASHBOARD ROUTES
+  // ---------------------------------------------------------------------------
+  {
+    path: '/student',
+    name: 'student-dashboard',
+    component: () => import('@/views/student/DashboardView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredRole: 'student',
+      title: 'Student Dashboard',
+      description: 'Your academic progress, assignments, and learning resources'
+    }
+  },
+
+  // Future student sub-routes (commented out - create when needed)
+  // {
+  //   path: '/student/assignments',
+  //   name: 'student-assignments',
+  //   component: () => import('@/views/student/AssignmentsView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     requiredRole: 'student',
+  //     title: 'My Assignments'
+  //   }
+  // },
+  // {
+  //   path: '/student/grades',
+  //   name: 'student-grades',
+  //   component: () => import('@/views/student/GradesView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     requiredRole: 'student',
+  //     title: 'My Grades'
+  //   }
+  // },
+  // {
+  //   path: '/student/schedule',
+  //   name: 'student-schedule',
+  //   component: () => import('@/views/student/ScheduleView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     requiredRole: 'student',
+  //     title: 'Class Schedule'
+  //   }
+  // },
+  // {
+  //   path: '/student/resources',
+  //   name: 'student-resources',
+  //   component: () => import('@/views/student/ResourcesView.vue'),
+  //   meta: {
+  //     requiresAuth: true,
+  //     requiredRole: 'student',
+  //     title: 'Learning Resources'
+  //   }
+  // },
+
+  // ---------------------------------------------------------------------------
+  // ⚙️ USER SETTINGS ROUTES
+  // ---------------------------------------------------------------------------
+  {
+    path: '/settings',
+    component: () => import('@/views/settings/SettingsLayoutView.vue'),
+    meta: {
+      requiresAuth: true,
+      title: 'Settings'
+    },
+    children: [
+      {
+        path: '',
+        name: 'settings-main',
+        component: () => import('@/views/settings/SettingsMainView.vue'),
+        meta: { title: 'Settings Overview' }
+      },
+      {
+        path: 'profile',
+        name: 'settings-profile',
+        component: () => import('@/views/settings/UserProfileView.vue'),
+        meta: { title: 'Profile Settings' }
+      },
+      {
+        path: 'preferences',
+        name: 'settings-preferences',
+        component: () => import('@/views/settings/UserPreferencesView.vue'),
+        meta: { title: 'User Preferences' }
+      },
+      {
+        path: 'data-management',
+        name: 'settings-data-management',
+        component: () => import('@/views/settings/DataManagementView.vue'),
+        meta: {
+          privilegeGroup: 'ATTENDANCE_MANAGEMENT',
+          title: 'Data Management'
+        }
+      },
+      {
+        path: 'security',
+        name: 'settings-security',
+        component: () => import('@/views/settings/SecuritySettingsView.vue'),
+        meta: {
+          privilegeGroup: 'SYSTEM_SETTINGS',
+          title: 'Security Settings'
+        }
+      },
+      {
+        path: 'system',
+        name: 'settings-system',
+        component: () => import('@/views/settings/SystemSettingsView.vue'),
+        meta: {
+          privilegeGroup: 'SYSTEM_SETTINGS',
+          title: 'System Configuration'
+        }
+      },
+      {
+        path: 'developer-tools',
+        name: 'settings-developer-tools',
+        component: () => import('@/views/settings/DeveloperToolsView.vue'),
+        meta: {
+          privilegeGroup: 'DEVELOPMENT_ACCESS',
+          title: 'Developer Tools'
+        }
+      }
+    ]
+  },
+
+  // ---------------------------------------------------------------------------
+  // 🔧 DEVELOPMENT TOOLS ROUTES (/tools)
+  // ---------------------------------------------------------------------------
   {
     path: '/tools',
     name: 'tools-dashboard',
@@ -274,11 +555,10 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       privilegeGroup: 'DEVELOPMENT_ACCESS',
-      title: 'Developer Dashboard'
+      title: 'Developer Dashboard',
+      description: 'Development utilities and testing tools'
     }
   },
-
-  // General development utilities
   {
     path: '/tools/development',
     name: 'tools-development',
@@ -289,8 +569,6 @@ const routes: RouteRecordRaw[] = [
       title: 'Development Utilities'
     }
   },
-
-  // Attendance preview/testing
   {
     path: '/tools/attendance-preview',
     name: 'tools-attendance-preview',
@@ -298,38 +576,32 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       privilegeGroup: 'DEVELOPMENT_ACCESS',
-      title: 'Attendance Preview'
+      title: 'Attendance Preview Tool'
     }
   },
-
-  // Theme and style testing
   {
     path: '/tools/theme-style-view',
-    name: 'ThemeStyleView',
+    name: 'tools-theme-style',
     component: () => import('@/tools/views/ThemeStyleView.vue'),
     meta: {
       requiresAuth: true,
       privilegeGroup: 'DEVELOPMENT_ACCESS',
-      title: 'Theme & Style Test'
+      title: 'Theme & Style Testing'
     }
   },
-
-  // Dark mode debugging
   {
     path: '/tools/dark-mode-debug',
-    name: 'DarkModeDebug',
+    name: 'tools-dark-mode-debug',
     component: () => import('@/tools/components/DarkModeDebug.vue'),
     meta: {
       requiresAuth: true,
       privilegeGroup: 'DEVELOPMENT_ACCESS',
-      title: 'Dark Mode Debug'
+      title: 'Dark Mode Debugging'
     }
   },
-
-  // Headless UI components showcase
   {
     path: '/tools/headless-ui-showcase',
-    name: 'HeadlessUIShowcase',
+    name: 'tools-headless-ui',
     component: () => import('@/tools/views/HeadlessUIShowcase.vue'),
     meta: {
       requiresAuth: true,
@@ -338,66 +610,150 @@ const routes: RouteRecordRaw[] = [
     }
   },
 
-  // 404 Page
+  // ===========================================================================
+  // 🔄 LEGACY REDIRECTS
+  // ===========================================================================
+  // Maintain backward compatibility with old route structures
+
+  {
+    path: '/dashboard',
+    redirect: '/admin',
+    meta: { title: 'Redirecting to Admin Dashboard...' }
+  },
+  {
+    path: '/hr',
+    redirect: '/admin/hr',
+    meta: { title: 'Redirecting to HR Dashboard...' }
+  },
+  {
+    path: '/hr/leaves/upload',
+    redirect: '/admin/hr/leaves',
+    meta: { title: 'Redirecting to Leave Management...' }
+  },
+  {
+    path: '/profile',
+    redirect: '/settings/profile',
+    meta: { title: 'Redirecting to Profile Settings...' }
+  },
+
+  // ===========================================================================
+  // 🚫 ERROR ROUTES
+  // ===========================================================================
+  // Handle 404 and other error cases
+
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/website/NotFoundView.vue'),
-  },
+    meta: {
+      title: '404 - Page Not Found',
+      hideNavigation: true
+    }
+  }
 ]
 
+// =============================================================================
+// ROUTER CONFIGURATION
+// =============================================================================
+
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL), // Clean URLs
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    // Smooth scroll behavior for better UX
+    if (savedPosition) {
+      return savedPosition
+    } else {
+      return { top: 0, behavior: 'smooth' }
+    }
+  }
 })
 
-// Global Navigation Guard for Admin Routes
+// =============================================================================
+// NAVIGATION GUARDS
+// =============================================================================
+// Global authentication and authorization logic
+
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
-  // Wait until Firebase auth state is resolved
+  // Wait for Firebase authentication state to resolve
   if (authStore.loading) {
     await new Promise((resolve) => {
       const stop = watch(
         () => authStore.loading,
-        (val) => {
-          if (!val) {
+        (newVal) => {
+          if (!newVal) {
             stop()
             resolve(true)
           }
-        },
+        }
       )
     })
   }
 
+  // Extract route metadata
   const requiredPrivilege = to.meta.privilegeGroup as PrivilegeGroup | undefined
+  const requiredRole = to.meta.requiredRole as string | undefined
+  const requiresAuth = to.meta.requiresAuth as boolean
   const userRole = authStore.currentUser?.role
   const isLoggedIn = !!authStore.currentUser
 
-  // Public routes that are accessible to everyone (logged in or not)
-  const publicRoutes = ['/', '/about', '/notice-board', '/login', '/platform']
+  // Define public routes (accessible without authentication)
+  const publicRoutes = [
+    '/',
+    '/platform',
+    '/about',
+    '/notice-board',
+    '/login'
+  ]
   const isPublicRoute = publicRoutes.includes(to.path)
 
-  // Special case: SchoolSync dashboard route
-  const isSchoolSyncDashboard = to.path === '/schoolsync'
+  // Authentication check
+  if (requiresAuth && !isLoggedIn) {
+    next({
+      path: '/login',
+      query: { redirect: to.fullPath }
+    })
+    return
+  }
 
-
-  // If user is logged in and trying to access any non-public route other than SchoolSync dashboard,
-  // redirect them to SchoolSync dashboard unless they have specific privileges for the route
-  if (isLoggedIn && !isPublicRoute && !isSchoolSyncDashboard) {
-    // Check if user has required privilege for this route
-    if (requiredPrivilege && !hasPrivilege(userRole, requiredPrivilege)) {
-      // User doesn't have privilege, redirect to SchoolSync dashboard
+  // Privilege-based authorization
+  if (isLoggedIn && requiredPrivilege && userRole) {
+    if (!hasPrivilege(userRole, requiredPrivilege)) {
+      // User lacks required privilege - redirect to main dashboard
       next({ path: '/schoolsync' })
       return
     }
-    // User has privilege, let them proceed
   }
 
-  if (to.meta.requiresAuth && !isLoggedIn) {
-    next({ path: '/login', query: { redirect: to.fullPath } })
+  // Role-based authorization
+  if (isLoggedIn && requiredRole && userRole) {
+    if (userRole !== requiredRole) {
+      // User lacks required role - redirect to main dashboard
+      next({ path: '/schoolsync' })
+      return
+    }
+  }
+
+  // Smart redirect logic for authenticated users
+  if (isLoggedIn && !isPublicRoute && to.path !== '/schoolsync') {
+    // If user is trying to access a route they don't have access to,
+    // the above checks will redirect them to /schoolsync
+    // Otherwise, let them proceed to their intended destination
+  }
+
+  // Proceed with navigation
+  next()
+})
+
+// Add title management
+router.afterEach((to) => {
+  const title = to.meta.title as string
+  if (title) {
+    document.title = `${title} | SchoolSync`
   } else {
-    next()
+    document.title = 'SchoolSync - Modern School Management'
   }
 })
 

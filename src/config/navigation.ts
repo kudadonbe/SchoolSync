@@ -48,12 +48,51 @@ export const adminNavigationConfig: NavItem[] = [
       },
       {
         id: 'hr-attendance',
-        label: 'Attendance',
+        label: 'Attendance Management',
         route: '/admin/hr/attendance',
         icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
         privilegeGroup: 'ATTENDANCE_MANAGEMENT',
-        description: 'Track and manage staff attendance',
-        category: 'management'
+        description: 'Comprehensive attendance tracking and management',
+        category: 'management',
+        isExpandable: true,
+        children: [
+          {
+            id: 'attendance-overview',
+            label: 'Attendance Overview',
+            route: '/admin/hr/attendance',
+            icon: 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z',
+            privilegeGroup: 'ATTENDANCE_MANAGEMENT',
+            description: 'Daily attendance tracking and overview',
+            category: 'management'
+          },
+          {
+            id: 'attendance-corrections',
+            label: 'Attendance Corrections',
+            route: '/admin/hr/attendance/corrections',
+            icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
+            privilegeGroup: 'ATTENDANCE_MANAGEMENT',
+            description: 'Submit and manage attendance corrections',
+            category: 'management'
+          },
+          {
+            id: 'correction-approvals',
+            label: 'Correction Approvals',
+            route: '/admin/hr/attendance/approvals',
+            icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+            privilegeGroup: 'HR_MANAGEMENT',
+            description: 'Review and approve attendance corrections',
+            category: 'management'
+          },
+          {
+            id: 'attendance-reports',
+            label: 'Attendance Reports',
+            route: '/admin/hr/attendance/reports',
+            icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+            privilegeGroup: 'ATTENDANCE_MANAGEMENT',
+            description: 'Generate attendance reports and analytics',
+            category: 'management'
+          }
+        ]
       },
       {
         id: 'hr-leaves',
@@ -74,15 +113,6 @@ export const adminNavigationConfig: NavItem[] = [
         category: 'management'
       }
     ]
-  },
-  {
-    id: 'legacy-attendance',
-    label: 'Staff Attendance',
-    route: '/attendance',
-    icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
-    privilegeGroup: 'ATTENDANCE_MANAGEMENT',
-    description: 'Legacy attendance management (redirect to HR)',
-    category: 'management'
   },
   {
     id: 'stock',

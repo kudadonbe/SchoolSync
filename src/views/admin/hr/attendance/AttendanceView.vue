@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import AdminLayout from '@/layouts/AdminLayout.vue'
 import EnhancedAttendanceSheet from '@/components/hr/attendance/EnhancedAttendanceSheet.vue'
 
 // Handle user selection state
@@ -13,10 +12,8 @@ const handleUpdateUser = (userId: string) => {
 </script>
 
 <template>
-  <AdminLayout>
     <EnhancedAttendanceSheet
       :selectedUserId="selectedUserId"
       @updateUser="handleUpdateUser"
     />
-  </AdminLayout>
 </template>

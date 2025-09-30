@@ -3,6 +3,7 @@ export * from './stringHelpers.ts'
 export * from './dateHelpers.ts'
 export * from './leaveHelpers'
 export * from './styleHelpers'
+export * from './userHelpers'
 // Skip holidayHelpers to avoid conflicts with externalMessageGenerator
 // Main message generator with external message bank support (consolidated)
 export {

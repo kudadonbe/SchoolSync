@@ -40,6 +40,7 @@ import SchoolBuildingIcon from '@/assets/icons/school-building.svg'
 import AttendanceCheckIcon from '@/assets/icons/attendance-check.svg'
 import GradeExcellenceIcon from '@/assets/icons/grade-excellence.svg'
 import QualityAssuranceIcon from '@/assets/icons/quality-assurance.svg'
+import SchoolSyncLogoIcon from '@/assets/icons/schoolsync-logo.svg'
 
 export const useIcons = () => {
   // Heroicons mapping
@@ -90,6 +91,7 @@ export const useIcons = () => {
     'attendance-check': AttendanceCheckIcon,
     'grade-excellence': GradeExcellenceIcon,
     'quality-assurance': QualityAssuranceIcon,
+    'schoolsync-logo': SchoolSyncLogoIcon,
   }
 
   // Get icon component by name
@@ -144,4 +146,4 @@ export type IconName =
   | 'star' | 'star-solid'
   | 'envelope' | 'phone' | 'map-pin' | 'language'
   | 'bars-3' | 'x-mark' | 'chevron-down' | 'arrow-right-on-rectangle'
-  | 'school-building' | 'attendance-check' | 'grade-excellence' | 'quality-assurance'
+  | 'school-building' | 'attendance-check' | 'grade-excellence' | 'quality-assurance' | 'schoolsync-logo'

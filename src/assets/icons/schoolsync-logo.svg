@@ -1,0 +1,27 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- School building base -->
+  <path d="M3 20h18v2H3v-2z" fill="currentColor"/>
+  
+  <!-- Main building structure -->
+  <path d="M5 10v8h14v-8l-7-6-7 6z" fill="currentColor" opacity="0.8"/>
+  
+  <!-- Roof/Peak -->
+  <path d="M12 4l9 6h-2l-7-5-7 5H3l9-6z" fill="currentColor"/>
+  
+  <!-- Windows -->
+  <rect x="7" y="12" width="2" height="2" fill="white" opacity="0.9"/>
+  <rect x="11" y="12" width="2" height="2" fill="white" opacity="0.9"/>
+  <rect x="15" y="12" width="2" height="2" fill="white" opacity="0.9"/>
+  
+  <rect x="7" y="15" width="2" height="2" fill="white" opacity="0.9"/>
+  <rect x="11" y="15" width="2" height="2" fill="white" opacity="0.9"/>
+  <rect x="15" y="15" width="2" height="2" fill="white" opacity="0.9"/>
+  
+  <!-- Sync arrows around the building -->
+  <path d="M2 8l2-2v1h3v2H4v1l-2-2z" fill="currentColor" opacity="0.7"/>
+  <path d="M22 8l-2-2v1h-3v2h3v1l2-2z" fill="currentColor" opacity="0.7"/>
+  
+  <!-- Central sync circle -->
+  <circle cx="12" cy="8" r="1.5" fill="currentColor" opacity="0.9"/>
+  <circle cx="12" cy="8" r="0.5" fill="white"/>
+</svg>

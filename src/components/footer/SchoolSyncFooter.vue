@@ -8,7 +8,7 @@
         <div class="col-span-1 lg:col-span-2">
           <div class="flex items-center space-x-3 mb-4">
             <div class="h-10 w-10 bg-green-600 rounded-lg flex items-center justify-center">
-              <span class="text-white font-bold text-xl">S</span>
+              <HomeModernIcon class="h-6 w-6 text-white" />
             </div>
             <span class="text-2xl font-bold text-white">SchoolSync</span>
           </div>
@@ -22,10 +22,10 @@
             <a
               href="#"
               class="text-gray-400 hover:text-green-400 transition-colors"
-              aria-label="Follow us on Twitter"
+              aria-label="Follow us on X"
             >
               <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
             </a>
             <a
@@ -53,7 +53,7 @@
           <ul class="space-y-3">
             <li>
               <router-link
-                to="/features"
+                to="/schoolsync"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Features
@@ -61,7 +61,7 @@
             </li>
             <li>
               <router-link
-                to="/pricing"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Pricing
@@ -69,7 +69,7 @@
             </li>
             <li>
               <router-link
-                to="/demo"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Request Demo
@@ -77,7 +77,7 @@
             </li>
             <li>
               <router-link
-                to="/integrations"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Integrations
@@ -85,7 +85,7 @@
             </li>
             <li>
               <router-link
-                to="/security"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Security
@@ -100,7 +100,7 @@
           <ul class="space-y-3">
             <li>
               <router-link
-                to="/help"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Help Center
@@ -108,7 +108,7 @@
             </li>
             <li>
               <router-link
-                to="/documentation"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Documentation
@@ -116,7 +116,7 @@
             </li>
             <li>
               <router-link
-                to="/contact"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Contact Support
@@ -124,7 +124,7 @@
             </li>
             <li>
               <router-link
-                to="/training"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 Training
@@ -132,7 +132,7 @@
             </li>
             <li>
               <router-link
-                to="/status"
+                to="#"
                 class="text-gray-400 hover:text-green-400 transition-colors"
               >
                 System Status
@@ -152,7 +152,7 @@
             <ul class="space-y-2">
               <li>
                 <router-link
-                  to="/about"
+                  to="#"
                   class="text-sm text-gray-400 hover:text-green-400 transition-colors"
                 >
                   About Us
@@ -160,7 +160,7 @@
               </li>
               <li>
                 <router-link
-                  to="/careers"
+                  to="#"
                   class="text-sm text-gray-400 hover:text-green-400 transition-colors"
                 >
                   Careers
@@ -168,7 +168,7 @@
               </li>
               <li>
                 <router-link
-                  to="/news"
+                  to="#"
                   class="text-sm text-gray-400 hover:text-green-400 transition-colors"
                 >
                   News
@@ -176,7 +176,7 @@
               </li>
               <li>
                 <router-link
-                  to="/partners"
+                  to="#"
                   class="text-sm text-gray-400 hover:text-green-400 transition-colors"
                 >
                   Partners
@@ -191,7 +191,7 @@
             <ul class="space-y-2">
               <li>
                 <router-link
-                  to="/privacy"
+                  to="#"
                   class="text-sm text-gray-400 hover:text-green-400 transition-colors"
                 >
                   Privacy Policy
@@ -199,7 +199,7 @@
               </li>
               <li>
                 <router-link
-                  to="/terms"
+                  to="#"
                   class="text-sm text-gray-400 hover:text-green-400 transition-colors"
                 >
                   Terms of Service
@@ -207,7 +207,7 @@
               </li>
               <li>
                 <router-link
-                  to="/cookies"
+                  to="#"
                   class="text-sm text-gray-400 hover:text-green-400 transition-colors"
                 >
                   Cookie Policy
@@ -215,7 +215,7 @@
               </li>
               <li>
                 <router-link
-                  to="/compliance"
+                  to="#"
                   class="text-sm text-gray-400 hover:text-green-400 transition-colors"
                 >
                   Compliance
@@ -231,8 +231,8 @@
                             <div class="flex items-start space-x-3">
                 <EnvelopeIcon class="h-5 w-5 text-gray-400 mt-0.5 flex-shrink-0" />
                 <div class="text-sm text-gray-400">
-                  <a href="mailto:support@schoolsync.app" class="hover:text-green-400 transition-colors">
-                    support@schoolsync.app
+                  <a href="mailto:kudadonbe@outlook.com" class="hover:text-green-400 transition-colors">
+                    kudadonbe@outlook.com
                   </a>
                 </div>
               </div>
@@ -240,8 +240,8 @@
               <div class="flex items-start space-x-3">
                 <PhoneIcon class="h-5 w-5 text-gray-400 mt-0.5 flex-shrink-0" />
                 <div class="text-sm text-gray-400">
-                  <a href="tel:+1234567890" class="hover:text-green-400 transition-colors">
-                    +1 (234) 567-8900
+                  <a href="tel:+9609898250" class="hover:text-green-400 transition-colors">
+                    +960 9898250
                   </a>
                 </div>
               </div>
@@ -249,8 +249,9 @@
               <div class="flex items-start space-x-3">
                 <MapPinIcon class="h-5 w-5 text-gray-400 mt-0.5 flex-shrink-0" />
                 <div class="text-sm text-gray-400">
-                  San Francisco, CA<br>
-                  United States
+                  Hadhuvareege<br>
+                  Oidhuni Hingun<br>
+                  HDh. Vaikaradhoo, Maldives
                 </div>
               </div>
             </div>
@@ -270,13 +271,13 @@
           <!-- Additional Bottom Links -->
           <div class="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
             <router-link
-              to="/sitemap"
+              to="#"
               class="text-gray-400 hover:text-green-400 transition-colors"
             >
               Sitemap
             </router-link>
             <router-link
-              to="/accessibility"
+              to="#"
               class="text-gray-400 hover:text-green-400 transition-colors"
             >
               Accessibility
@@ -301,7 +302,8 @@ import {
   EnvelopeIcon,
   PhoneIcon,
   MapPinIcon,
-  LanguageIcon
+  LanguageIcon,
+  HomeModernIcon
 } from '@heroicons/vue/24/outline'
 
 // Current year for copyright

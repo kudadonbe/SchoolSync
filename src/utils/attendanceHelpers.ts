@@ -3,6 +3,7 @@ import type {
   Staff,
   Holidays,
   SpecialDuty,
+  WorkSchedulePolicy,
   DailyOverride,
   DisplayAttendanceRecord,
   DisplayAttendanceStatus,
@@ -31,12 +32,18 @@ export function getScheduledInTime(
   dutyRoster: DutyRoster,
   staffList: Staff[],
 ): string {
+  const workSchedulePolicy = getWorkSchedulePolicyForDate(date, dutyRoster.workSchedulePolicies)
   const specialDuty = getSpecialDutyForDate(date, dutyRoster.specialDutys)
   const dailyOverride = getDailyOverrideForDate(date, dutyRoster.dailyOverrides)
   const staff = staffList.find((s) => s.user_id === userId)
   const type = staff?.staff_type
 
-  // Apply Special Duty if found
+  // Priority 1: Work Schedule Policy (government-mandated like Ramadan)
+  if (workSchedulePolicy && workSchedulePolicy.startTime) {
+    return workSchedulePolicy.startTime
+  }
+
+  // Priority 2: Special Duty (individual assignments)
   if (specialDuty) {
     return specialDuty.time
   }
@@ -44,6 +51,16 @@ export function getScheduledInTime(
   // If listed in EarlyDuty overrides
   if (dailyOverride?.EarlyDuty?.includes(userId)) {
     return dutyRoster.dutyTimes.find((duty) => duty.type === 'EarlyDuty')?.time || ''
+  }
+
+  // If listed in DefaultSchedule overrides
+  if (dailyOverride?.DefaultSchedule?.includes(userId)) {
+    return dutyRoster.dutyTimes.find((duty) => duty.type === 'DefaultSchedule')?.time || ''
+  }
+
+  // If listed in AcademicDuty overrides
+  if (dailyOverride?.AcademicDuty?.includes(userId)) {
+    return dutyRoster.dutyTimes.find((duty) => duty.type === 'AcademicDuty')?.time || ''
   }
 
   // Fallback: If early punch detected (±30min around 06:45)
@@ -61,15 +78,58 @@ export function getScheduledInTime(
 }
 
 /**
- * Calculates scheduled out time by adding 6 hours to scheduled in time.
+ * Calculates scheduled out time based on scheduled in time and special duty periods.
+ * Considers special duty periods which may have different working hours.
  * @param scheduledInTime - string in "HH:mm" format
+ * @param date - Date string for checking special duties (optional)
+ * @param dutyRoster - Duty roster containing special duties (optional)
  * @returns string in "HH:mm" format
  */
-export function getScheduledOutTime(scheduledInTime: string): string {
+export function getScheduledOutTime(
+  scheduledInTime: string,
+  date?: string,
+  dutyRoster?: DutyRoster
+): string {
   const [h, m] = scheduledInTime.split(':').map(Number)
   const inMinutes = h * 60 + m
-  const outMinutes = inMinutes + 6 * 60 // add 6 hours
 
+  // Default work duration is 6 hours
+  let workDurationHours = 6
+
+  // Check for work schedule policy with custom duration or outTime
+  if (date && dutyRoster) {
+    const workSchedulePolicy = getWorkSchedulePolicyForDate(date, dutyRoster.workSchedulePolicies)
+    if (workSchedulePolicy) {
+      // Priority 1: Use explicit endTime if provided
+      if (workSchedulePolicy.endTime) {
+        return workSchedulePolicy.endTime
+      }
+
+      // Priority 2: Use workingHours if provided
+      if (workSchedulePolicy.workingHours) {
+        workDurationHours = workSchedulePolicy.workingHours
+      }
+    } else {
+      // Fallback: Check for special duty with custom duration or outTime
+      const specialDuty = getSpecialDutyForDate(date, dutyRoster.specialDutys)
+      if (specialDuty) {
+        // Priority 1: Use explicit outTime if provided
+        if (specialDuty.outTime) {
+          return specialDuty.outTime
+        }
+
+        // Priority 2: Use duration if provided
+        if (specialDuty.duration) {
+          const durationHours = specialDuty.duration
+          if (!isNaN(durationHours)) {
+            workDurationHours = durationHours
+          }
+        }
+      }
+    }
+  }
+
+  const outMinutes = inMinutes + (workDurationHours * 60)
   const outH = Math.floor(outMinutes / 60) % 24
   const outM = outMinutes % 60
 
@@ -104,6 +164,19 @@ export function isWithinSpecialDuty(
   const end = new Date(specialDuty.to)
   const current = new Date(dateStr)
   return current >= start && current <= end
+}
+
+export function getWorkSchedulePolicyForDate(
+  dateStr: string,
+  workSchedulePolicies: WorkSchedulePolicy[],
+): WorkSchedulePolicy | null {
+  const date = new Date(dateStr)
+  const matchingPolicies = workSchedulePolicies.filter((policy) => {
+    const start = new Date(policy.from)
+    const end = new Date(policy.to)
+    return date >= start && date <= end
+  })
+  return matchingPolicies.length > 0 ? matchingPolicies[0] : null
 }
 
 export function getSpecialDutyForDate(

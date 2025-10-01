@@ -12,13 +12,16 @@ import {
   calculateEarlyMinutes,
   getScheduledInTime,
   getScheduledOutTime,
+  getWorkSchedulePolicyForDate,
   calculateLateMinutes,
   getHolidayName,
   isHoliday,
   isAcademicBreak,
   getAcademicBreakName,
   isWeekend,
-  determineAttendanceStatus
+  determineAttendanceStatus,
+  cleanDisplayAttendanceLogs,
+  parseTimeToMinutes
 } from '@/utils'
 import { getUserAndEmailForStaff } from '@/composables/useStaffUserEmail'
 import type { DailyContextualRecord, BreakTime, Staff, User } from '@/types'
@@ -230,6 +233,25 @@ export function useAttendanceCalculations() {
     return set
   }
 
+  // Helper function to get first check-in and last check-out using business logic
+  const getFirstInLastOut = (cleanedLogs: { time: string; status: string; id?: string; user_id?: string; date?: string }[]) => {
+    // Sort by time
+    const sorted = [...cleanedLogs].sort((a, b) => a.time.localeCompare(b.time))
+
+    // Get check-ins and check-outs
+    const checkIns = sorted.filter(log =>
+      log.status === 'CHECK IN' || log.status === 'OVERTIME IN'
+    )
+    const checkOuts = sorted.filter(log =>
+      log.status === 'CHECK OUT' || log.status === 'OVERTIME OUT'
+    )
+
+    return {
+      firstCheckIn: checkIns[0], // FIFO - First entry (can't punch in without being there)
+      lastCheckOut: checkOuts[checkOuts.length - 1] // LIFO - Last exit (can't punch after leaving)
+    }
+  }
+
   /**
    * Main function to calculate DailyContextualRecord array
    */
@@ -269,82 +291,77 @@ export function useAttendanceCalculations() {
         correction.staffId === userId && correction.date === date
       )
 
-      // Process attendance logs
-      const checkInLog = attendanceLogsForDate.find(log =>
-        log.status === 'CHECK IN' || log.status === 'OVERTIME IN'
-      )
-      const checkOutLog = attendanceLogsForDate.find(log =>
-        log.status === 'CHECK OUT' || log.status === 'OVERTIME OUT'
+      // ✅ Use existing helpers with controlled configuration for predictable results
+      const correctionLogs = corrections.length > 0 ? corrections : []
+
+      // Step 1: Use cleanDisplayAttendanceLogs with minimal processing
+      const cleanedResult = cleanDisplayAttendanceLogs(
+        attendanceLogsForDate,
+        correctionLogs,
+        180, // 3 minutes threshold (180 seconds) as requested
+        true, // skipCancellation = true (don't remove opposite pairs)
+        true  // skipNoiseFilter = true (don't apply smart sequence logic)
       )
 
-      // Extract break times
-      let breaks: BreakTime[] = attendanceLogsForDate
+      // Step 2: Get first check-in and last check-out from cleaned logs using business logic
+      const { firstCheckIn, lastCheckOut } = getFirstInLastOut([
+        ...cleanedResult.iClockLog,
+        ...cleanedResult.correctionLog
+      ])
+
+      // Step 3: Extract breaks from cleaned logs and apply business logic deduplication
+      const allCleanedLogs = [...cleanedResult.iClockLog, ...cleanedResult.correctionLog]
+      const breakPunches = allCleanedLogs
         .filter(log => log.status === 'BREAK IN' || log.status === 'BREAK OUT')
-        .map(log => ({
-          time: formatTimeHHMMSS(log.time),
-          type: log.status === 'BREAK IN' ? 'IN' as const : 'OUT' as const,
-          corrected: false
-        }))
         .sort((a, b) => a.time.localeCompare(b.time))
 
-      // Overlay break corrections
-      corrections.forEach(c => {
-        if (c.correctionType === 'breakIn' || c.correctionType === 'breakOut') {
-          breaks.push({
-            time: formatTimeHHMMSS(c.requestedTime),
-            type: c.correctionType === 'breakIn' ? 'IN' : 'OUT',
-            corrected: c.status !== 'approved',
+      // Apply business logic deduplication for breaks within 3-minute threshold
+      const deduplicatedBreaks: BreakTime[] = []
+      const THRESHOLD_MINUTES = 3
+
+      for (const punch of breakPunches) {
+        const punchTime = punch.time
+        const punchMinutes = parseTimeToMinutes(punchTime)
+        const punchType = punch.status === 'BREAK IN' ? 'IN' : 'OUT'
+
+        const existingIndex = deduplicatedBreaks.findIndex(existing => {
+          const existingMinutes = parseTimeToMinutes(existing.time)
+          return Math.abs(punchMinutes - existingMinutes) <= THRESHOLD_MINUTES &&
+                 existing.type === punchType
+        })
+
+        if (existingIndex === -1) {
+          // No duplicate found, add new punch
+          deduplicatedBreaks.push({
+            time: punchTime,
+            type: punchType as 'IN' | 'OUT',
+            corrected: false
           })
+        } else {
+          // Apply business logic for duplicates within 3 minutes
+          const existing = deduplicatedBreaks[existingIndex]
+
+          if (punchType === 'OUT') {
+            // BREAK OUT: Keep LAST (LIFO) - last punch before leaving
+            if (punchMinutes > parseTimeToMinutes(existing.time)) {
+              existing.time = punchTime
+            }
+          } else {
+            // BREAK IN: Keep FIRST (FIFO) - first punch when arriving
+            if (punchMinutes < parseTimeToMinutes(existing.time)) {
+              existing.time = punchTime
+            }
+          }
         }
-      })
-      breaks = breaks.sort((a, b) => a.time.localeCompare(b.time))
-
-      // Calculate working hours and times
-      let workingHours = '--:--'
-      let lateMinutes = 0
-      let earlyMinutes = 0
-      let inTimeStr: string | undefined = checkInLog?.time ? formatTimeHHMMSS(checkInLog.time) : undefined
-      let outTimeStr: string | undefined = checkOutLog?.time ? formatTimeHHMMSS(checkOutLog.time) : undefined
-      let correctedIn = false
-      let correctedOut = false
-
-      // Overlay check-in/out corrections
-      const checkInCorrection = corrections.find(c => c.correctionType === 'checkIn')
-      if (checkInCorrection) {
-        inTimeStr = formatTimeHHMMSS(checkInCorrection.requestedTime)
-        correctedIn = checkInCorrection.status !== 'approved'
-      }
-      const checkOutCorrection = corrections.find(c => c.correctionType === 'checkOut')
-      if (checkOutCorrection) {
-        outTimeStr = formatTimeHHMMSS(checkOutCorrection.requestedTime)
-        correctedOut = checkOutCorrection.status !== 'approved'
       }
 
-      if (inTimeStr && outTimeStr) {
-        workingHours = calculateWorkingHours(inTimeStr, outTimeStr, breaks, date)
+      const breaks = deduplicatedBreaks.sort((a, b) => a.time.localeCompare(b.time))
 
-        // Calculate late/early using roster + policy
-        const scheduledIn = getScheduledInTime(
-          userId,
-          date,
-          inTimeStr || '',
-          dutyRoster.value,
-          staffList.value,
-        )
-        const scheduledOut = getScheduledOutTime(scheduledIn)
+      // Now use the results from business logic processing
+      const checkInLog = firstCheckIn
+      const checkOutLog = lastCheckOut
 
-        // Late minutes with grace
-        lateMinutes = calculateLateMinutes(
-          scheduledIn,
-          inTimeStr.substring(0, 5),
-          attendancePolicies.value.late.grace_period_minutes,
-        )
-
-        // Early minutes
-        earlyMinutes = calculateEarlyMinutes(scheduledOut, outTimeStr.substring(0, 5))
-      }
-
-      // Check holidays and academic breaks
+      // Check holidays and academic breaks first
       const regularHoliday = isHoliday(
         date,
         dutyRoster.value.publicHolidays,
@@ -355,6 +372,72 @@ export function useAttendanceCalculations() {
         date,
         dutyRoster.value.academicBreaks || []
       )
+
+      const weekend = isWeekend(date)
+
+      // Calculate working hours and times
+      let workingHours = '--:--'
+      let lateMinutes = 0
+      let earlyMinutes = 0
+      const inTimeStr: string | undefined = checkInLog?.time ? checkInLog.time : undefined
+      const outTimeStr: string | undefined = checkOutLog?.time ? checkOutLog.time : undefined
+      let correctedIn = false
+      let correctedOut = false
+
+      // Check if these came from corrections
+      if (cleanedResult.correctionLog.some(log => log === checkInLog)) {
+        correctedIn = true
+      }
+      if (cleanedResult.correctionLog.some(log => log === checkOutLog)) {
+        correctedOut = true
+      }
+
+      if (inTimeStr && outTimeStr) {
+        workingHours = calculateWorkingHours(inTimeStr, outTimeStr, breaks, date)
+
+        // Check if there's a work schedule policy for this date (e.g., Ramadan)
+        const currentPolicy = getWorkSchedulePolicyForDate(date, dutyRoster.value.workSchedulePolicies)
+        const hasWorkSchedulePolicy = currentPolicy !== null
+
+        // Check if there's a special duty for this date
+        const hasSpecialDuty = dutyRoster.value.specialDutys.some(duty =>
+          date >= duty.from && date <= duty.to
+        )
+
+        // Skip late/early calculations on non-working days UNLESS there's a work schedule policy or special duty
+        // Work schedule policies (like Ramadan) override holidays only if explicitly configured
+        const policyOverridesHolidays = currentPolicy?.overridesHolidays || false
+        const policyOverridesWeekends = currentPolicy?.overridesWeekends || false
+
+        const isNonWorkingDay = (
+          (weekend && !(hasWorkSchedulePolicy && policyOverridesWeekends) && !hasSpecialDuty) ||
+          (regularHoliday && !(hasWorkSchedulePolicy && policyOverridesHolidays) && !hasSpecialDuty) ||
+          (isAcademicBreakPeriod && !hasWorkSchedulePolicy && !hasSpecialDuty)
+        )
+
+        if (!isNonWorkingDay) {
+          // Calculate late/early using roster + policy
+          const scheduledIn = getScheduledInTime(
+            userId,
+            date,
+            inTimeStr || '',
+            dutyRoster.value,
+            staffList.value,
+          )
+          const scheduledOut = getScheduledOutTime(scheduledIn, date, dutyRoster.value)
+
+          // Late minutes with grace
+          lateMinutes = calculateLateMinutes(
+            scheduledIn,
+            inTimeStr.substring(0, 5),
+            attendancePolicies.value.late.grace_period_minutes,
+          )
+
+          // Early minutes
+          earlyMinutes = calculateEarlyMinutes(scheduledOut, outTimeStr.substring(0, 5))
+        }
+        // If it's a non-working day without special duty, lateMinutes and earlyMinutes remain 0
+      }
 
       const regularHolidayName = getHolidayName(
         date,
@@ -370,7 +453,6 @@ export function useAttendanceCalculations() {
       // Combined holiday status
       const holiday = regularHoliday || isAcademicBreakPeriod
       const holidayName = regularHolidayName || academicBreakName
-      const weekend = isWeekend(date)
 
       // Determine status
       const todayISO = formatDateLocal(new Date())
@@ -406,6 +488,14 @@ export function useAttendanceCalculations() {
 
         correctionMessages.push(`${correctionType} correction to ${timeFormatted} (${statusText})`)
       })
+
+      // Helper function to determine work pattern with proper typing
+      const getWorkPattern = (): "partial" | "overtime" | "full_day" | "half_day" | undefined => {
+        if (!inTimeStr && !outTimeStr) return undefined
+        if (workingHours === '--:--') return 'partial'
+        if (lateMinutes < 0) return 'overtime'
+        return 'full_day'
+      }
 
       return {
         date,
@@ -457,9 +547,7 @@ export function useAttendanceCalculations() {
           isOvertime: lateMinutes < 0,
           isEarlyStart: lateMinutes < 0,
           hasBreaks: breaks.length > 0,
-          workPattern: !inTimeStr && !outTimeStr ? undefined :
-            workingHours === '--:--' ? 'partial' :
-              lateMinutes < 0 ? 'overtime' : 'full_day'
+          workPattern: getWorkPattern()
         },
 
         // Holiday information

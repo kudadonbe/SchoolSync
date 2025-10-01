@@ -11,23 +11,34 @@
       "time": "07:45",
       "from": "2025-05-03",
       "to": "2025-05-03"
-    },
+    }
+  ],
+
+  "workSchedulePolicies": [
     {
-      "name": "Ramadhaan",
-      "time": "09:00",
+      "name": "Ramadan Working Hours",
+      "type": "religious_observance",
       "from": "2025-03-01",
-      "to": "2025-04-06"
+      "to": "2025-04-05",
+      "workingHours": 4,
+      "startTime": "09:00",
+      "endTime": "13:00",
+      "appliesTo": "all_staff",
+      "mandatedBy": "government",
+      "description": "Government-mandated shorter working hours during Ramadan",
+      "overridesWeekends": false,
+      "overridesHolidays": false
     }
   ],
   "publicHolidays": [
     { "name": "New Year's Day", "date": "2025-01-01" },
-    { "name": "Last 23 Days of Ramadan", "date": "2025-03-23" },
-    { "name": "Last 24 Days of Ramadan", "date": "2025-03-24" },
-    { "name": "Last 25 Days of Ramadan", "date": "2025-03-25" },
-    { "name": "Last 26 Days of Ramadan", "date": "2025-03-26" },
-    { "name": "Last 27 Days of Ramadan", "date": "2025-03-27" },
-    { "name": "Last 28 Days of Ramadan", "date": "2025-03-28" },
-    { "name": "Last 29 Days of Ramadan", "date": "2025-03-29" },
+    { "name": "Ramadan Break", "date": "2025-03-23" },
+    { "name": "Ramadan Break", "date": "2025-03-24" },
+    { "name": "Ramadan Break", "date": "2025-03-25" },
+    { "name": "Ramadan Break", "date": "2025-03-26" },
+    { "name": "Ramadan Break", "date": "2025-03-27" },
+    { "name": "Ramadan Break", "date": "2025-03-28" },
+    { "name": "Ramadan Break", "date": "2025-03-29" },
     { "name": "Eid-ul Fithr", "date": "2025-03-30" },
     { "name": "On the Occasion of Eid-ul Fithr", "date": "2025-03-31" },
     { "name": "On the Occasion of Eid-ul Fithr", "date": "2025-04-01" },
@@ -86,8 +97,8 @@
       "EarlyDuty": ["153", ""]
     },
     {
-      "date": "2025-05-05",
-      "DefaultSchedule": ["153", ""]
+      "date": "2025-09-25",
+      "DefaultSchedule": ["101", ""]
     }
   ]
 }

@@ -73,7 +73,7 @@ export interface DailyContextualRecord {
     isOvertime?: boolean          // Working beyond scheduled hours
     isEarlyStart?: boolean        // Started before scheduled time
     hasBreaks?: boolean           // Took breaks during work
-    workPattern?: 'full_day' | 'half_day' | 'overtime' | 'partial'
+    workPattern?: 'full_day' | 'half_day' | 'overtime' | 'partial' | undefined
   }
 
   // NEW: Date and cultural context

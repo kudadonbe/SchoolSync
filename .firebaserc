@@ -1,5 +1,9 @@
 {
   "projects": {
-    "default": "schoolsync-4277c"
-  }
+    "default": "kd-schoolsync",
+    "redesign": "kd-schoolsync",
+    "old": "schoolsync-4277c"
+  },
+  "targets": {},
+  "etags": {}
 }

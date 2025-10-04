@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "fire": "firebase use default && npm run build-only && firebase deploy --only hosting:platform",
-    "fire:platform": "firebase use default && npm run build-only && firebase deploy --only hosting:platform",
-    "fire:makunudhoo": "firebase use makunudhoo && npm run build-only && firebase deploy --only hosting:school",
-    "fire:legacy": "firebase use client && npm run build-only && firebase deploy --only hosting:legacy",
+    "fire": "firebase use kd && npm run build-only && firebase deploy --only hosting:kd",
+    "fire:kd": "firebase use kd && npm run build-only && firebase deploy --only hosting:kd",
+    "fire:gs97": "firebase use gs97 && npm run build-only && firebase deploy --only hosting:gs97",
+    "fire:legacy": "firebase use gs97 && npm run build-only && firebase deploy --only hosting:legacy",
 
-    "deploy:platform": "npm run fire:platform",
-    "deploy:school": "npm run fire:makunudhoo",
+    "deploy:kd": "npm run fire:kd",
+    "deploy:gs97": "npm run fire:gs97",
     "deploy:legacy": "npm run fire:legacy",
     
     "dev": "vite",

@@ -1,21 +1,20 @@
 {
   "projects": {
     "default": "kd-schoolsync",
-    "platform": "kd-schoolsync",
-    "saas": "kd-schoolsync",
-    "makunudhoo": "schoolsync-4277c",
+    "kd": "kd-schoolsync",
+    "gs97": "schoolsync-4277c",
     "client": "schoolsync-4277c"
   },
   "targets": {
     "schoolsync-4277c": {
       "hosting": {
         "legacy": ["schoolsync-4277c"],
-        "school": ["makunudhooschool"]
+        "gs97": ["makunudhooschool"]
       }
     },
     "kd-schoolsync": {
       "hosting": {
-        "platform": ["kd-schoolsync"]
+        "kd": ["kd-schoolsync"]
       }
     }
   },

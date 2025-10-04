@@ -190,6 +190,16 @@ const routes: RouteRecordRaw[] = [
       title: 'System Settings'
     }
   },
+  {
+    path: '/admin/developer-settings',
+    name: 'admin-developer-settings',
+    component: () => import('@/views/admin/settings/DeveloperSettingsView.vue'),
+    meta: {
+      requiresAuth: true,
+      privilegeGroup: 'DEVELOPMENT_ACCESS',
+      title: 'Developer Settings'
+    }
+  },
 
   // ---------------------------------------------------------------------------
   // 👥 HUMAN RESOURCES ROUTES (/admin/hr)

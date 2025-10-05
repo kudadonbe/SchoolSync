@@ -2,6 +2,7 @@
   "projects": {
     "default": "kd-schoolsync",
     "redesign": "kd-schoolsync",
+    "new": "kd-schoolsync",
     "old": "schoolsync-4277c"
   },
   "targets": {},

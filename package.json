@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "fire:old": "firebase use old && npm run build-only && firebase deploy --only hosting",
+    "fire:new": "firebase use new && npm run build-only && firebase deploy --only hosting",
     "fire:redesign": "firebase use redesign && npm run build-only && firebase deploy --only hosting",
     "fire:default": "firebase use default && npm run build-only && firebase deploy --only hosting",
     "type-check": "vue-tsc --build",

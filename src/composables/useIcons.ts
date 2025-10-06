@@ -41,6 +41,9 @@ import AttendanceCheckIcon from '@/assets/icons/attendance-check.svg'
 import GradeExcellenceIcon from '@/assets/icons/grade-excellence.svg'
 import QualityAssuranceIcon from '@/assets/icons/quality-assurance.svg'
 import SchoolSyncLogoIcon from '@/assets/icons/schoolsync-logo.svg'
+import FacebookIcon from '@/assets/icons/facebook.svg'
+import InstagramIcon from '@/assets/icons/instagram.svg'
+import XTwitterIcon from '@/assets/icons/x-twitter.svg'
 
 export const useIcons = () => {
   // Heroicons mapping
@@ -92,6 +95,9 @@ export const useIcons = () => {
     'grade-excellence': GradeExcellenceIcon,
     'quality-assurance': QualityAssuranceIcon,
     'schoolsync-logo': SchoolSyncLogoIcon,
+    facebook: FacebookIcon,
+    instagram: InstagramIcon,
+    'x-twitter': XTwitterIcon,
   }
 
   // Get icon component by name
@@ -147,3 +153,4 @@ export type IconName =
   | 'envelope' | 'phone' | 'map-pin' | 'language'
   | 'bars-3' | 'x-mark' | 'chevron-down' | 'arrow-right-on-rectangle'
   | 'school-building' | 'attendance-check' | 'grade-excellence' | 'quality-assurance' | 'schoolsync-logo'
+  | 'facebook' | 'instagram' | 'x-twitter'
